@@ -105,8 +105,8 @@ Quando a janela fecha, a política de ativação vira `.accessory` e o app fica 
 - Criar o projeto do Xcode:
   - alvo de macOS 27 e modo de linguagem Swift 6;
   - sem sandbox, com runtime endurecido desligado;
-  - assinatura automática com o Personal Team.
-- Criar o pacote `MacCleanKit` com os módulos vazios e um alvo de teste por módulo.
+  - assinatura em `Config/Signing.xcconfig`: ad hoc por padrão, e automática com o Personal Team quando existir `Config/Local.xcconfig` (modelo em `Config/Local.xcconfig.example`, fora do git).
+- Criar o pacote `MacCleanKit` com o módulo `CleanCore` e o seu alvo de teste. Os outros módulos nascem na etapa em que ganham código, para não haver módulos vazios.
 - Montar as cenas `Window`, `MenuBarExtra` (placeholder) e `Settings`, e a troca da política de ativação ao fechar a janela.
 - Criar a barra lateral com os 12 canais e os atalhos ⌘0–⌘9, ⌥⌘0 e ⌥⌘1 no menu Visualizar.
 - Escrever `scripts/build.sh`, `scripts/install.sh` e `scripts/measure.sh`.

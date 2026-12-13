@@ -131,15 +131,17 @@ Quando a janela fecha, a política de ativação vira `.accessory` e o app fica 
 - `ProtectedItemsStore`: os itens que o usuário protegeu com a tecla P, persistidos em Application Support.
 - `TrashService`: `FileManager.trashItem` e um relatório item a item (movido, recusado pela guarda, falhou).
 - `PermanentDeleteService`: só para as exceções da especificação (lixo de disco externo, snapshots, esvaziar a Lixeira). Exige um token de confirmação que só o botão de segurar emite.
-- `PrivilegedRunner`: roda um script fixo via `NSAppleScript` com `do shell script … with administrator privileges`, com um pedido de senha por rodada. Só aceita comandos de um enum fechado, nunca texto livre.
-- `FinderTrash`: Automação do Finder, para itens que pedem senha (apps de instalador e da App Store).
+- `PrivilegedRunner`: roda um script fixo com `do shell script … with administrator privileges`, com um pedido de senha por rodada. Só aceita comandos de um enum fechado, nunca texto livre.
+  - Os caminhos passam pela guarda e entram no script entre aspas simples, e o resultado volta tarefa por tarefa.
+  - O script roda pelo `/usr/bin/osascript` numa fila de fundo, e não pelo `NSAppleScript`, que só pode ser usado na thread principal e travaria a interface enquanto o diálogo de senha está aberto.
+- `FinderTrash`: Automação do Finder, para itens que pedem senha (apps de instalador e da App Store). Também pelo `osascript`, com o resultado item a item.
 - `SpaceLedger`: o total de espaço liberado por canal e os marcos de 10, 50, 100 e 500 GB e 1 TB.
 
 **Testes:**
 - Uma bateria de casos da guarda: caminhos protegidos, links simbólicos que escapam para uma pasta protegida, `..`, maiúsculas e minúsculas, pastas de outros usuários, a raiz de um disco.
 - `TrashService` sobre uma pasta temporária.
 
-**Pronto quando:** 100% dos casos da guarda passam e nenhuma API de remoção é pública fora do `CleanCore`.
+**Pronto quando:** 100% dos casos da guarda passam e nenhuma API de remoção é pública fora do `CleanCore`. O `scripts/test.sh` falha se `trashItem`, `removeItem`, `unlink`, `rmdir`, `removefile`, `/bin/rm` ou `/bin/mv` aparecer fora do `CleanCore`.
 
 ### Etapa 3 — Motor de varredura · M
 

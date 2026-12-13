@@ -9,10 +9,14 @@ let package = Package(
     name: "MacCleanKit",
     platforms: [.macOS("27.0")],
     products: [
-        .library(name: "CleanCore", targets: ["CleanCore"])
+        .library(name: "CleanCore", targets: ["CleanCore"]),
+        .library(name: "FileWalker", targets: ["FileWalker"])
     ],
     targets: [
         .target(name: "CleanCore", swiftSettings: strictSettings),
-        .testTarget(name: "CleanCoreTests", dependencies: ["CleanCore"], swiftSettings: strictSettings)
+        .target(name: "FileWalker", swiftSettings: strictSettings),
+        .executableTarget(name: "walker-bench", dependencies: ["FileWalker"], swiftSettings: strictSettings),
+        .testTarget(name: "CleanCoreTests", dependencies: ["CleanCore"], swiftSettings: strictSettings),
+        .testTarget(name: "FileWalkerTests", dependencies: ["FileWalker"], swiftSettings: strictSettings)
     ]
 )

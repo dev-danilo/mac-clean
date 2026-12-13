@@ -183,11 +183,12 @@ Quando a janela fecha, a política de ativação vira `.accessory` e o app fica 
 **Depende de:** Etapa 1.
 
 **Tarefas (`FileWalker`):**
-- Listagem com `getattrlistbulk`, pedindo só os atributos necessários: nome, tipo, tamanho alocado, inode, número de links, datas e flags.
-- Paralelismo com `TaskGroup`, limitado ao número de núcleos.
+- Listagem com `getattrlistbulk`, pedindo só os atributos necessários: nome, tipo, tamanho alocado, tamanho lógico, inode, número de links, datas e flags. O tamanho lógico serve a Duplicados, porque o alocado muda com compressão e clones.
+- Paralelismo com `TaskGroup`, limitado a `min(núcleos, 6)`; o ganho para entre 4 e 8 threads (ver `docs/MEDICOES.md`). As leituras rodam num executor próprio, fora do pool cooperativo. Os métodos públicos são `@concurrent`, e os fechos de progresso e de filtro são `@Sendable`.
 - Cancelamento cooperativo e progresso por amostragem (no máximo 10 atualizações por segundo para a interface).
-- Hard links contam uma vez, por par dispositivo e inode. Links simbólicos não são seguidos. Pacotes (`.app`, `.photoslibrary`) contam como um item quando pedido.
-- Árvore compacta para o Space Lens: um array de structs com o índice do pai, o tamanho e o deslocamento do nome num buffer único de bytes.
+- Hard links contam uma vez, por par dispositivo e inode. Links simbólicos não são seguidos. Pacotes (`.app`, `.photoslibrary`, máquinas virtuais) contam como um item quando pedido, tanto na árvore como na busca de arquivos.
+- Busca de arquivos com escopo: pula itens ocultos, pastas por nome (`node_modules`, `Pods`) e pastas por caminho (`~/Library`).
+- Árvore compacta para o Space Lens: um array de structs de 24 bytes com o tamanho, o começo e a quantidade dos filhos (contíguos) e a posição do nome. Nós e nomes ficam em blocos de memória mapeada, que voltam ao sistema quando a árvore é liberada. Como não há índice do pai, quem navega guarda a trilha de ids.
 - Benchmark no executável `walker-bench`: mede a pasta pessoal real (só leitura) e registra o tempo, os itens e o pico de memória.
 
 **Pronto quando:**
@@ -234,6 +235,7 @@ Quando a janela fecha, a política de ativação vira `.accessory` e o app fica 
 - Segurança: tentar passar pela guarda com caminhos montados à mão (links, `..`, maiúsculas, firmlinks, volumes) a partir do canal de exemplo da Etapa 4.
 - Interface: atalhos ⌘0 a ⌘9 e ⌥⌘0 a ⌥⌘1, ⌃⌘S, fechar a janela e voltar pela barra de menus, botão de segurar com mouse, Espaço, Return, Esc e VoiceOver.
 - Medição: só na barra de menus, janela aberta, e o pico da varredura da pasta pessoal.
+- Tempo da pasta pessoal com cache frio e Acesso Total ao Disco, que fecha o caso E3-13: você roda `sudo purge` e depois `walker-bench measure ~`.
 
 ---
 
@@ -327,7 +329,7 @@ Quando a janela fecha, a política de ativação vira `.accessory` e o app fica 
   - um anel por nível e arcos proporcionais ao tamanho;
   - os arcos pequenos se agrupam em "outros" para limitar o que é desenhado.
 - Interação: passar o mouse mostra nome e tamanho, clicar entra na pasta, a trilha de navegação volta, e uma lista lateral mostra as maiores pastas.
-- Medição em segundo plano com navegação liberada. Mostra o total mapeado, os itens e o tempo.
+- Medição em segundo plano com navegação liberada. Mostra o total mapeado, os itens e o tempo. O motor da Etapa 3 entrega a árvore só no fim; esta etapa acrescenta a ele uma visão parcial da árvore durante a varredura (achado S3 de `docs/REVISOES.md`).
 - Visão em lista acessível (pasta, tamanho, %), navegável pelas setas.
 - Marcar e Remover, com a guarda. Seletor de pasta e de disco.
 - A árvore é liberada ao sair do canal, depois de um tempo de espera.
@@ -335,7 +337,7 @@ Quando a janela fecha, a política de ativação vira `.accessory` e o app fica 
 **Pronto quando:**
 - ~2,3 milhões de itens são mapeados em ≤ 12 s;
 - a interface roda a 60 fps ao passar o mouse sobre os arcos;
-- a memória volta à linha de base depois de liberar a árvore.
+- a memória volta à linha de base depois de liberar a árvore. A linha de base é a do app depois da primeira varredura: o malloc guarda de 12 a 19 MB já liberados para reaproveitar (QA E3-15, nota 2).
 
 ### Fase QA-B — Validação da limpeza · M
 

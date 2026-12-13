@@ -73,6 +73,20 @@ struct TrashServiceTests {
         #expect(!sandbox.exists(item))
     }
 
+    @Test("Reports progress item by item")
+    func reportsProgress() async throws {
+        let first = try sandbox.makeFile(sandbox.home("Library/Caches/com.example.app/a.cache"))
+        let second = try sandbox.makeFile(sandbox.home("Library/Caches/com.example.app/b.cache"))
+        let recorder = ProgressLog()
+        _ = try await service().moveToTrash(
+            [RemovalRequest(url: first, allocatedSize: 1), RemovalRequest(url: second, allocatedSize: 2)],
+            progress: recorder.append
+        )
+        #expect(recorder.values.map(\.completed) == [0, 1])
+        #expect(recorder.values.map(\.current.url) == [first, second])
+        #expect(recorder.values.allSatisfy { $0.total == 2 })
+    }
+
     @Test("Stops at cancellation")
     func stopsWhenCancelled() async throws {
         let item = try sandbox.makeFile(sandbox.home("Library/Caches/com.example.app/a.cache"))

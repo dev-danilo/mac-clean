@@ -10,6 +10,6 @@ struct ChannelPlaceholderView: View {
         } description: {
             Text("This channel will be built in a later stage.")
         }
-        .navigationTitle(channel.title)
+        .windowTitle(channel.title)
     }
 }

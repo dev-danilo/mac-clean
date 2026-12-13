@@ -43,3 +43,44 @@ Notas da Etapa 3 (2026-12-13, Mac M4 Pro, build Release do `walker-bench`):
 2. **Memória depois de liberar.** O que continua alocado de fato são 303 KB. O resto, de 12 a 19 MB, é memória já liberada que o malloc guarda para reaproveitar: o `vmmap` mostra 98% de fragmentação. Em 4 varreduras seguidas, a sobra converge: 15,9, 19,0, 20,3 e 21,0 MB. `malloc_zone_pressure_relief` não reduz. Reservar a capacidade das listagens piorou, e a mudança foi desfeita.
 3. **Diferença na pasta pessoal.** O `du -x` conta os 4 KiB da raiz do volume `devicefs` montado em `~/Library/Developer/CoreDevice/DeviceFS`. O motor não entra em outro volume e conta a pasta coberta, que tem 0 bloco.
 4. **`du -skx /` dá 119,9 GB e o motor dá 66,5 GB.** No macOS 27, `/` e `/System/Volumes/Data` têm o mesmo `st_dev`. Por isso o `du -x` entra no volume de dados também por `/System/Volumes/Data` e o conta duas vezes: uma pelos firmlinks e outra pelo ponto de montagem. O motor reconhece o ponto de montagem pelo `DIR_MNTSTATUS_MNTPOINT` e conta o volume de dados uma vez só.
+
+---
+
+## Etapa 4 — Interface base
+
+O canal de exemplo fica escondido. Para abrir, rode `defaults write local.macclean ExampleChannelEnabled -bool YES` e reabra o app. Ele cria itens falsos na pasta temporária do usuário e passa pelo fluxo real: guarda, Lixeira e relatório. "Adicionar caminho…" põe na lista um caminho real, do jeito que foi digitado, para a Fase QA-A testar a guarda. Esse item passa pelo fluxo real: com Apagar de vez, um item da Lixeira é apagado de verdade.
+
+O script `scripts/accessibility.swift` lista a árvore de acessibilidade do app aberto, filtrada por papel: `swift scripts/accessibility.swift local.macclean AXCheckBox`. O Terminal precisa de permissão em Acessibilidade.
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| E4-01 | Marcar uma pasta marca tudo abaixo dela, e a pasta de cima mostra o estado misto quando só parte está marcada | auto | ✅ `checksSubtree`, `mixedState`, `toggleMixed` e `defaultMarks` |
+| E4-02 | Um item travado nunca fica marcado, e a pasta que o contém nunca vai inteira para a remoção | auto | ✅ `lockedItem`, `folderWithLockedItem` e `allLocked` |
+| E4-03 | O total e a contagem do Selecionado batem com a lista de remoção, sem contar duas vezes o que está dentro de uma pasta marcada | auto | ✅ `selectionTotals`, `groupsAreNotTargets` e `sizes` |
+| E4-04 | Tirar itens da lista (proteger, limpar) mantém a marcação do resto | auto | ✅ `removingKeepsMarks`, `removingEmptiesFolder` e `removingItemsByLocation` |
+| E4-05 | Botão de segurar: soltar antes de 1,5 s não confirma e pede a dica; segurar até o fim confirma com a duração; a repetição da tecla não reinicia; Esc cancela | auto | ✅ `releasingEarly`, `holdingToTheEnd`, `releasingLate`, `keyRepeat`, `cancel`, `progress` e `singleUse` |
+| E4-06 | A confirmação do botão de segurar e a do diálogo acessível são aceitas pela exclusão permanente | auto | ✅ `tokenFromHold`, `permanentFromDialog` e `permanentWithShortHold` |
+| E4-07 | Fluxo de limpeza: confirmar, progresso item a item, relatório final com os recusados e o motivo, e o espaço no registro | auto | ✅ `trashFlow`, `noChannel`, `milestones` e, no `TrashService`, o progresso item a item |
+| E4-08 | Parar no meio deixa o resto no lugar e conta como cancelado | auto | ✅ `stopping` |
+| E4-09 | Exclusão permanente sem confirmação válida falha sem apagar nada | auto | ✅ `permanentWithoutConfirmation` e `startsOnce` |
+| E4-10 | Troca de idioma: um `Text` com o locale do ambiente em pt-BR desenha o mesmo que `String(localized:locale:)` em pt-BR, e em inglês desenha outra coisa | auto | ✅ `foundationLookup`, `resourceText`, `keyText` e `controls`: `Text`, `Label` e `Button` seguem o locale do ambiente; `en_BR` cai no inglês |
+| E4-11 | Toda frase do `Localizable.xcstrings` tem tradução em pt-BR | auto | ✅ `everyPhraseIsTranslated` e `noStalePhrases`; as frases do build batem com o catálogo, sem sobra |
+| E4-12 | Canal de exemplo: marcar, confirmar (resumo, destino, exceções), progresso e "Limpeza concluída"; os itens estão na Lixeira | manual | ✅ no Debug e no Release, por acessibilidade: 4 itens e 5,6 MB marcados por padrão; a folha mostra "Move 5 items to the Trash?" com itens, tamanho e destino; o relatório mostra 11,1 MB e 6 itens; na pasta ficam só o travado e os desmarcados. Com 6 itens, a tela de progresso passa rápido demais para ler; o progresso item a item está coberto em E4-07. Ver nota 1 |
+| E4-13 | A folha de confirmação fecha com Esc e clicando fora | manual | ✅ Esc fecha; um clique na barra lateral fecha a folha e não muda a seleção. Com o diálogo acessível aberto, um clique na folha atrás dele não fecha o fluxo |
+| E4-14 | Botão de segurar com o mouse, o Espaço e o Return; clique curto mostra a dica; Esc cancela | manual | ✅ com eventos de mouse e teclado sintéticos: clique de 0,3 s mostra a dica; 2 s com o mouse e com o Return (com repetição da tecla) confirmam; Esc com o Espaço segurado cancela o gesto e deixa a folha aberta. A ação de acessibilidade abre o diálogo comum, e confirmar nele chega à guarda. No exemplo, a guarda recusa a exclusão permanente e a folha mostra "Nothing Was Deleted" |
+| E4-15 | Com o VoiceOver ou o Controle Total pelo Teclado, o botão de segurar vira um diálogo comum | você | ⏳ com você: ligar o VoiceOver (⌘F5) ou o Controle Total pelo Teclado e ver o botão virar um diálogo |
+| E4-16 | O VoiceOver lê cada linha da lista com nome, estado da marcação e tamanho | script (atributos de acessibilidade) + você | ✅ `scripts/accessibility.swift`: cada linha é uma caixa de marcar com "nome, tamanho", "Locked" quando travada, e o valor 0, 1 ou 2 (misto). ⏳ com você: ouvir com o VoiceOver |
+| E4-17 | Trocar o idioma em Ajustes vale na hora na janela, nos Ajustes e no painel da barra de menus | manual | ✅ janela, barra lateral, inspetor, barra de ferramentas, título da janela, Ajustes e os canais no menu Visualizar trocam na hora; os menus padrão do AppKit trocam ao abrir de novo. ⏳ com você: o painel da barra de menus. Ver nota 2 |
+| E4-18 | Tema Claro, Escuro e Sistema; a cor de destaque tinge os controles e o ícone do Dock | manual | ✅ as preferências mudam e voltam. ⏳ com você: ver o tema, os controles e o ícone do Dock tingidos (a captura de tela estava indisponível) |
+| E4-19 | Som de clique no botão principal e som ao concluir; a chave em Ajustes › Sistema desliga os dois | manual | ✅ a chave grava `soundsEnabled`. ⏳ com você: ouvir o clique e o som ao concluir |
+| E4-20 | Selo de achados na barra lateral; medidor do disco no rodapé, que abre o canal Discos | manual | ✅ selo "11,1 MB" no Exemplo; o medidor lê "Macintosh HD, 393,51 GB available of 494,38 GB" e abre Discos |
+| E4-21 | Inspetor Selecionado com total, itens, barra, destino e botão principal; ⌃⌘I mostra e esconde | manual | ✅ inspetor com total, itens, barra, destino e botão; ⌃⌘I esconde e mostra |
+| E4-22 | Menu da linha: Mostrar no Finder, Pré-visualizar e Proteger (P); o item protegido some e fica em `protected-items.json` | manual | ✅ P protege a linha, que some da lista e entra em `protected-items.json`; Espaço marca e desmarca. O menu apareceu com "Show in Finder" uma vez. ⏳ com você: o menu inteiro e o Quick Look, que os eventos sintéticos não abriram |
+| E4-23 | ⌘R escaneia de novo | manual | ✅ ⌘R recria um arquivo apagado da pasta de exemplo |
+| E4-24 | Build sem avisos, `scripts/test.sh` passando e nenhuma API de remoção fora do `CleanCore` | script | ✅ Debug e Release sem avisos; `scripts/test.sh`: 25 + 6 + 98 testes passando e nenhuma API de remoção fora do `CleanCore` |
+| E4-25 | Memória e CPU com a janela aberta, parado e depois do fluxo de exemplo, dentro das metas | script | ✅ Release, abrindo no Início: 44 MB no Início, 61 MB no Exemplo e 66 MB depois do fluxo; 0% de CPU; 0 vazamentos |
+
+Notas:
+
+1. A QA rodou com a tela desligada: a captura falhava e as janelas não apareciam na lista do `CGWindowList`. Por isso a verificação foi feita pelos atributos de acessibilidade, com uma ferramenta que lê a árvore e manda eventos de mouse e teclado. Os itens movidos durante a QA estão na Lixeira, com nomes como `com.example.browser` e `Installer.dmg`.
+2. A troca ao vivo vale para o que o SwiftUI desenha e para os canais no menu Visualizar. Os menus padrão vêm do AppKit, que lê o idioma só ao abrir. Por isso o app grava `AppleLanguages` e avisa nos Ajustes que esses menus mudam na próxima abertura. A decisão está na seção 12 da especificação.

@@ -7,6 +7,7 @@ let strictSettings: [SwiftSetting] = [
 
 let package = Package(
     name: "MacCleanKit",
+    defaultLocalization: "en",
     platforms: [.macOS("27.0")],
     products: [
         .library(name: "CleanCore", targets: ["CleanCore"]),
@@ -17,6 +18,7 @@ let package = Package(
         .target(name: "FileWalker", swiftSettings: strictSettings),
         .executableTarget(name: "walker-bench", dependencies: ["FileWalker"], swiftSettings: strictSettings),
         .testTarget(name: "CleanCoreTests", dependencies: ["CleanCore"], swiftSettings: strictSettings),
-        .testTarget(name: "FileWalkerTests", dependencies: ["FileWalker"], swiftSettings: strictSettings)
+        .testTarget(name: "FileWalkerTests", dependencies: ["FileWalker"], swiftSettings: strictSettings),
+        .testTarget(name: "LocalizationTests", resources: [.process("Resources")], swiftSettings: strictSettings)
     ]
 )

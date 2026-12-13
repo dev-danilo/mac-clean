@@ -15,10 +15,14 @@ Metas da especificação (seção 2.1):
 |---|---|---|---|---|
 | 2026-12-12 | Etapa 1 · janela aberta, canal Início, parado | 43 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
 | 2026-12-13 | Etapa 2 · janela aberta, canal Início, parado | 50 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
+| 2026-12-13 | Etapa 4 · janela aberta, canal Início, parado | 44 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
+| 2026-12-13 | Etapa 4 · janela aberta, canal Exemplo com 10 itens e o inspetor, parado | 61 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
+| 2026-12-13 | Etapa 4 · depois de um fluxo completo de limpeza no Exemplo | 66 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
 
 Notas:
 
 - Etapa 2: o código novo ainda não roda no app. A diferença para a Etapa 1 vem do buffer de desenho da janela, cerca de 10 MB na categoria Malloc Large do `footprint` (1960 × 1280 pixels × 4 bytes).
+- Etapa 4: medido depois das correções da revisão, abrindo o app no Início. O canal Exemplo soma 17 MB, com a lista, o inspetor e os ícones de arquivo. Depois do fluxo de limpeza ficam 5 MB a mais. Abrir o app direto no Exemplo e voltar ao Início dá 57 MB, porque a memória do canal não volta toda ao sistema. Tudo abaixo da meta de 80 MB com a janela aberta. Falta medir uma lista grande, o que fica para a Etapa 5, com o primeiro canal real.
 - Ainda falta a medição só na barra de menus, com a janela fechada.
 
 ## Motor de varredura (`walker-bench`)

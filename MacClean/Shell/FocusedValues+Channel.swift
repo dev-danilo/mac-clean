@@ -1,6 +1,5 @@
-import CleanCore
 import SwiftUI
 
 extension FocusedValues {
-    @Entry var channelSelection: Binding<Channel>?
+    @Entry var sidebarSelection: Binding<SidebarDestination>?
 }

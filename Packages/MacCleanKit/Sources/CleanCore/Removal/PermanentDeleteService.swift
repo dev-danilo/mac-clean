@@ -26,15 +26,18 @@ public struct PermanentDeleteService: Sendable {
     public func delete(
         _ requests: [RemovalRequest],
         kind: PermanentDeletionKind,
-        confirmation: DeletionConfirmation
+        confirmation: DeletionConfirmation,
+        progress: @Sendable (RemovalProgress) -> Void = { _ in }
     ) async throws(PermanentDeletionError) -> RemovalReport {
         try confirmation.redeem(for: requests.map(\.url))
         let verdicts = requests.map { policy.verdict(for: $0.url) }
         for case .allowed(let location) in verdicts where !isEligible(location, for: kind) {
             throw .ineligible(location)
         }
-        return RemovalReport(entries: zip(requests, verdicts).map { request, verdict in
-            RemovalReport.Entry(request: request, outcome: outcome(for: verdict))
+        return RemovalReport(entries: zip(requests, verdicts).enumerated().map { index, pair in
+            let (request, verdict) = pair
+            progress(RemovalProgress(completed: index, total: requests.count, current: request))
+            return RemovalReport.Entry(request: request, outcome: outcome(for: verdict))
         })
     }
 

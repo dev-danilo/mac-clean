@@ -10,9 +10,13 @@ public struct TrashService: Sendable {
     }
 
     @concurrent
-    public func moveToTrash(_ requests: [RemovalRequest]) async -> RemovalReport {
-        RemovalReport(entries: requests.map { request in
-            RemovalReport.Entry(request: request, outcome: outcome(for: request))
+    public func moveToTrash(
+        _ requests: [RemovalRequest],
+        progress: @Sendable (RemovalProgress) -> Void = { _ in }
+    ) async -> RemovalReport {
+        RemovalReport(entries: requests.enumerated().map { index, request in
+            progress(RemovalProgress(completed: index, total: requests.count, current: request))
+            return RemovalReport.Entry(request: request, outcome: outcome(for: request))
         })
     }
 

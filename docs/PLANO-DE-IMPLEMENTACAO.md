@@ -28,7 +28,40 @@ Este plano implementa a especificação de `docs/FUNCIONALIDADES.md`. São 18 et
 5. **Swift 6 com concorrência estrita completa.** Nenhum aviso de compilação.
 6. **Sem dependências externas.** Só os frameworks da Apple e bibliotecas do sistema (`libproc`, `sqlite3`, `DiskArbitration`, `IOKit`).
 7. **Sem comentários no código.** As explicações ficam nos commits e nas conversas.
-8. **Commit ao fim de cada etapa:** só o título, em inglês, seguindo Conventional Commits.
+8. **Commit ao fim de cada etapa:** só o título, em inglês, seguindo Conventional Commits. O commit só sai depois da revisão de código e da QA da etapa.
+
+### Ciclo de cada etapa
+
+1. **Roteiro de QA primeiro.** Antes de escrever código, a etapa ganha uma seção em `docs/QA.md` com os casos que provam o "Pronto quando" e as regras da especificação que ela toca. Cada caso diz como é verificado: teste automático, script ou passo manual.
+2. **Implementação com testes.** Os testes automáticos cobrem os casos do roteiro que não dependem da interface.
+3. **Revisão de código.** A revisão olha o diff da etapa (`git diff <commit anterior>`) em dois eixos, com a skill `code-review`:
+   - **padrões:** as regras deste plano, Swift 6, desempenho e as skills do assunto (`swiftui-pro`, `swift-concurrency`, `swift-testing-pro`, `macos-design-guidelines`);
+   - **especificação:** o código faz o que a especificação e a etapa pedem, nem mais nem menos.
+   - Etapas que removem, movem ou rodam algo com senha passam também pela skill `security-review`.
+   - Cada achado ganha uma gravidade: **bloqueante** (erro, risco de perda de dados, falha de segurança, meta descumprida), **importante** (corrige antes do commit) ou **menor** (fica anotado).
+   - Os achados e o que foi feito com cada um ficam em `docs/REVISOES.md`.
+4. **QA da etapa.** Roda o roteiro sobre o build Release:
+   - os testes automáticos, o `scripts/test.sh` e o build sem avisos;
+   - os passos manuais que eu consigo fazer;
+   - os passos manuais que só você consegue fazer (interface, senha, permissões), listados com o resultado esperado.
+   - O resultado de cada caso fica em `docs/QA.md`: passou, falhou ou pendente com você.
+5. **Medição** (regra 4).
+6. **Commit.** Achados bloqueantes ou importantes em aberto e casos automáticos falhando impedem o commit. Passos manuais pendentes com você podem esperar até a fase de QA do marco.
+
+### Fases de QA dos marcos
+
+Ao fim de cada marco há uma fase de QA própria, antes de o próximo marco começar:
+
+- **regressão:** o roteiro de todas as etapas anteriores roda de novo;
+- **dados reais:** as varreduras rodam na sua pasta pessoal real, só lendo; remoções reais só em itens de teste criados para isso;
+- **exploratório:** uso livre do app atrás de erros que os roteiros não previram, inclusive cancelar no meio, disco cheio, sem permissão e itens que somem durante a varredura;
+- **acessibilidade e idiomas:** VoiceOver, teclado, pt-BR e en nas telas do marco;
+- **revisão de código do marco inteiro:** consistência entre as etapas, duplicação, código morto e as APIs públicas do `MacCleanKit`, com as skills `code-review` e `simplify`;
+- **medição** de todos os estados do marco contra as metas.
+
+Pronto quando não há defeito bloqueante ou importante em aberto e os passos manuais pendentes foram feitos. Os defeitos menores entram na lista da fase seguinte.
+
+As Etapas 1 e 2 foram concluídas antes deste ciclo existir. A revisão de código e a QA delas acontecem na fase QA-A.
 
 ### Skills por assunto
 
@@ -159,6 +192,7 @@ Quando a janela fecha, a política de ativação vira `.accessory` e o app fica 
 
 **Pronto quando:**
 - a pasta pessoal inteira é medida em ≤ 12 s;
+- o total bate com o `du -sk` da mesma pasta, com diferença explicada (hard links, pastas sem permissão);
 - o pico de memória está registrado, com a meta de ≤ 150 MB para ~2,3 milhões de itens;
 - liberar a árvore devolve a memória (`footprint` antes e depois).
 
@@ -189,6 +223,17 @@ Quando a janela fecha, a política de ativação vira `.accessory` e o app fica 
 - um canal de exemplo com itens falsos percorre o fluxo inteiro (marcar, confirmar, progresso, concluído);
 - o VoiceOver lê a lista;
 - a troca de idioma vale sem reiniciar.
+
+### Fase QA-A — Validação da fundação · M
+
+**Depende de:** Etapas 1 a 4.
+
+**Tarefas:**
+- Revisão de código e QA das Etapas 1 e 2, que vieram antes do ciclo.
+- Regressão dos roteiros das Etapas 3 e 4.
+- Segurança: tentar passar pela guarda com caminhos montados à mão (links, `..`, maiúsculas, firmlinks, volumes) a partir do canal de exemplo da Etapa 4.
+- Interface: atalhos ⌘0 a ⌘9 e ⌥⌘0 a ⌥⌘1, ⌃⌘S, fechar a janela e voltar pela barra de menus, botão de segurar com mouse, Espaço, Return, Esc e VoiceOver.
+- Medição: só na barra de menus, janela aberta, e o pico da varredura da pasta pessoal.
 
 ---
 
@@ -292,6 +337,17 @@ Quando a janela fecha, a política de ativação vira `.accessory` e o app fica 
 - a interface roda a 60 fps ao passar o mouse sobre os arcos;
 - a memória volta à linha de base depois de liberar a árvore.
 
+### Fase QA-B — Validação da limpeza · M
+
+**Depende de:** Etapas 5 a 9 e Fase QA-A.
+
+**Tarefas:**
+- Regressão dos roteiros das Etapas 1 a 9.
+- Dados reais, só lendo: Lixo do Sistema, Restos, Desinstalador, Grandes e Antigos e Space Lens na sua pasta pessoal; conferir os totais com o Finder e o `du`, e conferir à mão uma amostra do que viria marcado por padrão.
+- Remoções reais só em itens de teste: um app de teste com restos espalhados, arquivos grandes falsos, caches falsos.
+- Conferir que nada saiu da Lixeira sem o botão de segurar e que o espaço liberado entrou no registro.
+- Medição: memória e CPU de cada canal durante e depois da varredura, e a memória depois de fechar o Space Lens.
+
 ---
 
 ## Marco C — Sistema
@@ -394,6 +450,18 @@ Quando a janela fecha, a política de ativação vira `.accessory` e o app fica 
 
 **Pronto quando:** um app de teste com um appcast local é atualizado, e um pacote com outra assinatura é recusado.
 
+### Fase QA-C — Validação do sistema · M
+
+**Depende de:** Etapas 10 a 14 e Fase QA-B.
+
+**Tarefas:**
+- Regressão dos roteiros das Etapas 1 a 14.
+- Disco externo de teste: limpar, ejetar, e um app segurando um arquivo nele.
+- Duplicados e Fotos parecidas sobre uma pasta de teste com cópias conhecidas, comparando o resultado com a lista esperada.
+- Itens de Início: desligar e religar um agente de teste, e o estado final igual ao inicial.
+- Revisão do Mac: cada tarefa sozinha e em lote, com um só pedido de senha; cancelar a senha.
+- Atualizador: um app de teste com appcast local; um pacote com assinatura trocada deve ser recusado.
+
 ---
 
 ## Marco D — Segundo plano
@@ -436,6 +504,16 @@ Quando a janela fecha, a política de ativação vira `.accessory` e o app fica 
 
 **Pronto quando:** testes com um relógio injetado cobrem a semana, o mês, a recuperação e a espera na bateria. Tudo começa desligado.
 
+### Fase QA-D — Validação do segundo plano · M
+
+**Depende de:** Etapas 15 e 16 e Fase QA-C.
+
+**Tarefas:**
+- Regressão dos roteiros das Etapas 1 a 16.
+- Barra de menus aberta por 1 hora: CPU média < 1% e memória estável.
+- Varredura agendada com o relógio adiantado, na bateria e no Modo de Pouca Energia.
+- Notificações com a permissão negada e concedida.
+
 ---
 
 ## Marco E — Acabamento
@@ -452,9 +530,11 @@ Quando a janela fecha, a política de ativação vira `.accessory` e o app fica 
 
 **Pronto quando:** cada ajuste persiste e tem efeito imediato.
 
-### Etapa 18 — Auditoria final · M
+### Etapa 18 — Auditoria final e Fase QA-E · M
 
-**Depende de:** todas as anteriores.
+**Depende de:** todas as anteriores, com as Fases QA-A a QA-D concluídas.
+
+Esta etapa é a fase de QA do Marco E e inclui a regressão de todos os roteiros e uma revisão de código do projeto inteiro.
 
 **Tarefas:**
 - Desempenho:
@@ -478,23 +558,28 @@ Quando a janela fecha, a política de ativação vira `.accessory` e o app fica 
 | 2 Núcleo de segurança | 1 | M |
 | 3 Motor de varredura | 1 | M |
 | 4 Interface base | 1, 2 | M |
-| 5 Lixo do Sistema | 2, 3, 4 | G |
+| QA-A Validação da fundação | 1 a 4 | M |
+| 5 Lixo do Sistema | 2, 3, 4, QA-A | G |
 | 6 Restos e Desinstalador | 5 | G |
 | 7 Início e monitor | 5, 6 | M |
 | 8 Lixeira e Grandes e Antigos | 3, 4 | M |
 | 9 Space Lens | 3, 4 | G |
-| 10 Discos | 2, 4 | M |
+| QA-B Validação da limpeza | 5 a 9, QA-A | M |
+| 10 Discos | 2, 4, QA-B | M |
 | 11 Duplicados e Fotos parecidas | 3, 4 | G |
 | 12 Itens de Início | 2, 6 | M |
 | 13 Revisão e Privacidade | 2 | M |
 | 14 Atualizador de apps | 6 | G |
-| 15 Barra de menus | 5, 7, 8 | M |
+| QA-C Validação do sistema | 10 a 14, QA-B | M |
+| 15 Barra de menus | 5, 7, 8, QA-C | M |
 | 16 Agendamento e alertas | 5, 7, 15 | M |
+| QA-D Validação do segundo plano | 15, 16, QA-C | M |
 | 17 Ajustes, Boas-vindas e Diagnóstico | todas | M |
-| 18 Auditoria final | todas | M |
+| 18 Auditoria final e QA-E | todas | M |
 
 - As Etapas 2 e 3 podem andar em paralelo.
 - Depois da Etapa 4, as Etapas 8, 9, 10, 11 e 13 são independentes entre si.
+- Um marco só começa depois da fase de QA do marco anterior. As Etapas 10, 11 e 13 esperam a Fase QA-B mesmo podendo começar antes.
 
 Tamanho relativo: **P** pequena, **M** média, **G** grande.
 

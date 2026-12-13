@@ -1,0 +1,508 @@
+# Plano de implementação
+
+Este plano implementa a especificação de `docs/FUNCIONALIDADES.md`. São 18 etapas em 5 marcos. Cada etapa termina com o app compilando, os testes passando e um commit.
+
+## Ambiente encontrado (12/12/2026)
+
+| Item | Estado |
+|---|---|
+| macOS | 27.2.1, Apple M4 Pro, 14 núcleos, 24 GB |
+| Xcode | 27.2 em `/Applications/Xcode.app` |
+| Swift | 6.4.2 |
+| SDK | macOS 27.2 |
+| `xcode-select` | aponta para `/Library/Developer/CommandLineTools`, e não para o Xcode |
+| Certificados de assinatura | nenhum |
+
+---
+
+## Regras que valem para todas as etapas
+
+1. **A guarda vem antes de qualquer remoção.** Nenhum código que move ou apaga arquivos é escrito antes da Etapa 2.
+2. **Testes nunca tocam arquivos reais.** Todo scanner recebe as pastas-raiz por injeção (a pasta pessoal, `/Library` etc.), e os testes rodam sobre árvores de arquivos falsas criadas em uma pasta temporária.
+3. **Escanear só lê.** Os scanners devolvem uma lista de itens e não têm acesso ao serviço de remoção. Só a camada de ação remove, e sempre passando pela guarda.
+4. **Medição em toda etapa.** Ao fim de cada etapa, anotar em `docs/MEDICOES.md`:
+   - a memória com `footprint <pid>`, com o app parado e depois do canal novo;
+   - a CPU com o app parado;
+   - vazamentos com `leaks <pid>`.
+   - Uma etapa que piora as metas da seção 2.1 da especificação não está pronta.
+5. **Swift 6 com concorrência estrita completa.** Nenhum aviso de compilação.
+6. **Sem dependências externas.** Só os frameworks da Apple e bibliotecas do sistema (`libproc`, `sqlite3`, `DiskArbitration`, `IOKit`).
+7. **Sem comentários no código.** As explicações ficam nos commits e nas conversas.
+8. **Commit ao fim de cada etapa:** só o título, em inglês, seguindo Conventional Commits.
+
+### Skills por assunto
+
+| Assunto | Skill |
+|---|---|
+| Interface | `swiftui-pro`, `macos-design-guidelines`, `swiftui-liquid-glass` |
+| Concorrência | `swift-concurrency` |
+| Testes | `swift-testing-pro` |
+| Desempenho | `swiftui-performance-audit` |
+
+---
+
+## Estrutura do projeto
+
+```
+mac-clean/
+├── MacClean.xcodeproj             app, com pastas sincronizadas do Xcode
+├── MacClean/                      alvo do app: só interface e composição
+│   ├── App/                       @main, Window, MenuBarExtra, Settings, AppDelegate
+│   ├── Shell/                     barra lateral, inspetor, barra de ferramentas
+│   ├── Components/                lista marcável, botão de segurar, folhas de confirmação
+│   ├── Channels/                  uma pasta por canal (00…11)
+│   ├── MenuBar/
+│   ├── Settings/
+│   ├── Onboarding/
+│   └── Resources/                 Localizable.xcstrings, ícone, sons
+├── Packages/MacCleanKit/          pacote Swift local: toda a lógica, testável sem a interface
+│   ├── Sources/
+│   │   ├── CleanCore/             modelos, guarda, Lixeira, protegidos, privilégio, registro de espaço
+│   │   ├── FileWalker/            listagem rápida de diretórios (getattrlistbulk)
+│   │   ├── Scanners/              Lixo, Restos, Apps, Grandes, Cópias, Fotos, Início, Discos, Space Lens
+│   │   ├── Maintenance/           Revisão do Mac e Privacidade
+│   │   ├── AppUpdater/            Sparkle, App Store, Homebrew, Electron
+│   │   ├── SystemMonitor/         CPU, memória, disco, rede, bateria, GPU, temperatura, apps
+│   │   └── Scheduling/            varredura agendada e limpeza automática
+│   └── Tests/                     Swift Testing, um alvo de teste por módulo
+├── scripts/
+│   ├── build.sh                   compila em Release com DEVELOPER_DIR apontando para o Xcode
+│   ├── install.sh                 copia para /Applications e reabre o app
+│   └── measure.sh                 footprint, leaks e CPU do processo em execução
+└── docs/
+```
+
+O app é um processo só, com três cenas:
+
+- `Window`: a janela principal, única.
+- `MenuBarExtra(.window)`: o agente da barra de menus.
+- `Settings`: os Ajustes.
+
+Quando a janela fecha, a política de ativação vira `.accessory` e o app fica só na barra de menus.
+
+---
+
+## Marco A — Fundação
+
+### Etapa 0 — Preparação (ações suas)
+
+**Objetivo:** deixar o ambiente pronto para compilar e assinar.
+
+1. Adicionar o seu Apple ID no Xcode, em **Settings › Accounts**. O Personal Team gratuito gera o certificado "Apple Development". Ele mantém a mesma identidade entre builds, e é isso que impede o macOS de pedir o Acesso Total ao Disco de novo a cada compilação.
+2. Opcional: rodar `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`. Sem isso, os scripts usam `DEVELOPER_DIR` e funcionam do mesmo jeito.
+3. Decidir o nome do app e o bundle ID. Até lá, uso "MacClean" e `local.macclean`.
+4. Confirmar os itens marcados por padrão que a especificação deixou como [proposta]. Isso só bloqueia a Etapa 5.
+
+**Pronto quando:** `security find-identity -v -p codesigning` lista um certificado "Apple Development".
+
+### Etapa 1 — Esqueleto do projeto · P
+
+**Objetivo:** o app abre, navega pelos 12 canais vazios e compila pelo terminal.
+
+**Depende de:** Etapa 0.
+
+**Tarefas:**
+- Criar o projeto do Xcode:
+  - alvo de macOS 27 e modo de linguagem Swift 6;
+  - sem sandbox, com runtime endurecido desligado;
+  - assinatura automática com o Personal Team.
+- Criar o pacote `MacCleanKit` com os módulos vazios e um alvo de teste por módulo.
+- Montar as cenas `Window`, `MenuBarExtra` (placeholder) e `Settings`, e a troca da política de ativação ao fechar a janela.
+- Criar a barra lateral com os 12 canais e os atalhos ⌘0–⌘9, ⌥⌘0 e ⌥⌘1 no menu Visualizar.
+- Escrever `scripts/build.sh`, `scripts/install.sh` e `scripts/measure.sh`.
+- Criar `docs/MEDICOES.md` com a linha de base.
+
+**Pronto quando:**
+- `scripts/build.sh` compila sem avisos;
+- os atalhos trocam de canal;
+- fechar a janela deixa o ícone na barra de menus;
+- a linha de base de memória está registrada.
+
+### Etapa 2 — Núcleo de segurança · M
+
+**Objetivo:** toda remoção passa por um só caminho, testado.
+
+**Depende de:** Etapa 1.
+
+**Tarefas (`CleanCore`):**
+- `PathGuard`: a lista completa da seção 3.2 da especificação.
+  - Normaliza o caminho antes de julgar: resolve `..`, links simbólicos, firmlinks (`/System/Volumes/Data`) e diferença de maiúsculas e minúsculas do APFS.
+  - Nega a raiz de qualquer disco, os volumes do Time Machine, os somente leitura e os de rede, consultando as propriedades de volume do `URLResourceValues`.
+- `ProtectedItemsStore`: os itens que o usuário protegeu com a tecla P, persistidos em Application Support.
+- `TrashService`: `FileManager.trashItem` e um relatório item a item (movido, recusado pela guarda, falhou).
+- `PermanentDeleteService`: só para as exceções da especificação (lixo de disco externo, snapshots, esvaziar a Lixeira). Exige um token de confirmação que só o botão de segurar emite.
+- `PrivilegedRunner`: roda um script fixo via `NSAppleScript` com `do shell script … with administrator privileges`, com um pedido de senha por rodada. Só aceita comandos de um enum fechado, nunca texto livre.
+- `FinderTrash`: Automação do Finder, para itens que pedem senha (apps de instalador e da App Store).
+- `SpaceLedger`: o total de espaço liberado por canal e os marcos de 10, 50, 100 e 500 GB e 1 TB.
+
+**Testes:**
+- Uma bateria de casos da guarda: caminhos protegidos, links simbólicos que escapam para uma pasta protegida, `..`, maiúsculas e minúsculas, pastas de outros usuários, a raiz de um disco.
+- `TrashService` sobre uma pasta temporária.
+
+**Pronto quando:** 100% dos casos da guarda passam e nenhuma API de remoção é pública fora do `CleanCore`.
+
+### Etapa 3 — Motor de varredura · M
+
+**Objetivo:** listar e medir árvores grandes rápido e com pouca memória.
+
+**Depende de:** Etapa 1.
+
+**Tarefas (`FileWalker`):**
+- Listagem com `getattrlistbulk`, pedindo só os atributos necessários: nome, tipo, tamanho alocado, inode, número de links, datas e flags.
+- Paralelismo com `TaskGroup`, limitado ao número de núcleos.
+- Cancelamento cooperativo e progresso por amostragem (no máximo 10 atualizações por segundo para a interface).
+- Hard links contam uma vez, por par dispositivo e inode. Links simbólicos não são seguidos. Pacotes (`.app`, `.photoslibrary`) contam como um item quando pedido.
+- Árvore compacta para o Space Lens: um array de structs com o índice do pai, o tamanho e o deslocamento do nome num buffer único de bytes.
+- Benchmark no executável `walker-bench`: mede a pasta pessoal real (só leitura) e registra o tempo, os itens e o pico de memória.
+
+**Pronto quando:**
+- a pasta pessoal inteira é medida em ≤ 12 s;
+- o pico de memória está registrado, com a meta de ≤ 150 MB para ~2,3 milhões de itens;
+- liberar a árvore devolve a memória (`footprint` antes e depois).
+
+### Etapa 4 — Interface base · M
+
+**Objetivo:** todos os componentes que os canais reutilizam.
+
+**Depende de:** Etapas 1 e 2.
+
+**Tarefas:**
+- Shell: `NavigationSplitView`, inspetor **Selecionado**, barra de ferramentas uniforme do macOS 27, selos de achados na barra lateral e o medidor de disco no rodapé.
+- `CheckableTree`: lista virtualizada com marcação em três estados, expansão pasta por pasta, tamanhos e menu de contexto (Mostrar no Finder, Quick Look, Proteger com P).
+- `HoldToConfirmButton`:
+  - preenchimento progressivo de 1,5 s, ativado pelo mouse, pelo Espaço ou pelo Return;
+  - Esc cancela e um clique curto mostra uma dica;
+  - com VoiceOver ou navegação só pelo teclado, vira um diálogo comum.
+- Fluxos:
+  - folha de confirmação com o resumo e as exceções (fecha com Esc ou clicando fora);
+  - tela de progresso com o item atual, a contagem e o caminho;
+  - tela de "Limpeza concluída".
+- Aparência: tema Claro, Escuro ou Sistema; cor de destaque; ícone do Dock tingido em execução (`NSApp.applicationIconImage`).
+- Idiomas:
+  - `Localizable.xcstrings` em pt-BR e en;
+  - teste curto para validar a troca de idioma na hora, comparando o locale do ambiente do SwiftUI com `String(localized:locale:)`.
+- Sons, com a chave em Ajustes › Sistema.
+
+**Pronto quando:**
+- um canal de exemplo com itens falsos percorre o fluxo inteiro (marcar, confirmar, progresso, concluído);
+- o VoiceOver lê a lista;
+- a troca de idioma vale sem reiniciar.
+
+---
+
+## Marco B — Limpeza
+
+### Etapa 5 — Canal 01 · Lixo do Sistema · G
+
+**Depende de:** Etapas 2, 3 e 4.
+
+**Tarefas:**
+- Um scanner por categoria da seção 5 da especificação, cada um com seus caminhos, regras e marcação padrão.
+- Detecção de apps abertos (`NSWorkspace.runningApplications`): o cache de um app aberto aparece, mas desmarcado.
+- Exceções fixas: `CloudKit`, `com.apple.bird`, `com.apple.akd`, `com.apple.HomeKit` e afins, além da pasta do Hugging Face dentro de `~/.cache`.
+- Ferramentas de IA:
+  - os caches de Claude, Cursor e VS Code;
+  - as versões antigas das CLIs de IA.
+- Git worktrees:
+  - aplicar as seis condições da especificação e mostrar o motivo de cada um retido;
+  - remover com `git worktree remove`, sem `--force`;
+  - avisar quando as Command Line Tools faltam.
+- Simuladores indisponíveis via `xcrun simctl delete unavailable`.
+- Os tamanhos são calculados em paralelo, e a interface mostra cada categoria assim que termina.
+
+**Testes:** árvores falsas para cada categoria, repositórios git temporários para cada motivo de retenção de worktree e um app falso "aberto".
+
+**Pronto quando:** a varredura completa de 01 roda em ≤ 5 s, limpar manda tudo para a Lixeira e o espaço entra no `SpaceLedger`.
+
+### Etapa 6 — Inventário de apps, canal 05 · Restos e canal 04 · Desinstalador · G
+
+**Depende de:** Etapa 5.
+
+**Tarefas:**
+- `AppInventory`:
+  - apps em `/Applications`, `~/Applications` e outros volumes (via `NSMetadataQuery`);
+  - bundle ID, versão, tamanho, origem (App Store, instalador ou arrastado) e se é app da Apple.
+- `LeftoverLocator`:
+  - casa arquivos por bundle ID e por nome nas pastas da especificação;
+  - não confunde um app com outro de nome parecido do mesmo fornecedor (`Foo` e `Foo Pro`);
+  - marca `Group Containers` com o aviso de que são compartilhados.
+- Canal 05: grupos por app desinstalado, nada marcado e Remover.
+- Canal 04:
+  - lista de apps com o tamanho total, inspetor "Tudo o que ele espalhou" e Desinstalar;
+  - fechar o app aberto antes;
+  - itens de `/Library` com a senha de administrador;
+  - apps de instalador e da App Store pelo Finder;
+  - plugins e métodos de entrada junto com o app;
+  - remoção do ícone no Dock com backup de `com.apple.dock.plist`;
+  - apps de segurança apontam o desinstalador do fabricante;
+  - ⌘R escaneia de novo.
+
+**Pronto quando:** desinstalar um app de teste remove o `.app` e todos os restos esperados, e os apps da Apple não aparecem como removíveis.
+
+### Etapa 7 — Canal 00 · Início e núcleo do monitor · M
+
+**Depende de:** Etapas 5 e 6.
+
+**Tarefas:**
+- `SystemMonitor`, primeira parte:
+  - CPU (`host_processor_info`), memória (`host_statistics64`) e disco;
+  - um só temporizador compartilhado, ativo só enquanto alguém observa.
+- Varredura inteligente:
+  - junta os resultados de 01 e 05 em paralelo, com cronômetro e hora da última varredura;
+  - número grande, blocos de categoria com o estado "Varrendo…" e depois o tamanho;
+  - inspetor Selecionado e Limpar.
+- Barra do Macintosh HD com o uso por tipo (Pessoal, Apps, Sistema, Lixo) e o seletor Antes / Depois.
+- Medidores de CPU, memória e disco.
+
+**Pronto quando:** a varredura inteligente roda em ≤ 7 s na sua pasta pessoal, e o temporizador do monitor para quando o canal sai da tela.
+
+### Etapa 8 — Canal 06 · Lixeira e canal 03 · Grandes e Antigos · M
+
+**Depende de:** Etapas 3 e 4.
+
+**Tarefas:**
+- Lixeira: número de itens, espaço, maiores itens e Esvaziar com o botão de segurar (`PermanentDeleteService`).
+- Grandes e Antigos:
+  - mínimo de 100 MB, ajustável;
+  - filtros de tipo (por UTType), idade e ordem;
+  - a idade usa a data mais recente entre a última abertura e a última modificação;
+  - escopo e exclusões da especificação, com os pacotes contando como um item;
+  - seletor de disco.
+
+**Pronto quando:** os filtros respondem na hora, sem varrer de novo, e nada vem marcado.
+
+### Etapa 9 — Canal 02 · Space Lens · G
+
+**Depende de:** Etapas 3 e 4.
+
+**Tarefas:**
+- Sunburst em `Canvas`:
+  - um anel por nível e arcos proporcionais ao tamanho;
+  - os arcos pequenos se agrupam em "outros" para limitar o que é desenhado.
+- Interação: passar o mouse mostra nome e tamanho, clicar entra na pasta, a trilha de navegação volta, e uma lista lateral mostra as maiores pastas.
+- Medição em segundo plano com navegação liberada. Mostra o total mapeado, os itens e o tempo.
+- Visão em lista acessível (pasta, tamanho, %), navegável pelas setas.
+- Marcar e Remover, com a guarda. Seletor de pasta e de disco.
+- A árvore é liberada ao sair do canal, depois de um tempo de espera.
+
+**Pronto quando:**
+- ~2,3 milhões de itens são mapeados em ≤ 12 s;
+- a interface roda a 60 fps ao passar o mouse sobre os arcos;
+- a memória volta à linha de base depois de liberar a árvore.
+
+---
+
+## Marco C — Sistema
+
+### Etapa 10 — Canal 11 · Discos · M
+
+**Depende de:** Etapas 2 e 4.
+
+**Tarefas:**
+- Cartões por volume: nome, sistema de arquivos, capacidade e espaço livre.
+- Lixo do disco: a Lixeira do disco (`.Trashes`), os arquivos `._*` e os `.DS_Store`.
+- Limpar apaga de vez, com o botão de segurar.
+- Ejetar:
+  - via `DiskArbitration`;
+  - quem estiver bloqueando o disco é identificado com `proc_listpidspath` e recebe um pedido normal para fechar (`terminate`), nunca forçado;
+  - se o app não fechar, o usuário é avisado.
+- Discos do Time Machine, somente leitura e de rede: só visualização.
+- A lista de discos alimenta o seletor de disco das Etapas 8 e 9.
+
+**Pronto quando:** um pendrive de teste é limpo e ejetado, e um app segurando um arquivo no disco é nomeado.
+
+### Etapa 11 — Canal 08 · Arquivos Duplicados e Fotos parecidas · G
+
+**Depende de:** Etapas 3 e 4.
+
+**Tarefas:**
+- Onde procurar: as pastas padrão, pastas adicionais e a chave de dependências de projetos.
+- Detecção em três passos: agrupar por tamanho, comparar o hash dos primeiros 64 KB e depois o SHA-256 completo, lendo em blocos de 1 MB.
+- Exclusões da especificação:
+  - hard links contam uma vez;
+  - clones APFS com aviso, detectados por `fcntl` ou pela comparação de blocos alocados.
+- Em cada grupo, a cópia que fica é escolhida pela regra da especificação e não pode ser marcada; as outras vêm marcadas. Filtro por tipo.
+- Fotos parecidas:
+  - miniaturas pelo ImageIO, assinatura pelo Vision e agrupamento por distância;
+  - grupos lado a lado, sempre mantendo uma foto por grupo.
+
+**Pronto quando:**
+- 10 mil arquivos em Downloads, Documentos e Mesa são processados sem passar de 200 MB de pico;
+- um teste prova que arquivos com o mesmo começo e final diferente não são duplicados.
+
+### Etapa 12 — Canal 09 · Itens de Início · M
+
+**Depende de:** Etapas 2 e 6.
+
+**Tarefas:**
+- Leitura de `~/Library/LaunchAgents`, `/Library/LaunchAgents` e `/Library/LaunchDaemons`, cruzando com o `AppInventory` para achar o app dono e o selo Órfão.
+- Primeiro, um teste curto para descobrir como listar os Itens de Início do `SMAppService` sem API pública. Se não houver um jeito confiável, esses itens só abrem o painel dos Ajustes do Sistema.
+- Desligar:
+  - `launchctl bootout`, e o `.plist` vai para uma pasta do app;
+  - religar restaura o `.plist` e roda `launchctl bootstrap`;
+  - itens de `/Library` com a senha de administrador.
+- Um agente órfão pode ir para a Lixeira.
+
+**Pronto quando:** desligar e religar um agente de teste devolve exatamente o estado inicial.
+
+### Etapa 13 — Canal 10 · Revisão do Mac e Privacidade · M
+
+**Depende de:** Etapa 2.
+
+**Tarefas:**
+- As 8 tarefas, com comandos fixos:
+
+  | Tarefa | Comando |
+  |---|---|
+  | DNS | `dscacheutil -flushcache` e `killall -HUP mDNSResponder` |
+  | Spotlight | `mdutil -E /` |
+  | "Abrir com" | `lsregister -kill -r -domain local -domain system -domain user` |
+  | Quick Look | `qlmanage -r` e `qlmanage -r cache` |
+  | Fontes | `atsutil databases -removeUser`; recusada com navegador aberto |
+  | Snapshots | `tmutil listlocalsnapshots /` e `tmutil deletelocalsnapshots` |
+  | Memória inativa | `purge` |
+  | Verificar o disco | `diskutil verifyVolume /` |
+
+- Agrupar as tarefas privilegiadas num só pedido de senha. Relatório ao vivo e "rodar só esta de novo" em caso de falha.
+- Modo Privacidade:
+  - Safari, Chrome, Arc, Brave, Edge e Firefox, perfil por perfil; histórico, cookies e cache;
+  - nada marcado, e um navegador aberto é pulado;
+  - favoritos e senhas nunca são tocados.
+  - No Firefox, o histórico é apagado por SQL (`sqlite3` do sistema) dentro de `places.sqlite`, porque o arquivo também guarda os favoritos.
+
+**Pronto quando:** cada tarefa roda sozinha e em lote com um só pedido de senha, e um teste prova que os favoritos do Firefox sobrevivem.
+
+### Etapa 14 — Canal 07 · Atualizador de apps · G
+
+**Depende de:** Etapa 6.
+
+**Tarefas:**
+- Fontes:
+  - **Sparkle:** lê o `SUFeedURL` e interpreta o appcast com o `XMLParser`;
+  - **App Store:** `itunes.apple.com/lookup?bundleId=`;
+  - **Homebrew:** a API pública de casks, com cache em disco por ETag e no máximo uma consulta por dia, medindo o pico de memória do JSON;
+  - **Electron:** `app-update.yml` (GitHub Releases ou site do fabricante).
+- Lista com a versão atual → nova, a fonte, Atualizar e Atualizar tudo. Notas de versão. Ignorar uma versão para sempre.
+- Instalação:
+  1. baixa;
+  2. verifica `codesign`, Gatekeeper e a mesma equipe do app instalado;
+  3. troca o app com ele fechado;
+  4. manda a versão antiga para a Lixeira.
+- Apps da App Store abrem a página na App Store.
+
+**Pronto quando:** um app de teste com um appcast local é atualizado, e um pacote com outra assinatura é recusado.
+
+---
+
+## Marco D — Segundo plano
+
+### Etapa 15 — Agente na barra de menus · M
+
+**Depende de:** Etapas 5, 7 e 8.
+
+**Tarefas:**
+- `SystemMonitor`, segunda parte:
+  - rede (`getifaddrs`), bateria (`IOPSCopyPowerSourcesInfo`), GPU (`IOAccelerator`), temperatura (`thermalState`) e o número de núcleos;
+  - os 6 apps que mais usam memória (`proc_pid_rusage`).
+- Painel `MenuBarExtra(.window)`, com atualização a cada 2 s só enquanto está aberto.
+  - Ações: Encerrar app, Limpar lixo, Esvaziar Lixeira (segurando), Abrir e Liberar memória inativa.
+  - Botões fixos enquanto a lista rola.
+- Total liberado com os marcos.
+- Manter a tela acordada (`IOPMAssertion`) por um tempo ou até desligar, com o ícone mudando.
+- Limpar a tela: janela preta ou branca em tela cheia; segurar Esc por 3 s sai.
+- Abrir com o Mac (`SMAppService.mainApp`).
+
+**Pronto quando:**
+- com o painel fechado: CPU < 1% numa média de 60 s e memória < 30 MB só na barra de menus;
+- com o painel aberto, a atualização a cada 2 s funciona.
+
+### Etapa 16 — Varredura agendada, limpeza automática e alertas · M
+
+**Depende de:** Etapas 5, 7 e 15.
+
+**Tarefas:**
+- `NSBackgroundActivityScheduler`: semanal ou mensal (dias 1 a 28), período manhã, tarde ou noite, e uma execução de recuperação se o Mac estava desligado. Espera na bateria e no Modo de Pouca Energia.
+- Notificação acima do mínimo (1 GB por padrão), que abre o Início com o resultado.
+- Limpeza automática:
+  - aceite na primeira vez;
+  - só caches que os apps recriam, e nunca itens em uso;
+  - relatório do que removeu;
+  - destino configurável.
+- Alerta de disco com lixo conectado (`NSWorkspace.didMountNotification`).
+- Alerta de atualizações no máximo uma vez por dia.
+- Cartão de aviso quando falta o Acesso Total ao Disco.
+
+**Pronto quando:** testes com um relógio injetado cobrem a semana, o mês, a recuperação e a espera na bateria. Tudo começa desligado.
+
+---
+
+## Marco E — Acabamento
+
+### Etapa 17 — Ajustes completos, Boas-vindas e Diagnóstico · M
+
+**Depende de:** todas as anteriores.
+
+**Tarefas:**
+- Ajustes em grupos de duas colunas, conforme a seção 8 da especificação, incluindo o painel de permissões ao vivo com atalhos para os Ajustes do Sistema.
+- Itens protegidos, Onde procurar e espaço liberado por canal.
+- Diagnóstico copiável, sem nomes de arquivo.
+- Boas-vindas em 6 passos, com a detecção do Acesso Total ao Disco e "Revisar boas-vindas".
+
+**Pronto quando:** cada ajuste persiste e tem efeito imediato.
+
+### Etapa 18 — Auditoria final · M
+
+**Depende de:** todas as anteriores.
+
+**Tarefas:**
+- Desempenho:
+  - aplicar `swiftui-performance-audit` em todos os canais;
+  - Instruments (Allocations, Leaks e Time Profiler) no Space Lens, em Cópias e na barra de menus;
+  - fechar a tabela de `docs/MEDICOES.md` contra as metas.
+- Acessibilidade: VoiceOver em todos os canais, uso completo pelo teclado, Reduzir Movimento, Aumentar Contraste e transparência reduzida.
+- Idiomas: revisão completa em pt-BR e en.
+- Segurança: revisar todo caminho de remoção e confirmar que passa pelo `PathGuard`.
+- Instalar a versão final em `/Applications` com `scripts/install.sh`.
+
+**Pronto quando:** todas as metas da especificação estão cumpridas e medidas.
+
+---
+
+## Ordem e paralelismo
+
+| Etapa | Depende de | Tamanho |
+|---|---|---|
+| 1 Esqueleto | 0 | P |
+| 2 Núcleo de segurança | 1 | M |
+| 3 Motor de varredura | 1 | M |
+| 4 Interface base | 1, 2 | M |
+| 5 Lixo do Sistema | 2, 3, 4 | G |
+| 6 Restos e Desinstalador | 5 | G |
+| 7 Início e monitor | 5, 6 | M |
+| 8 Lixeira e Grandes e Antigos | 3, 4 | M |
+| 9 Space Lens | 3, 4 | G |
+| 10 Discos | 2, 4 | M |
+| 11 Duplicados e Fotos parecidas | 3, 4 | G |
+| 12 Itens de Início | 2, 6 | M |
+| 13 Revisão e Privacidade | 2 | M |
+| 14 Atualizador de apps | 6 | G |
+| 15 Barra de menus | 5, 7, 8 | M |
+| 16 Agendamento e alertas | 5, 7, 15 | M |
+| 17 Ajustes, Boas-vindas e Diagnóstico | todas | M |
+| 18 Auditoria final | todas | M |
+
+- As Etapas 2 e 3 podem andar em paralelo.
+- Depois da Etapa 4, as Etapas 8, 9, 10, 11 e 13 são independentes entre si.
+
+Tamanho relativo: **P** pequena, **M** média, **G** grande.
+
+## Riscos conhecidos
+
+| Risco | Etapa | Como tratar |
+|---|---|---|
+| Não há API pública para listar os Itens de Início do `SMAppService` | 12 | teste curto antes; se não houver jeito confiável, abrir o painel dos Ajustes do Sistema |
+| Troca de idioma na hora com String Catalogs | 4 | teste curto antes de traduzir as telas |
+| JSON grande da API de casks do Homebrew | 14 | cache por ETag, uma consulta por dia, medir o pico |
+| O ícone do Dock tingido só vale com o app em execução | 4 | aceitar a limitação: mudar o ícone dentro do pacote invalidaria a assinatura |
+| Histórico do Firefox mora no mesmo arquivo que os favoritos | 13 | apagar por SQL, nunca o arquivo |
+| As permissões do macOS se perdem a cada build sem um certificado estável | 0 | certificado Apple Development do Personal Team |

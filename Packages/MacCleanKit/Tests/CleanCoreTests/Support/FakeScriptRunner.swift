@@ -1,4 +1,4 @@
-import CleanCore
+@testable import CleanCore
 import Synchronization
 
 final class FakeScriptRunner: AppleScriptRunning {

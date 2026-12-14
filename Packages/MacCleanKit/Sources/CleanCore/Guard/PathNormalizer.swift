@@ -5,10 +5,10 @@ enum PathNormalizer {
     private static let dataVolume = "/System/Volumes/Data"
 
     static func normalize(_ url: URL) -> NormalizedItem? {
-        guard url.isFileURL else { return nil }
+        guard url.isFileURL, url.baseURL == nil else { return nil }
         let raw = url.path(percentEncoded: false)
         guard raw.hasPrefix("/") else { return nil }
-        let components = raw.split(separator: "/").map(String.init)
+        let components = NormalizedPath.components(of: raw)
         guard let name = components.last, name != ".", name != ".." else {
             return NormalizedItem(location: NormalizedPath(mapFirmlink(resolve(components))), linkTarget: nil)
         }
@@ -29,7 +29,7 @@ enum PathNormalizer {
     }
 
     private static func appendLexically<Components: Collection<String>>(_ components: Components, to base: String) -> String {
-        var parts = base.split(separator: "/").map(String.init)
+        var parts = NormalizedPath.components(of: base)
         for component in components {
             switch component {
             case ".":
@@ -52,7 +52,23 @@ enum PathNormalizer {
     private static func linkTarget(of path: String, in directory: String) -> String? {
         guard let destination = try? FileManager.default.destinationOfSymbolicLink(atPath: path) else { return nil }
         let absolute = destination.hasPrefix("/") ? destination : append(destination, to: directory)
-        return resolve(absolute.split(separator: "/").map(String.init))
+        return resolve(NormalizedPath.components(of: absolute))
+    }
+
+    static func storedURL(of location: NormalizedPath) -> URL {
+        guard let stored = storedPath(of: location.path).map(mapFirmlink), NormalizedPath(stored).key == location.key else {
+            return location.url
+        }
+        return URL(filePath: stored)
+    }
+
+    private static func storedPath(of path: String) -> String? {
+        let descriptor = open(path, O_EVTONLY | O_SYMLINK | O_NONBLOCK | O_CLOEXEC)
+        guard descriptor >= 0 else { return nil }
+        defer { close(descriptor) }
+        var buffer = [CChar](repeating: 0, count: Int(MAXPATHLEN))
+        guard fcntl(descriptor, F_GETPATH, &buffer) != -1 else { return nil }
+        return String(decoding: buffer.prefix { $0 != 0 }.map(UInt8.init(bitPattern:)), as: UTF8.self)
     }
 
     private static func mapFirmlink(_ path: String) -> String {

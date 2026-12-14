@@ -1,5 +1,5 @@
 import Foundation
-import CleanCore
+@testable import CleanCore
 
 struct FakeInspector: FileSystemInspecting {
     static let bootVolume = VolumeTraits(
@@ -22,12 +22,15 @@ struct FakeInspector: FileSystemInspecting {
         bundleIdentifiers[Self.trimmed(url)]
     }
 
-    static func volume(_ path: String, boot: Bool = false, readOnly: Bool = false, network: Bool = false, timeMachine: Bool = false) -> VolumeTraits {
-        VolumeTraits(root: URL(filePath: path), isBootVolume: boot, isReadOnly: readOnly, isNetwork: network, isTimeMachine: timeMachine)
+    static func volume(
+        _ path: String, boot: Bool = false, readOnly: Bool = false, network: Bool = false, timeMachine: Bool = false, browsable: Bool = true
+    ) -> VolumeTraits {
+        VolumeTraits(
+            root: URL(filePath: path), isBootVolume: boot, isReadOnly: readOnly, isNetwork: network, isTimeMachine: timeMachine, isBrowsable: browsable
+        )
     }
 
     static func trimmed(_ url: URL) -> String {
-        let path = url.path(percentEncoded: false)
-        return path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
+        url.plainPath
     }
 }

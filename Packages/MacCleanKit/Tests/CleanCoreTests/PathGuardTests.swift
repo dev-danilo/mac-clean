@@ -190,6 +190,127 @@ struct PathGuardTests {
         #expect(sandbox.pathGuard().verdict(for: web) == .refused(.invalidPath))
     }
 
+    @Test("Folds names the way APFS does", arguments: [
+        ("Pictures/Photos Library.photo\u{017F}library", GuardReason.photos),
+        ("Library/Containers/com.apple.Mobile\u{017F}MS", .messages),
+        ("Library/Application Support/CloudDoc\u{017F}", .iCloudDrive),
+        ("Library/\u{212A}eychains/login.keychain-db", .keychains),
+        ("Library/Keychain\u{017F}", .keychains),
+        ("Library/Caches/Cloud\u{212A}it", .appleCache)
+    ])
+    func foldsLikeAPFS(path: String, reason: GuardReason) {
+        #expect(sandbox.pathGuard().verdict(for: sandbox.home(path)) == .refused(reason))
+    }
+
+    @Test("Returns an existing item with the name stored on disk")
+    func storedName() throws {
+        try sandbox.makeFile(sandbox.home("Library/Caches/com.example.app/Cache.db"))
+        let verdict = sandbox.pathGuard().verdict(for: sandbox.home("library/caches/COM.EXAMPLE.APP/cache.DB"))
+        #expect(verdict.allowedPath == sandbox.home("Library/Caches/com.example.app/Cache.db").path(percentEncoded: false))
+    }
+
+    @Test("Refuses data of Apple services tied to iCloud, the keychain and Home in every cache and container folder", arguments: [
+        "Library/Caches/com.apple.icloudmailagent",
+        "Library/Caches/com.apple.keychainsharingmessagingd/x",
+        "Library/Caches/homed",
+        "Library/Containers/com.apple.CloudDocs.iCloudDriveFileProvider",
+        "Library/Group Containers/group.com.apple.iCloudDrive",
+        "Library/Group Containers/group.com.apple.icloud.findmydevice.shared-configuration",
+        "Library/Application Support/com.apple.akd",
+        "Library/HomeKit/data"
+    ])
+    func refusesAppleServiceData(path: String) {
+        #expect(sandbox.pathGuard().verdict(for: sandbox.home(path)) == .refused(.appleCache))
+    }
+
+    @Test("Refuses Apple service caches in the per-user cache folder")
+    func refusesAppleServiceDataInUserCacheFolder() {
+        for name in ["com.apple.akd", "com.apple.bird", "com.apple.cloudd", "homed"] {
+            #expect(sandbox.pathGuard().verdict(for: sandbox.url(name)) == .refused(.appleCache))
+        }
+    }
+
+    @Test("Allows other Apple caches", arguments: [
+        "Library/Caches/com.apple.Safari",
+        "Library/Application Support/com.apple.sharedfilelist"
+    ])
+    func allowsOtherAppleCaches(path: String) {
+        #expect(sandbox.pathGuard().verdict(for: sandbox.home(path)).isAllowed)
+    }
+
+    @Test("Refuses Messages and Mail data in shared containers", arguments: [
+        ("Library/Group Containers/com.apple.messages/x", GuardReason.messages),
+        ("Library/Group Containers/com.apple.MailPersonaStorage", .mail)
+    ])
+    func refusesSharedMessagesAndMail(path: String, reason: GuardReason) {
+        #expect(sandbox.pathGuard().verdict(for: sandbox.home(path)) == .refused(reason))
+    }
+
+    @Test("Refuses a folder that contains a photo library anywhere inside it")
+    func folderWithPhotoLibrary() throws {
+        try sandbox.makeFolder(sandbox.home("Desktop/Old/Archive/Trip.photoslibrary/database"))
+        #expect(sandbox.pathGuard().verdict(for: sandbox.home("Desktop/Old")) == .refused(.photos))
+        #expect(sandbox.pathGuard().verdict(for: sandbox.home("Desktop/Old/Archive")) == .refused(.photos))
+        try sandbox.makeFolder(sandbox.home("Desktop/Older/Trip.photo\u{017F}library"))
+        #expect(sandbox.pathGuard().verdict(for: sandbox.home("Desktop/Older")) == .refused(.photos))
+    }
+
+    @Test("Refuses a folder that contains an Apple app or this app")
+    func folderWithProtectedApps() throws {
+        let pages = sandbox.home("Downloads/Tools/Pages.app")
+        let copy = sandbox.home("Downloads/Builds/Copy.app")
+        let thing = sandbox.home("Downloads/Other/Thing.app")
+        for app in [pages, copy, thing] {
+            try sandbox.makeFolder(app.appending(path: "Contents"))
+        }
+        let inspector = FakeInspector(bundleIdentifiers: [
+            FakeInspector.trimmed(pages): "com.apple.iWork.Pages",
+            FakeInspector.trimmed(copy): Sandbox.bundleIdentifier,
+            FakeInspector.trimmed(thing): "com.example.thing"
+        ])
+        let pathGuard = sandbox.pathGuard(inspector)
+        #expect(pathGuard.verdict(for: sandbox.home("Downloads/Tools")) == .refused(.appleApp))
+        #expect(pathGuard.verdict(for: sandbox.home("Downloads/Builds")) == .refused(.ownApp))
+        #expect(pathGuard.verdict(for: copy) == .refused(.ownApp))
+        #expect(pathGuard.verdict(for: sandbox.home("Downloads/Other")).isAllowed)
+    }
+
+    @Test("Refuses a folder whose contents cannot be read in full")
+    func refusesUnreadableContents() throws {
+        let locked = try sandbox.makeFolder(sandbox.home("Downloads/Old/locked"))
+        try sandbox.makeFolder(locked.appending(path: "Trip.photoslibrary"))
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: locked.path(percentEncoded: false))
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: locked.path(percentEncoded: false)) }
+        #expect(sandbox.pathGuard().verdict(for: sandbox.home("Downloads/Old")) == .refused(.invalidPath))
+    }
+
+    @Test("A combining mark right after a slash does not hide a protected folder")
+    func combiningMarkAfterSlash() throws {
+        try sandbox.makeFolder(sandbox.home("Projects"))
+        try sandbox.makeSymlink(sandbox.home("Projects/keys"), to: sandbox.home("Library/Keychains"))
+        #expect(sandbox.pathGuard().verdict(for: sandbox.home("Library/Containers/com.apple.mail/\u{301}x")) == .refused(.mail))
+        #expect(sandbox.pathGuard().verdict(for: sandbox.home("Projects/keys/\u{301}a")) == .refused(.keychains))
+    }
+
+    @Test("Does not look inside the target of a link")
+    func linkToFolderWithPhotoLibrary() throws {
+        try sandbox.makeFolder(sandbox.home("Desktop/Old/Trip.photoslibrary"))
+        let link = try sandbox.makeSymlink(sandbox.home("Downloads/old-desktop"), to: sandbox.home("Desktop/Old"))
+        #expect(sandbox.pathGuard().verdict(for: link).isAllowed)
+    }
+
+    @Test("Refuses items on disks the Finder hides, except the startup disk")
+    func refusesHiddenVolumes() {
+        let inspector = FakeInspector(volumes: [FakeInspector.volume("/Volumes/Recovery", browsable: false)])
+        #expect(sandbox.pathGuard(inspector).verdict(for: URL(filePath: "/Volumes/Recovery/staging")) == .refused(.system))
+    }
+
+    @Test("Refuses a relative path")
+    func refusesRelativePaths() {
+        let relative = URL(filePath: "Library/Caches/com.example.app", relativeTo: sandbox.home)
+        #expect(sandbox.pathGuard().verdict(for: relative) == .refused(.invalidPath))
+    }
+
     @Test("The real environment protects the real home and allows the temporary folder")
     func realEnvironment() {
         let environment = GuardEnvironment.current(appBundle: URL(filePath: "/Applications/MacClean.app"), bundleIdentifier: "local.macclean")

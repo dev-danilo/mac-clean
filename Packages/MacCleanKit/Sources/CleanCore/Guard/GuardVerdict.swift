@@ -7,8 +7,4 @@ public enum GuardVerdict: Equatable, Sendable {
     public var isAllowed: Bool {
         if case .allowed = self { true } else { false }
     }
-
-    public var refusalReason: GuardReason? {
-        if case .refused(let reason) = self { reason } else { nil }
-    }
 }

@@ -10,12 +10,17 @@ public struct PrivilegedRunner: Sendable {
     private let userTrash: URL
     private let scriptRunner: any AppleScriptRunning
 
-    public init(policy: RemovalPolicy, userTrash: URL, scriptRunner: any AppleScriptRunning = OSAScriptRunner()) {
+    public init(policy: RemovalPolicy, userTrash: URL) {
+        self.init(policy: policy, userTrash: userTrash, scriptRunner: OSAScriptRunner())
+    }
+
+    init(policy: RemovalPolicy, userTrash: URL, scriptRunner: any AppleScriptRunning) {
         self.policy = policy
-        self.userTrash = userTrash
+        self.userTrash = NormalizedPath(resolving: userTrash)?.url ?? userTrash
         self.scriptRunner = scriptRunner
     }
 
+    @concurrent
     public func run(_ commands: [PrivilegedCommand], prompt: String) async throws(AppleScriptError) -> [PrivilegedResult] {
         var reservedNames = Set<String>()
         let plans = commands.map { plan(for: $0, reservedNames: &reservedNames) }
@@ -44,19 +49,27 @@ public struct PrivilegedRunner: Sendable {
     }
 
     private func plan(for command: PrivilegedCommand, reservedNames: inout Set<String>) -> Plan {
-        if let fixed = command.fixedShellCommand {
-            return .shell(fixed)
+        switch command {
+        case .moveToTrash(let url):
+            switch policy.verdict(for: url) {
+            case .refused(let reason):
+                return .refused(reason)
+            case .allowed(let source):
+                let destination = TrashDestination.unique(for: source, in: userTrash, reservedNames: &reservedNames)
+                return .shell(Self.moveCommand(source: source, destination: destination, trash: userTrash))
+            }
         }
-        guard case .moveToTrash(let url) = command else { return .refused(.invalidPath) }
-        switch policy.verdict(for: url) {
-        case .refused(let reason):
-            return .refused(reason)
-        case .allowed(let source):
-            let destination = TrashDestination.unique(for: source, in: userTrash, reservedNames: &reservedNames)
-            let quotedSource = ShellQuote.quote(source.path(percentEncoded: false))
-            let quotedDestination = ShellQuote.quote(destination.path(percentEncoded: false))
-            return .shell("[ ! -e \(quotedDestination) ] && [ ! -L \(quotedDestination) ] && /bin/mv -- \(quotedSource) \(quotedDestination)")
-        }
+    }
+
+    private static func moveCommand(source: URL, destination: URL, trash: URL) -> String {
+        let folder = ShellQuote.quote(source.deletingLastPathComponent().plainPath)
+        let name = ShellQuote.quote(source.lastPathComponent)
+        let trashFolder = ShellQuote.quote(trash.plainPath)
+        let target = ShellQuote.quote(destination.lastPathComponent)
+        let pickUp = "cd -P -- \(folder) && [ \"$(/bin/pwd -P)\" = \(folder) ] && /bin/mv -n -- ./\(name) \"$stage/item\""
+        let dropOff = "cd -P -- \(trashFolder) && [ \"$(/bin/pwd -P)\" = \(trashFolder) ] && /bin/mv -h -n -- \"$stage/item\" ./\(target)"
+        return "stage=$(/usr/bin/mktemp -d /private/var/tmp/macclean.XXXXXX) && { ( \(pickUp) ) || { /bin/rmdir \"$stage\"; false; }; }"
+            + " && { ( \(dropOff) ) && /bin/rmdir \"$stage\" || { echo \"Left in $stage\"; false; }; }"
     }
 
     private static func reportingLine(index: Int, command: String) -> String {
@@ -64,13 +77,8 @@ public struct PrivilegedRunner: Sendable {
     }
 
     private static func parse(_ output: String) -> [Int: PrivilegedResult.Outcome] {
-        var outcomes: [Int: PrivilegedResult.Outcome] = [:]
-        for line in output.split(separator: "\n") {
-            let fields = line.split(separator: "\t", maxSplits: 2, omittingEmptySubsequences: false)
-            guard fields.count >= 2, let index = Int(fields[0]), let status = Int32(fields[1]) else { continue }
-            let message = fields.count == 3 ? String(fields[2]) : ""
-            outcomes[index] = status == 0 ? .succeeded : .failed(status: status, message: message)
+        IndexedScriptOutput.parse(output).mapValues { line in
+            line.code == 0 ? .succeeded : .failed(status: Int32(clamping: line.code), message: line.message)
         }
-        return outcomes
     }
 }

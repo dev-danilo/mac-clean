@@ -29,6 +29,25 @@ struct PermanentDeleteServiceTests {
         DeletionConfirmation(items: urls, gesture: .held(duration))
     }
 
+    @Test("Checks each item again right before deleting it")
+    func checksAgainBeforeDeleting() async throws {
+        let first = try sandbox.makeFile(sandbox.userTrash.appending(path: "a.zip"))
+        let second = try sandbox.makeFile(sandbox.userTrash.appending(path: "b.zip"))
+        let keychains = try sandbox.makeFile(sandbox.home("Library/Keychains/login.keychain-db"))
+        let swap = sandbox
+        let report = try await service().delete(
+            [RemovalRequest(url: first, allocatedSize: 1), RemovalRequest(url: second, allocatedSize: 1)],
+            kind: .trashContents,
+            confirmation: held([first, second])
+        ) { progress in
+            guard progress.completed == 1 else { return }
+            try? FileManager.default.removeItem(at: second)
+            _ = try? swap.makeSymlink(second, to: keychains.deletingLastPathComponent())
+        }
+        #expect(report.entries.map(\.outcome) == [.removed, .refused(.keychains)])
+        #expect(sandbox.exists(keychains))
+    }
+
     @Test("Empties items from the Trash after a full hold")
     func emptiesTrash() async throws {
         let item = try sandbox.makeFile(sandbox.userTrash.appending(path: "old.zip"))
@@ -36,7 +55,7 @@ struct PermanentDeleteServiceTests {
             [RemovalRequest(url: item, allocatedSize: 64)], kind: .trashContents, confirmation: held([item])
         )
         #expect(report.entries.map(\.outcome) == [.removed])
-        #expect(!sandbox.exists(item))
+        #expect(sandbox.exists(item) == false)
     }
 
     @Test("Accepts the Trash of an external disk")
@@ -55,7 +74,7 @@ struct PermanentDeleteServiceTests {
             [RemovalRequest(url: item, allocatedSize: 8)], kind: .externalVolumeJunk, confirmation: held([item])
         )
         #expect(report.entries.map(\.outcome) == [.removed])
-        #expect(!sandbox.exists(item))
+        #expect(sandbox.exists(item) == false)
     }
 
     @Test("A short hold deletes nothing")
@@ -118,22 +137,39 @@ struct PermanentDeleteServiceTests {
     }
 
     @Test("Refuses the whole batch when one item is outside the allowed kind", arguments: [
-        ("Downloads/file.zip", PermanentDeletionKind.trashContents),
-        (".Trash/folder/nested.zip", .trashContents),
-        ("Library/Caches/com.example.app/a.cache", .externalVolumeJunk)
+        ("Users/me/Downloads/file.zip", PermanentDeletionKind.trashContents),
+        ("Users/me/.Trash/folder/nested.zip", .trashContents),
+        ("Users/me/Library/Caches/com.example.app/a.cache", .externalVolumeJunk),
+        ("Ext/Movies/.Trashes/501/film.mov", .trashContents),
+        ("Ext/Movies/film.mov", .externalVolumeJunk),
+        ("Ext/._Backup/", .externalVolumeJunk)
     ])
     func refusesIneligibleItems(path: String, kind: PermanentDeletionKind) async throws {
-        let item = try sandbox.makeFile(sandbox.home(path))
-        let trashItem = try sandbox.makeFile(sandbox.userTrash.appending(path: "fine.zip"))
-        await #expect(throws: PermanentDeletionError.self) {
+        let item = path.hasSuffix("/")
+            ? try sandbox.makeFolder(sandbox.url(String(path.dropLast())))
+            : try sandbox.makeFile(sandbox.url(path))
+        let eligible = try sandbox.makeFile(
+            kind == .trashContents ? sandbox.userTrash.appending(path: "fine.zip") : externalRoot.appending(path: "._fine.jpg")
+        )
+        let error = await #expect(throws: PermanentDeletionError.self) {
             try await service().delete(
-                [RemovalRequest(url: trashItem, allocatedSize: 1), RemovalRequest(url: item, allocatedSize: 1)],
+                [RemovalRequest(url: eligible, allocatedSize: 1), RemovalRequest(url: item, allocatedSize: 1)],
                 kind: kind,
-                confirmation: held([trashItem, item])
+                confirmation: held([eligible, item])
             )
         }
+        #expect(error == .ineligible(item))
         #expect(sandbox.exists(item))
-        #expect(sandbox.exists(trashItem))
+        #expect(sandbox.exists(eligible))
+    }
+
+    @Test("Deletes the disk's own junk on an external disk", arguments: [".DS_Store", "Photos/._IMG_0001.jpg", ".Trashes/501/old.mov"])
+    func externalJunkKinds(path: String) async throws {
+        let item = try sandbox.makeFile(externalRoot.appending(path: path))
+        let report = try await service().delete(
+            [RemovalRequest(url: item, allocatedSize: 1)], kind: .externalVolumeJunk, confirmation: held([item])
+        )
+        #expect(report.entries.map(\.outcome) == [.removed])
     }
 
     @Test("The guard still applies to permanent deletion")

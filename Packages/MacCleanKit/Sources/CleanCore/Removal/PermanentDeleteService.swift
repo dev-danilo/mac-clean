@@ -8,12 +8,16 @@ public struct PermanentDeleteService: Sendable {
     private let inspector: any FileSystemInspecting
     private let remover: any FileRemoving
 
-    public init(
+    public init(policy: RemovalPolicy, userTrash: URL) {
+        self.init(policy: policy, userTrash: userTrash, userID: getuid(), inspector: SystemFileInspector(), remover: SystemFileRemover())
+    }
+
+    init(
         policy: RemovalPolicy,
         userTrash: URL,
-        userID: uid_t = getuid(),
-        inspector: any FileSystemInspecting = SystemFileInspector(),
-        remover: any FileRemoving = SystemFileRemover()
+        userID: uid_t,
+        inspector: any FileSystemInspecting,
+        remover: any FileRemoving
     ) {
         self.policy = policy
         self.userTrash = userTrash
@@ -37,16 +41,24 @@ public struct PermanentDeleteService: Sendable {
         return RemovalReport(entries: zip(requests, verdicts).enumerated().map { index, pair in
             let (request, verdict) = pair
             progress(RemovalProgress(completed: index, total: requests.count, current: request))
-            return RemovalReport.Entry(request: request, outcome: outcome(for: verdict))
+            return RemovalReport.Entry(request: request, outcome: outcome(for: request, approved: verdict, kind: kind))
         })
     }
 
-    private func outcome(for verdict: GuardVerdict) -> RemovalOutcome {
-        switch verdict {
+    private func outcome(for request: RemovalRequest, approved: GuardVerdict, kind: PermanentDeletionKind) -> RemovalOutcome {
+        switch approved {
         case .refused(let reason):
             return .refused(reason)
-        case .allowed(let location):
+        case .allowed(let approvedLocation):
             guard !Task.isCancelled else { return .cancelled }
+            let location: URL
+            switch policy.verdict(for: request.url) {
+            case .refused(let reason):
+                return .refused(reason)
+            case .allowed(let current):
+                location = current
+            }
+            guard location == approvedLocation, isEligible(location, for: kind) else { return .refused(.invalidPath) }
             do {
                 try remover.removePermanently(location)
                 return .removed
@@ -57,21 +69,23 @@ public struct PermanentDeleteService: Sendable {
     }
 
     private func isEligible(_ location: URL, for kind: PermanentDeletionKind) -> Bool {
+        guard let item = NormalizedPath(resolving: location), let volume = inspector.volume(containing: location) else { return false }
+        let volumeTrash = NormalizedPath(resolving: volume.root).map { NormalizedPath($0.path == "/" ? "/.Trashes" : $0.path + "/.Trashes") }
         switch kind {
         case .trashContents:
-            isDirectlyInsideTrash(location)
+            if let trash = NormalizedPath(resolving: userTrash), item.parentKey == trash.key {
+                return true
+            }
+            guard let volumeTrash else { return false }
+            return item.parentKey == NormalizedPath(volumeTrash.path + "/\(userID)").key
         case .externalVolumeJunk:
-            inspector.volume(containing: location)?.isBootVolume == false
+            guard !volume.isBootVolume else { return false }
+            if let volumeTrash, item.isDescendant(of: volumeTrash) {
+                return true
+            }
+            let name = item.nameKeys.last ?? ""
+            let isDirectory = (try? location.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory ?? true
+            return !isDirectory && (name == ".ds_store" || name.hasPrefix("._"))
         }
-    }
-
-    private func isDirectlyInsideTrash(_ location: URL) -> Bool {
-        guard let item = NormalizedPath(resolving: location) else { return false }
-        if let trash = NormalizedPath(resolving: userTrash), item.parentKey == trash.key {
-            return true
-        }
-        let names = item.nameKeys
-        guard names.count >= 3 else { return false }
-        return names[names.count - 2] == "\(userID)" && names[names.count - 3] == ".trashes"
     }
 }

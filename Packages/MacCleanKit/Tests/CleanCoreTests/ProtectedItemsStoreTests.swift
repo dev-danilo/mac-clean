@@ -17,7 +17,7 @@ struct ProtectedItemsStoreTests {
         try store.protect(folder)
         #expect(store.isProtected(folder))
         #expect(store.isProtected(folder.appending(path: "cache.db")))
-        #expect(!store.isProtected(sandbox.home("Library/Caches/com.example.other")))
+        #expect(store.isProtected(sandbox.home("Library/Caches/com.example.other")) == false)
     }
 
     @Test("Matching ignores letter case and dot-dot")
@@ -51,7 +51,7 @@ struct ProtectedItemsStoreTests {
         let item = sandbox.home("Downloads/keep.dmg")
         try store.protect(item)
         try store.unprotect(item)
-        #expect(!store.isProtected(item))
+        #expect(store.isProtected(item) == false)
         #expect(try ProtectedItemsStore(fileURL: sandbox.protectedItemsFile).items.isEmpty)
     }
 
@@ -71,6 +71,30 @@ struct ProtectedItemsStoreTests {
         #expect(policy.verdict(for: folder.appending(path: "keep/data")) == .refused(.protectedByUser))
         #expect(policy.verdict(for: folder) == .refused(.protectedByUser))
         #expect(policy.verdict(for: folder.appending(path: "other")).isAllowed)
+    }
+
+    @Test("The removal policy refuses a link that points at a protected item")
+    func policyRefusesLinkToProtectedItem() throws {
+        let policy = try sandbox.policy()
+        let thesis = sandbox.home("Documents/Thesis")
+        try sandbox.makeFolder(thesis)
+        try policy.protectedItems.protect(thesis)
+        let link = try sandbox.makeSymlink(sandbox.home("Downloads/shortcut"), to: thesis)
+        #expect(policy.verdict(for: link) == .refused(.protectedByUser))
+    }
+
+    @Test("Matching folds names the way APFS does")
+    func matchesFoldedNames() throws {
+        let store = try ProtectedItemsStore(fileURL: sandbox.protectedItemsFile)
+        try store.protect(sandbox.home("Documents/Thesis"))
+        #expect(store.isProtected(sandbox.home("Documents/The\u{017F}is")))
+    }
+
+    @Test("A combining mark right after a slash still counts as inside a protected item")
+    func combiningMarkInsideProtectedItem() throws {
+        let store = try ProtectedItemsStore(fileURL: sandbox.protectedItemsFile)
+        try store.protect(sandbox.home("Documents/Thesis"))
+        #expect(store.isProtected(sandbox.home("Documents/Thesis/\u{301}draft")))
     }
 
     @Test("The guard wins over the protection list")

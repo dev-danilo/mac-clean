@@ -2,9 +2,19 @@ import Foundation
 import Synchronization
 
 public final class DeletionConfirmation: Sendable {
-    public enum Gesture: Equatable, Sendable {
-        case held(Duration)
-        case confirmedInAccessibleDialog
+    public struct Gesture: Equatable, Sendable {
+        enum Kind: Equatable, Sendable {
+            case held(Duration)
+            case accessibleDialog
+        }
+
+        let kind: Kind
+
+        static func held(_ duration: Duration) -> Gesture {
+            Gesture(kind: .held(duration))
+        }
+
+        static let confirmedInAccessibleDialog = Gesture(kind: .accessibleDialog)
     }
 
     public static let requiredHold = Duration.milliseconds(1500)
@@ -26,7 +36,7 @@ public final class DeletionConfirmation: Sendable {
     }
 
     func redeem(for urls: [URL], now: ContinuousClock.Instant = .now) throws(PermanentDeletionError) {
-        if case .held(let duration) = gesture, duration < Self.requiredHold {
+        if case .held(let duration) = gesture.kind, duration < Self.requiredHold {
             throw .holdTooShort
         }
         guard now - issuedAt <= Self.lifetime else { throw .expired }
@@ -39,7 +49,6 @@ public final class DeletionConfirmation: Sendable {
     }
 
     private static func key(_ url: URL) -> String {
-        let path = url.standardizedFileURL.path(percentEncoded: false)
-        return path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
+        url.standardizedFileURL.plainPath
     }
 }

@@ -10,6 +10,44 @@ Gravidade:
 
 ---
 
+## Etapas 1 e 2 — Esqueleto e núcleo de segurança
+
+Revisão atrasada, feita na Fase QA-A em 2026-12-14 sobre o diff de `d0119fd` a `6b2cc65`, com a skill `code-review` nos dois eixos. A Etapa 1 não teve achados. Os achados da Etapa 2 foram corrigidos junto com os da sonda de caminhos montados à mão (QA-A-03).
+
+### Eixo padrões
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| P1 | bloqueante | `SystemFileRemover`, `FileRemoving` e `OSAScriptRunner.run(_:)` eram públicos: o app podia remover ou rodar AppleScript sem passar pela guarda | Corrigido. Ficaram internos; os serviços têm um `init` público sem o removedor e outro interno para os testes, que usam `@testable import` |
+| P2 | importante | `PrivilegedRunner`: entre a guarda e o `mv` com senha, uma pasta do caminho podia virar link e desviar o `mv` (TOCTOU) | Corrigido. O script entra na pasta com `cd -P`, confere com `pwd -P` que é a mesma pasta e move `./nome`; confere também que a Lixeira é uma pasta e não um link. Teste com o shell de verdade (`swappedParentIsRefused`) |
+| P3 | menor | A mensagem de erro do Finder voltava como veio: um nome com quebra de linha podia imitar outra linha do resultado | Corrigido. Um handler põe a mensagem numa linha só (`flattensMessages`) |
+| P4 | menor | Exclusão permanente aceitava `.Trashes/<uid>` em qualquer lugar | Corrigido. Só no topo do disco, e o lixo de disco externo exige arquivo, não pasta |
+| P5 | menor | O cache de volumes do Time Machine nunca mudava, e uma chave por caminho confundia discos com o mesmo nome | Corrigido em parte. A chave leva o UUID do volume |
+| P6 | menor | `OSAScriptRunner`: `write(_:)` lançava exceção com o pipe fechado, e cancelar a tarefa não parava o `osascript` | Corrigido. `write(contentsOf:)` e o cancelamento encerra o processo (`cancellingStops`) |
+| P7 | menor | O token de confirmação tinha `init` público | Corrigido. O gesto virou um tipo opaco que só o `HoldToConfirm` cria |
+| P8 | menor | `FinderTrash` e `PrivilegedRunner` bloqueavam o executor cooperativo | Corrigido com `@concurrent` |
+| P9 | menor | `#expect(!…)` nos testes, e testes que só conferiam o tipo do erro | Corrigido. `== false`, e os testes conferem a mensagem e o item recusado |
+| P10 | menor | Possível código duplicado: a leitura do resultado no `FinderTrash` e no `PrivilegedRunner`, e o copiar, mudar e gravar das listas persistidas | Anotado. Os dois protocolos de resultado ainda divergem; reavaliar quando a Etapa 13 trouxer os comandos privilegiados |
+| P11 | menor | Possível generalidade especulativa e nomes pouco claros: `refusalReason` sem uso e `wouldBeTakenWith` | Corrigido. `refusalReason` saiu, e o nome virou `isTakenAlong(byRemoving:)` |
+| P12 | menor | `-128` repetido como texto | Corrigido com `AppleScriptError.userCanceledCode` |
+
+### Eixo especificação
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| S1 | bloqueante | A guarda comparava nomes com `lowercased()`, e o APFS iguala mais coisas: `Photos Library.photoſlibrary` e `Containers/com.apple.MobileſMS` passavam e apontavam para os itens reais. Valia também para a lista de protegidos | Corrigido. As chaves usam `folding(options: .caseInsensitive)`, e o resultado liberado leva o nome gravado no disco |
+| S2 | bloqueante | Dados de serviços da Apple só eram protegidos por nome exato em `~/Library/Caches`: `com.apple.akd`, `bird`, `cloudd`, `homed` e parecidos passavam na pasta de cache do usuário (`DARWIN_USER_CACHE_DIR`), em `Containers`, `Group Containers` e `Application Support` | Corrigido. Uma regra por nome (`com.apple.` com iCloud, chaves, Casa, Buscar) vale em todas essas pastas |
+| S3 | bloqueante | `Group Containers` do Mensagens e do Mail e o conteúdo de `~/Library/HomeKit` passavam | Corrigido |
+| S4 | bloqueante | Uma pasta qualquer que contém uma biblioteca de Fotos ou um app da Apple podia ir inteira | Corrigido. A guarda procura pacotes `.app` e `.photoslibrary` dentro da pasta, sem seguir links. Custo medido: 0,5 s para 200 mil itens |
+| S5 | bloqueante | Um link para um item protegido pelo usuário passava, e o `FinderTrash` resolve links (`as alias`) e levaria o alvo | Corrigido. A política confere o alvo do link, e o `FinderTrash` recusa links |
+| S6 | bloqueante | APIs de remoção públicas (P1), e o `scripts/test.sh` não pegava `unlinkat(` nem `recycle` | Corrigido |
+| S7 | importante | Qualquer código criava o token de confirmação | Corrigido com P7 |
+| S8 | importante | `PrivilegedCommand` apagava snapshots sem token, e trazia DNS, Spotlight e `purge`, que são da Etapa 13 | Corrigido. O enum ficou só com mover para a Lixeira; o plano diz que snapshots exigem o token |
+| S9 | menor | A cópia instalada do app em `/Applications` passava quando o app rodava de outra pasta | Corrigido. A guarda reconhece qualquer cópia pelo identificador do pacote |
+| S10 | menor | O volume Recovery e o `DeviceFS` do Xcode passavam, e caminhos relativos eram resolvidos contra a pasta atual | Corrigido. Volumes que o Finder esconde são recusados, menos o de inicialização, e URLs relativas são recusadas |
+| S11 | menor | Faltavam testes: pasta com item protegido dentro, ſ e K de Kelvin, `Group Containers`; `realEnvironment` lê o disco de verdade | Corrigido, menos `realEnvironment`, que só consulta caminhos reais, sem escrever nem abrir nada protegido, para conferir que o ambiente real monta as regras |
+| S12 | menor | A ordem dos grupos da barra lateral difere da especificação | Anotado para a revisão de interface da Etapa 5 |
+
 ## Etapa 3 — Motor de varredura
 
 Revisão de 2026-12-13 sobre o diff desde `36f9993`, com a skill `code-review` nos dois eixos.
@@ -73,7 +111,7 @@ Revisão de 2026-12-13 sobre o diff desde `5a8a9ac`, com a skill `code-review` n
 | P10 | menor | Fechar uma folha com clique fora é comportamento de popover no HIG | Mantido. A especificação pede (seção 4.3) |
 | P11 | menor | O medidor do disco usava `onReceive` do Combine com uma `Task` sem cancelamento | Corrigido com `.task` e `notifications(named:)` |
 | P12 | menor | A varredura do canal de exemplo cria os arquivos falsos | Mantido. O canal é só de desenvolvimento, escondido, e escreve só na pasta temporária |
-| P13 | menor | A soma com teto se repete em `CleanupPlan`, `SelectionTree` e `SpaceLedger`, e `RemovalReport` usa `partialValue`. O teste repete o `guard case .finished` | Anotado para a Fase QA-A |
+| P13 | menor | A soma com teto se repete em `CleanupPlan`, `SelectionTree` e `SpaceLedger`, e `RemovalReport` usa `partialValue`. O teste repete o `guard case .finished` | Corrigido na Fase QA-A: `saturatingAdding` e `saturatingSum()` num lugar só, e `finishedResult` nos testes |
 | P14 | menor | O mesmo `switch` sobre o destino aparece nas telas do fluxo | Anotado. Entra em `CleanupDestination+Presentation` quando o segundo canal real usar o fluxo |
 | P15 | menor | `startupError` é um texto fixo no idioma da abertura; `SidebarDestination` usa o valor 100; `ChannelFindings.revision` também atualiza o medidor; `waitUntilDone` é público só para os testes; o `try?` do registro de espaço; o nome `ExampleChannelEnabled` | Anotado. O registro de espaço não pode fazer a limpeza falhar, por isso o `try?` fica |
 | P16 | menor | `.appAppearance()` roda os efeitos em três cenas | Mantido. Os efeitos são idempotentes, e o ícone do Dock guarda a última cor |
@@ -92,3 +130,73 @@ Revisão de 2026-12-13 sobre o diff desde `5a8a9ac`, com a skill `code-review` n
 | S8 | menor | A varredura do exemplo escreve arquivos | O mesmo que P12 |
 | S9 | menor | No modo acessível, um clique na folha atrás do diálogo fechava o fluxo | Corrigido. Só fecha com clique numa janela que não é ela mesma uma folha. Conferido com o diálogo aberto |
 | S10 | menor | O botão não reagia ao ligar o Controle Total pelo Teclado com a folha aberta | Corrigido junto com P2 |
+
+## Fase QA-A — Validação da fundação
+
+Revisão de 2026-12-14 sobre o marco A inteiro (diff desde `d0119fd`, mais as correções da fase), com as skills `code-review` (dois eixos) e `simplify`, e uma revisão de segurança do diff pendente. A skill `security-review` não roda neste repositório, que não tem `origin`; a revisão de segurança foi feita por um agente com o mesmo roteiro. Nenhum achado bloqueante ou importante ficou aberto.
+
+### Achados da QA
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| Q1 | bloqueante | A guarda abria cada alvo das regras com `open()` ao ser montada, na abertura do app e na thread principal. O macOS pediu acesso às Fotos e o app travou até a resposta | Corrigido. O nome gravado no disco só é lido para um veredito liberado, e as regras não tocam o disco além do `realpath` |
+| Q2 | menor | A varredura (`walker-bench`, e no futuro o app) fica parada num `open()` enquanto o macOS espera a resposta a um pedido de permissão | Anotado para a Etapa 5: a varredura da pasta pessoal precisa do Acesso Total ao Disco, ou de pular as pastas protegidas pelo macOS sem abri-las |
+
+### Eixo padrões
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| P1 | importante | A API pública deixava o app montar uma guarda mais fraca: `PathGuard.init(environment:inspector:)`, o `init` e as variáveis do `GuardEnvironment`, o inspetor de disco e o `RemovalPolicy` com as partes expostas | Corrigido. Só ficam públicos `PathGuard(environment:)` e `GuardEnvironment.current(appBundle:bundleIdentifier:)` |
+| P2 | importante | O `scripts/test.sh` não pegava `moveItem`, `replaceItem`, `rename(` nem `renameat(` | Corrigido, com `renamex_np(` também |
+| P3 | importante | A leitura do resultado `índice⇥código⇥mensagem` estava duplicada no `FinderTrash` e no `PrivilegedRunner` | Corrigido com `IndexedScriptOutput`. A escrita continua em cada script, porque uma é AppleScript e a outra é shell |
+| P4 | menor | O teste `realEnvironment` consulta caminhos reais | Mantido. Só consulta, sem escrever nem abrir nada protegido |
+| P5 | menor | A varredura do canal de exemplo cria arquivos (regra 3) | O mesmo que P12 da Etapa 4 |
+| P6 | menor | Laço e cancelamento repetidos no `TrashService` e no `PermanentDeleteService`, com a ordem do cancelamento diferente | Anotado. Revisitar quando a Etapa 8 usar a exclusão permanente de verdade |
+| P7 | menor | Três jeitos de dizer "mesmo caminho" (`NormalizedPath.key`, `DeletionConfirmation.key`, `SelectionTree.pathKey`) e a divisão em pasta e nome escrita à mão em quatro lugares | Corrigido em parte: tirar a barra final virou `URL.plainPath`. O resto fica anotado |
+| P8 | menor | Código sem uso ou só dos testes: `RemovalReport.refusedCount`, `SpaceTree.isOnOtherVolume`, `Channel.number`, `SelectionTree.toggle`/`setAll`, `CleanupSession.waitUntilDone`, `DeletionConfirmation.lifetime` | Anotado. `HoldToConfirm.progress(at:)` saiu; o resto entra quando os canais reais mostrarem o que usam |
+| P9 | menor | `HoldToConfirm` público aceitava qualquer instante | Corrigido. As versões com instante ficaram internas, e o app usa `press()`, `complete()` e `release()`. Ainda dá para criar um gesto pelo `confirmInAccessibleDialog()` sem diálogo: o token vale por convenção do app, não por tipo |
+| P10 | menor | Outros pontos de julgamento: `switch` sobre o destino nas telas do fluxo, marcação em lote na `CheckableTreeView`, padrões repetidos de `@AppStorage`, soma com `&+=` no `FileWalker`, `try?` do registro de espaço, `@unchecked Sendable` na `SpaceTree`, o teste de cancelamento com `sleep`, caixas de `Mutex` parecidas | Anotados |
+
+### Eixo especificação
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| S1 | menor | A janela não se adapta a tamanhos pequenos (inspetor recolhe, barra lateral só com ícones), e nenhuma etapa cobre isso | Anotado para a Etapa 5, junto com a revisão de interface do primeiro canal real |
+| S2 | menor | "Adicionar caminho…" continua depois da QA-A | Mantido. O canal inteiro é de desenvolvimento e fica escondido, e a QA do Marco B usa de novo. Um `#if DEBUG` deixaria a frase como velha no catálogo do Release |
+| S3 | menor | Qualquer código do app emite um token | O mesmo que P9 |
+| S4 | menor | O espaço de itens movidos para a Lixeira entra no registro já na limpeza; quando o canal Lixeira esvaziar, os mesmos bytes contam de novo | Anotado. Decidir antes da Etapa 8 |
+| S5 | menor | Um item que o `PrivilegedRunner` move como root fica na Lixeira como root, e o `PermanentDeleteService` não tem privilégio para apagá-lo | Anotado para as Etapas 6 e 8 |
+| S6 | menor | "Cleanup Complete" e o som de sucesso aparecem mesmo com nada removido | Anotado para a Etapa 5: separar "nada removido" e "parcial" |
+| S7 | menor | Abrir o app depois de sair com a janela fechada pode não mostrar janela | Pendente de conferir com você (E1-07); a correção candidata é `.defaultLaunchBehavior(.presented)` |
+
+### `simplify`
+
+Aplicado:
+
+- um só `refusal(forPackageAt:)` para `.app` e `.photoslibrary`, nos componentes do caminho e dentro da pasta; a busca dentro da pasta para no primeiro pacote protegido e compara a extensão com a mesma dobra de nomes do APFS (antes, `x.photoſlibrary` dentro de uma pasta passava);
+- a busca de pacotes saiu do protocolo do inspetor, onde o falso só chamava o real;
+- `storedURL` aceita o caminho do disco quando a chave inteira bate, sem dividir o caminho à mão;
+- `GuardRule.covers` num `switch` só, sem o ramo que nunca rodava;
+- `OSAScriptRunner` sem o `Result` montado e desmontado;
+- `URL.plainPath` e `Sandbox.makeFolder`.
+
+Pulado:
+
+- o veredito liberado carregar o item normalizado, para os serviços não lerem o disco de novo: muda a API pública do veredito; anotado;
+- ler o nome gravado dentro de `normalize()`: foi o que causou Q1;
+- conferir os itens protegidos antes da guarda: muda o motivo que aparece;
+- cache do `Info.plist` e chaves pré-calculadas nas regras: ganho pequeno;
+- o gesto do diálogo como valor público e o fim da checagem de duração no token: ficam como segunda trava.
+
+### Segurança
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| X1 | importante | A busca dentro da pasta pulava as subpastas que não conseguia ler, e liberava a pasta inteira | Corrigido. Conteúdo que não pode ser lido inteiro recusa a pasta com "The path could not be checked" (`refusesUnreadableContents`) |
+| X2 | importante | `PrivilegedRunner`: entre a checagem da Lixeira e o `mv`, a `~/.Trash` ou o destino podiam virar um link, e o root gravaria o item em outra pasta | Corrigido. O item passa primeiro para uma pasta temporária criada pelo root em `/private/var/tmp`; depois o script entra na Lixeira com `cd -P`, confere com `pwd -P` e move com `mv -h -n` para um nome relativo. Se o segundo passo falhar, o item fica na pasta temporária e o relatório diz onde (`swappedTrashIsRefused`) |
+| X3 | importante | Corrida entre o veredito e a ação: o `PermanentDeleteService` calculava todos os vereditos antes e apagava um por um; o `FinderTrash` confere o link no Swift, e o `as alias` do AppleScript resolve links depois | Corrigido no `PermanentDeleteService`, que confere cada item de novo logo antes de apagar (`checksAgainBeforeDeleting`). O `FinderTrash` ainda não está ligado no app; a etapa que ligar (Etapa 6) leva a checagem para dentro do script, logo antes do `delete` |
+| X4 | menor | `confirmInAccessibleDialog()` cria um token sem diálogo | O mesmo que P9 |
+| X5 | menor | Uma marca combinante logo depois da `/` juntava com ela: `hasPrefix`, `split` e `lastIndex` por caractere deixavam passar um nome dentro de uma pasta protegida | Corrigido. Os componentes e as comparações de caminho são por bytes (`combiningMarkAfterSlash`, `combiningMarkInsideProtectedItem`) |
+| X6 | menor | O `dialogHold` não volta ao estado inicial, e uma segunda confirmação pelo diálogo na mesma folha não faz nada | Anotado. A folha fecha depois da confirmação |
+| X7 | menor | Cancelar para o `osascript`, mas não o `sh` do root nem o pedido já enviado ao Finder; e escrever num pipe fechado mandava SIGPIPE ao app | O SIGPIPE foi corrigido com `F_SETNOSIGPIPE` no descritor. O cancelamento parcial fica anotado para as Etapas 6 e 13: o relatório precisa dizer que itens podem ter sido movidos |
+| X8 | menor | Notas, Contatos, Calendários e Safari passam pela guarda | Fora da lista da seção 3.2. Anotado para decidir com você na especificação |

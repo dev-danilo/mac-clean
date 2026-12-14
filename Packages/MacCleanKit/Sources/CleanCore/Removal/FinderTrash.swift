@@ -1,18 +1,27 @@
 import Foundation
 
 public struct FinderTrash: Sendable {
-    private static let cancelledCode = "-128"
-
     private let policy: RemovalPolicy
     private let scriptRunner: any AppleScriptRunning
 
-    public init(policy: RemovalPolicy, scriptRunner: any AppleScriptRunning = OSAScriptRunner()) {
+    public init(policy: RemovalPolicy) {
+        self.init(policy: policy, scriptRunner: OSAScriptRunner())
+    }
+
+    init(policy: RemovalPolicy, scriptRunner: any AppleScriptRunning) {
         self.policy = policy
         self.scriptRunner = scriptRunner
     }
 
+    @concurrent
     public func moveToTrash(_ requests: [RemovalRequest]) async throws(AppleScriptError) -> RemovalReport {
-        let verdicts = requests.map { policy.verdict(for: $0.url) }
+        let verdicts = requests.map { request -> GuardVerdict in
+            let verdict = policy.verdict(for: request.url)
+            if case .allowed(let location) = verdict, Self.isSymbolicLink(location) {
+                return .refused(.invalidPath)
+            }
+            return verdict
+        }
         let blocks = verdicts.enumerated().compactMap { index, verdict -> String? in
             guard case .allowed(let location) = verdict else { return nil }
             return Self.block(index: index, location: location)
@@ -20,7 +29,7 @@ public struct FinderTrash: Sendable {
 
         var reported: [Int: RemovalOutcome] = [:]
         if !blocks.isEmpty {
-            let source = (["set outcomeReport to \"\""] + blocks + ["return outcomeReport"]).joined(separator: "\n")
+            let source = ([Self.singleLineHandler, "set outcomeReport to \"\""] + blocks + ["return outcomeReport"]).joined(separator: "\n")
             reported = Self.parse(try await scriptRunner.run(source))
         }
 
@@ -35,6 +44,22 @@ public struct FinderTrash: Sendable {
         })
     }
 
+    static let singleLineHandler = """
+    on singleLine(message)
+    set savedDelimiters to AppleScript's text item delimiters
+    set AppleScript's text item delimiters to {linefeed, return, tab}
+    set parts to text items of message
+    set AppleScript's text item delimiters to " "
+    set flattened to parts as text
+    set AppleScript's text item delimiters to savedDelimiters
+    return flattened
+    end singleLine
+    """
+
+    private static func isSymbolicLink(_ url: URL) -> Bool {
+        (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true
+    }
+
     private static func block(index: Int, location: URL) -> String {
         let path = AppleScriptLiteral.quote(location.path(percentEncoded: false))
         return """
@@ -43,24 +68,18 @@ public struct FinderTrash: Sendable {
         tell application "Finder" to delete itemAlias
         set outcomeReport to outcomeReport & "\(index)" & tab & "0" & linefeed
         on error errorMessage number errorNumber
-        set outcomeReport to outcomeReport & "\(index)" & tab & (errorNumber as text) & tab & errorMessage & linefeed
+        set outcomeReport to outcomeReport & "\(index)" & tab & (errorNumber as text) & tab & singleLine(errorMessage) & linefeed
         end try
         """
     }
 
     private static func parse(_ output: String) -> [Int: RemovalOutcome] {
-        var outcomes: [Int: RemovalOutcome] = [:]
-        for line in output.split(separator: "\n") {
-            let fields = line.split(separator: "\t", maxSplits: 2, omittingEmptySubsequences: false)
-            guard fields.count >= 2, let index = Int(fields[0]) else { continue }
-            let code = String(fields[1])
-            let message = fields.count == 3 ? String(fields[2]) : ""
-            outcomes[index] = switch code {
-            case "0": .removed
-            case cancelledCode: .cancelled
-            default: .failed(message)
+        IndexedScriptOutput.parse(output).mapValues { line in
+            switch line.code {
+            case 0: .removed
+            case AppleScriptError.userCanceledCode: .cancelled
+            default: .failed(line.message)
             }
         }
-        return outcomes
     }
 }

@@ -5,9 +5,11 @@ enum GuardRuleBook {
         "Desktop", "Documents", "Downloads", "Movies", "Music", "Pictures", "Public", "Applications", ".Trash"
     ]
 
-    private static let appleCaches = [
-        "CloudKit", "com.apple.bird", "com.apple.akd", "com.apple.HomeKit", "com.apple.homed", "com.apple.cloudd"
-    ]
+    private static let appleServiceData = NameMatcher(
+        names: ["CloudKit", "homed"],
+        prefixes: ["com.apple.", "group.com.apple."],
+        fragments: ["cloud", "bird", "akd", "keychain", "home", "findmy"]
+    )
 
     private static let systemLibraryTrees = [
         "Apple", "Application Support/Apple", "Security", "SystemExtensions", "Extensions"
@@ -37,7 +39,10 @@ enum GuardRuleBook {
             rule(library.appending(path: "Mail"), .mail),
             rule(mailContainer, .mail, tree(except: [mailContainer.appending(path: "Data/Library/Mail Downloads")])),
             rule(library.appending(path: "Group Containers/group.com.apple.mail"), .mail),
+            rule(library.appending(path: "Group Containers/com.apple.MailPersonaStorage"), .mail),
             rule(library.appending(path: "Messages"), .messages),
+            rule(library.appending(path: "Group Containers/com.apple.messages"), .messages),
+            rule(library.appending(path: "Group Containers/group.com.apple.messages"), .messages),
             rule(containers.appending(path: "com.apple.MobileSMS"), .messages),
             rule(containers.appending(path: "com.apple.iChat"), .messages),
             rule(library.appending(path: "Photos"), .photos),
@@ -48,7 +53,10 @@ enum GuardRuleBook {
             rule(library.appending(path: "CloudStorage"), .cloudStorage)
         ]
 
-        let caches = appleCaches.map { rule(library.appending(path: "Caches/\($0)"), .appleCache) }
+        let serviceRoots = ["Caches", "Containers", "Group Containers", "Application Support"].map { library.appending(path: $0) }
+            + environment.temporaryDirectories
+        let caches = [rule(library.appending(path: "HomeKit"), .appleCache)]
+            + serviceRoots.map { rule($0, .appleCache, .childrenNamed(appleServiceData)) }
 
         let homeFolders = [rule(home, .userFolder, .folder)]
             + userFolders.map { rule(home.appending(path: $0), .userFolder, .folder) }

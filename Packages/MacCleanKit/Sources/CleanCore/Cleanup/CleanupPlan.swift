@@ -24,9 +24,6 @@ public struct CleanupPlan: Sendable {
     }
 
     public var totalBytes: UInt64 {
-        requests.reduce(0) { total, request in
-            let (sum, overflow) = total.addingReportingOverflow(request.allocatedSize)
-            return overflow ? .max : sum
-        }
+        requests.lazy.map(\.allocatedSize).saturatingSum()
     }
 }

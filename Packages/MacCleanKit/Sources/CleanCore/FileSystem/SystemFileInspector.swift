@@ -1,18 +1,19 @@
 import Foundation
 import Synchronization
 
-public final class SystemFileInspector: FileSystemInspecting {
+final class SystemFileInspector: FileSystemInspecting {
     private static let volumeKeys: Set<URLResourceKey> = [
-        .volumeURLKey, .volumeIsReadOnlyKey, .volumeIsLocalKey, .volumeIsRootFileSystemKey
+        .volumeURLKey, .volumeIsReadOnlyKey, .volumeIsLocalKey, .volumeIsRootFileSystemKey, .volumeIsBrowsableKey,
+        .volumeUUIDStringKey
     ]
 
     private static let timeMachineSuffixes = [".backup", ".previous", ".inprogress"]
 
     private let timeMachineVolumes = Mutex<[String: Bool]>([:])
 
-    public init() {}
+    init() {}
 
-    public func volume(containing url: URL) -> VolumeTraits? {
+    func volume(containing url: URL) -> VolumeTraits? {
         var current = url
         while true {
             if let values = try? current.resourceValues(forKeys: Self.volumeKeys), let root = values.volume {
@@ -21,7 +22,8 @@ public final class SystemFileInspector: FileSystemInspecting {
                     isBootVolume: values.volumeIsRootFileSystem ?? false,
                     isReadOnly: values.volumeIsReadOnly ?? true,
                     isNetwork: !(values.volumeIsLocal ?? false),
-                    isTimeMachine: isTimeMachine(root)
+                    isTimeMachine: isTimeMachine(root, identifier: values.volumeUUIDString),
+                    isBrowsable: values.volumeIsBrowsable ?? false
                 )
             }
             let parent = current.deletingLastPathComponent()
@@ -30,7 +32,7 @@ public final class SystemFileInspector: FileSystemInspecting {
         }
     }
 
-    public func bundleIdentifier(ofBundleAt url: URL) -> String? {
+    func bundleIdentifier(ofBundleAt url: URL) -> String? {
         let infoURL = url.appending(path: "Contents/Info.plist")
         guard
             let data = try? Data(contentsOf: infoURL),
@@ -39,12 +41,13 @@ public final class SystemFileInspector: FileSystemInspecting {
         return info["CFBundleIdentifier"] as? String
     }
 
-    private func isTimeMachine(_ root: URL) -> Bool {
-        let key = root.path(percentEncoded: false)
+    private func isTimeMachine(_ root: URL, identifier: String?) -> Bool {
+        let path = root.path(percentEncoded: false)
+        let key = identifier.map { "\($0) \(path)" } ?? path
         if let known = timeMachineVolumes.withLock({ $0[key] }) {
             return known
         }
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: key)) ?? []
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: path)) ?? []
         let result = names.contains { name in
             let folded = name.lowercased()
             return folded == "backups.backupdb" || Self.timeMachineSuffixes.contains { folded.hasSuffix($0) }

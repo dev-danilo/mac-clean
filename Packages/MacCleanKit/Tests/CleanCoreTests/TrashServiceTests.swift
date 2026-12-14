@@ -26,8 +26,8 @@ struct TrashServiceTests {
         ])
         #expect(report.entries.map(\.outcome) == [.removed, .removed])
         #expect(report.removedBytes == 12_288)
-        #expect(!sandbox.exists(first))
-        #expect(!sandbox.exists(second))
+        #expect(sandbox.exists(first) == false)
+        #expect(sandbox.exists(second) == false)
         #expect(try FileManager.default.contentsOfDirectory(atPath: fakeTrash.path(percentEncoded: false)).count == 2)
     }
 
@@ -70,7 +70,7 @@ struct TrashServiceTests {
         let indirect = sandbox.home("Documents/../Library/Caches/com.example.app/a.cache")
         let report = try await service().moveToTrash([RemovalRequest(url: indirect, allocatedSize: 1)])
         #expect(report.entries.map(\.outcome) == [.removed])
-        #expect(!sandbox.exists(item))
+        #expect(sandbox.exists(item) == false)
     }
 
     @Test("Reports progress item by item")

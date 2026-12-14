@@ -58,7 +58,7 @@ public struct SelectionTree<Payload: Sendable>: Sendable {
     }
 
     public var totalSize: UInt64 {
-        roots.reduce(0) { Self.add($0, nodes[$1].size) }
+        roots.lazy.map { nodes[$0].size }.saturatingSum()
     }
 
     public func id(forKey key: String) -> NodeID? {
@@ -129,7 +129,7 @@ public struct SelectionTree<Payload: Sendable>: Sendable {
 
     public var selection: SelectionSummary {
         let requests = removalRequests
-        return SelectionSummary(bytes: requests.reduce(0) { Self.add($0, $1.allocatedSize) }, count: requests.count)
+        return SelectionSummary(bytes: requests.lazy.map(\.allocatedSize).saturatingSum(), count: requests.count)
     }
 
     public func removing(_ ids: some Sequence<NodeID>) -> SelectionTree {
@@ -209,7 +209,7 @@ public struct SelectionTree<Payload: Sendable>: Sendable {
         var node = nodes[id]
         for child in node.children {
             let childNode = nodes[child]
-            size = add(size, childNode.size)
+            size = size.saturatingAdding(childNode.size)
             node.containsLocked = node.containsLocked || childNode.containsLocked
             guard !childNode.isLocked else { continue }
             node.selectableChildren += 1
@@ -234,11 +234,6 @@ public struct SelectionTree<Payload: Sendable>: Sendable {
             return .checked
         }
         return node.checkedChildren == 0 && node.mixedChildren == 0 ? .unchecked : .mixed
-    }
-
-    private static func add(_ lhs: UInt64, _ rhs: UInt64) -> UInt64 {
-        let (sum, overflow) = lhs.addingReportingOverflow(rhs)
-        return overflow ? .max : sum
     }
 
     private static func pathKey(_ url: URL) -> String {

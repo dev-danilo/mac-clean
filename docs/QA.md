@@ -13,6 +13,41 @@ Resultado: ✅ passou · ❌ falhou · ⏳ pendente.
 
 ---
 
+## Etapa 1 — Esqueleto do projeto
+
+Roteiro escrito e rodado na Fase QA-A, porque a etapa veio antes do ciclo.
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| E1-01 | `scripts/build.sh` compila Debug e Release sem avisos | script | ✅ sem avisos, com Swift 6 e avisos tratados como erro |
+| E1-02 | Alvo macOS 27, Swift 6, sem sandbox, runtime endurecido desligado, assinatura ad hoc, e `Config/Local.xcconfig` fora do git | script | ✅ `xcodebuild -showBuildSettings`: `MACOSX_DEPLOYMENT_TARGET = 27.0`, `SWIFT_VERSION = 6.0`, `ENABLE_APP_SANDBOX = NO`, `ENABLE_HARDENED_RUNTIME = NO`; `codesign`: `Signature=adhoc`; `Config/Local.xcconfig` está no `.gitignore` |
+| E1-03 | ⌘0 a ⌘9, ⌥⌘0 e ⌥⌘1 trocam de canal | manual | ✅ por eventos de teclado: cada atalho abre o canal certo, e o título da janela acompanha |
+| E1-04 | ⌃⌘S mostra e esconde a barra lateral | manual | ✅ |
+| E1-05 | Fechar a janela deixa o app só na barra de menus | manual | ✅ sem janelas e com a política de ativação `.accessory` |
+| E1-06 | Voltar pela barra de menus abre a janela de novo | manual + você | ✅ abrir o app de novo pelo Finder ou pelo Dock reabre a janela. ⏳ com você: "Open MacClean" no painel da barra de menus, que só abre com o app ativo |
+| E1-07 | Abrir o app depois de sair com a janela fechada mostra a janela | você | ⏳ com você. Na QA o app abriu sem janela e com o ícone no Dock, mas a primeira abertura estava travada por outro motivo (ver QA-A-09) e depois a tela estava bloqueada. Ver nota 1 da Fase QA-A |
+| E1-08 | A linha de base de memória está em `docs/MEDICOES.md` | script | ✅ |
+
+## Etapa 2 — Núcleo de segurança
+
+Roteiro escrito e rodado na Fase QA-A, porque a etapa veio antes do ciclo.
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| E2-01 | Cada caminho protegido da seção 3.2 da especificação é recusado, com o motivo certo | auto | ✅ `PathGuardTests` |
+| E2-02 | Links simbólicos que escapam para uma pasta protegida, `..`, maiúsculas, Unicode que o APFS iguala (ſ, K de Kelvin, formas decompostas), marca combinante logo depois da `/` e firmlinks não passam | auto + script | ✅ `PathGuardTests` (`foldsLikeAPFS`, `storedName`, `combiningMarkAfterSlash` e os casos de link) e a sonda de caminhos montados à mão (QA-A-03) |
+| E2-03 | A raiz de um disco, outros usuários, volumes do Time Machine, somente leitura, de rede e os que o Finder esconde são recusados | auto | ✅ inclusive o volume Recovery (`refusesHiddenVolumes`) |
+| E2-04 | Uma pasta que contém um item protegido não vai inteira: biblioteca de Fotos, app da Apple, o próprio app em qualquer cópia, item protegido pelo usuário; uma pasta com conteúdo que não pode ser lido também não | auto | ✅ `folderWithPhotoLibrary`, `folderWithProtectedApps`, `refusesUnreadableContents` e `policyRefusesProtectedItems` |
+| E2-05 | Itens protegidos com P persistem, e um link para um item protegido também é recusado | auto | ✅ `ProtectedItemsStoreTests`, com `policyRefusesLinkToProtectedItem` e `matchesFoldedNames` |
+| E2-06 | `TrashService` sobre uma pasta temporária, com relatório item a item | auto | ✅ `TrashServiceTests` |
+| E2-07 | Exclusão permanente: sem confirmação falha; só o conteúdo direto da Lixeira e o lixo próprio de um disco externo (`.Trashes`, `.DS_Store`, `._*`); cada item é conferido de novo logo antes de apagar | auto | ✅ `PermanentDeleteServiceTests`; uma pasta `._x`, um `.Trashes` fora da raiz e um arquivo qualquer do disco externo são recusados; um item trocado por link no meio da lista é recusado (`checksAgainBeforeDeleting`) |
+| E2-08 | O token de confirmação só sai do botão de segurar ou do diálogo acessível | auto | ✅ o gesto é um tipo opaco, e só o `HoldToConfirm` o cria (`HoldToConfirmTests`) |
+| E2-09 | `PrivilegedRunner`: um pedido de senha por rodada, só comandos de um enum fechado, caminhos entre aspas simples, e a pasta de origem e a Lixeira fixadas | auto | ✅ `PrivilegedRunnerTests` (`pinsFolder`, `pinsTrash`); `swappedParentIsRefused` e `swappedTrashIsRefused` rodam o shell gerado de verdade e conferem que uma pasta ou a Lixeira trocada por link no meio não desvia o item |
+| E2-10 | `FinderTrash` nunca recebe um link, e a mensagem de erro do Finder volta numa linha só | auto | ✅ `refusesLinks` e `flattensMessages`, este com o `osascript` de verdade |
+| E2-11 | O `osascript` roda fora da thread principal e para quando a tarefa é cancelada | auto | ✅ `cancellingStops` |
+| E2-12 | Nenhuma API de remoção é pública fora do `CleanCore`, e o `scripts/test.sh` falha se uma aparecer fora dele | script | ✅ os removedores e o executor de AppleScript ficaram internos; o padrão do `scripts/test.sh` ganhou `unlinkat(`, `removefileat(` e `.recycle(` |
+| E2-13 | O registro de espaço soma por canal e avisa os marcos | auto | ✅ `SpaceLedgerTests` |
+
 ## Etapa 3 — Motor de varredura
 
 | # | Caso | Como | Resultado |
@@ -84,3 +119,29 @@ Notas:
 
 1. A QA rodou com a tela desligada: a captura falhava e as janelas não apareciam na lista do `CGWindowList`. Por isso a verificação foi feita pelos atributos de acessibilidade, com uma ferramenta que lê a árvore e manda eventos de mouse e teclado. Os itens movidos durante a QA estão na Lixeira, com nomes como `com.example.browser` e `Installer.dmg`.
 2. A troca ao vivo vale para o que o SwiftUI desenha e para os canais no menu Visualizar. Os menus padrão vêm do AppKit, que lê o idioma só ao abrir. Por isso o app grava `AppleLanguages` e avisa nos Ajustes que esses menus mudam na próxima abertura. A decisão está na seção 12 da especificação.
+
+## Fase QA-A — Validação da fundação
+
+Rodada em 2026-12-14 sobre o build Release.
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| QA-A-01 | Regressão automática das Etapas 1 a 4 | auto | ✅ `scripts/test.sh`: 6 + 25 + 122 testes passando e nenhuma API de remoção fora do `CleanCore` |
+| QA-A-02 | Build Debug e Release sem avisos | script | ✅ |
+| QA-A-03 | A guarda, com cerca de 180 caminhos montados à mão: links, laços de links, `..`, maiúsculas, Unicode, firmlinks, volumes, caminhos relativos, pastas de serviços da Apple | script | ✅ depois das correções. A primeira rodada achou caminhos que passavam (ver Fase QA-A em `docs/REVISOES.md`); todos agora são recusados, e só passam os itens de teste e as pastas comuns. Depois da revisão de segurança, `~/Library/Application Support/com.apple.sharedfilelist` e `/Library/Application Support/com.apple.TCC` também são recusados, porque o conteúdo não pode ser lido inteiro. Ver nota 2 |
+| QA-A-04 | A guarda pelo canal de exemplo: "Adicionar caminho…" com links para o Keychains, firmlink, `..`, maiúsculas, Unicode, o volume Recovery, `/` e `DeviceFS`, mais um arquivo de teste, para a Lixeira | manual | ✅ o relatório mostra "9 items were not removed", cada um com o motivo (Keychains ou System folder); o arquivo de teste foi para a Lixeira; o Keychains e os links ficaram intactos |
+| QA-A-05 | Os mesmos 9 caminhos com Apagar de vez, confirmando pela ação de acessibilidade e pelo Return segurado | manual | ✅ a ação de acessibilidade abre o diálogo e só ele confirma; nas duas vezes, "Zero kB deleted, 0 items" e os 9 recusados |
+| QA-A-06 | Botão de segurar pelo teclado | manual | ✅ Espaço por 0,5 s mostra a dica e não confirma; Esc com o Espaço segurado cancela e deixa a folha aberta; Return por 2,2 s confirma |
+| QA-A-07 | Botão de segurar com o mouse e com o VoiceOver | você | ⏳ com você (o mouse ficou parado porque você usava o Mac; E4-14 já passou com eventos sintéticos) |
+| QA-A-08 | ⌃⌘S e ⌃⌘I mostram e escondem a barra lateral e o inspetor | manual | ✅ |
+| QA-A-09 | O app abre sem travar e sem pedir permissões de privacidade | manual | ✅ depois da correção. A primeira abertura travou: a guarda abria cada pasta protegida ao montar as regras, e o macOS pediu acesso às Fotos. Ver nota 3 |
+| QA-A-10 | Memória só na barra de menus, com a janela fechada | script | ❌ 60 MB parado e 77 MB depois de usar o Exemplo, contra a meta de 30 MB. Vai para a Etapa 15 como risco, com a decisão na seção 12 da especificação. Ver `docs/MEDICOES.md` |
+| QA-A-11 | Memória com a janela aberta | script | ✅ 56 MB no Início, dentro da meta de 80 MB |
+| QA-A-12 | Pico da varredura da pasta pessoal | você | ⏳ com você, junto com E3-13. Na QA, a varredura ficou parada num pedido de permissão do macOS, porque a tela estava bloqueada. Com Acesso Total ao Disco o pedido não aparece: rode `walker-bench measure ~` e anote o pico |
+| QA-A-13 | Tempo da pasta pessoal com cache frio e Acesso Total ao Disco (E3-13) | você | ⏳ com você: `sudo purge` e depois `walker-bench measure ~` |
+
+Notas:
+
+1. Abrir o app depois de sair com a janela fechada pode não mostrar janela, porque o macOS restaura o estado "fechada". Se você confirmar, a correção é `.defaultLaunchBehavior(.presented)` na cena `Window`. Ela não pôde ser conferida com a tela bloqueada e ficou de fora.
+2. A sonda é um executável de linha de comando que usa a mesma `PathGuard` do app e só lê: recebe caminhos e responde "liberado" ou "recusado" com o motivo.
+3. Se você vir o aviso "Allow “MacClean” to access your photo library?", responda **Don’t Allow**. Ele veio da versão com o erro, e o app não precisa desse acesso. Os itens movidos na QA estão na Lixeira, com nomes como `com.example.browser`, `Installer.dmg` e `file.txt`.

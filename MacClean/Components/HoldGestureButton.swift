@@ -66,7 +66,7 @@ struct HoldGestureButton: View {
 
     private func press() {
         guard !hold.isHolding, !hold.isConfirmed else { return }
-        hold.press(at: .now)
+        hold.press()
         showsHint = false
         withAnimation(.linear(duration: HoldToConfirm.requiredHold / .seconds(1))) {
             fill = 1
@@ -74,7 +74,7 @@ struct HoldGestureButton: View {
     }
 
     private func release() {
-        switch hold.release(at: .now) {
+        switch hold.release() {
         case .confirmed(let gesture):
             onConfirm(gesture)
         case .tooShort:
@@ -99,7 +99,7 @@ struct HoldGestureButton: View {
     private func completeWhenHeld() async {
         guard let pressedAt = hold.pressedAt else { return }
         try? await Task.sleep(until: pressedAt + HoldToConfirm.requiredHold, clock: .continuous)
-        guard !Task.isCancelled, let gesture = hold.complete(at: .now) else { return }
+        guard !Task.isCancelled, let gesture = hold.complete() else { return }
         onConfirm(gesture)
     }
 }

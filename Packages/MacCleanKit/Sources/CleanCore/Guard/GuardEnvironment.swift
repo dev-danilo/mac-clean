@@ -2,13 +2,13 @@ import Darwin
 import Foundation
 
 public struct GuardEnvironment: Sendable {
-    public var homeDirectory: URL
-    public var usersDirectory: URL
-    public var appBundle: URL
-    public var bundleIdentifier: String
-    public var temporaryDirectories: [URL]
+    let homeDirectory: URL
+    let usersDirectory: URL
+    let appBundle: URL
+    let bundleIdentifier: String
+    let temporaryDirectories: [URL]
 
-    public init(
+    init(
         homeDirectory: URL,
         usersDirectory: URL,
         appBundle: URL,

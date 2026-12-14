@@ -4,7 +4,11 @@ public struct TrashService: Sendable {
     private let policy: RemovalPolicy
     private let remover: any FileRemoving
 
-    public init(policy: RemovalPolicy, remover: any FileRemoving = SystemFileRemover()) {
+    public init(policy: RemovalPolicy) {
+        self.init(policy: policy, remover: SystemFileRemover())
+    }
+
+    init(policy: RemovalPolicy, remover: any FileRemoving) {
         self.policy = policy
         self.remover = remover
     }

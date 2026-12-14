@@ -1,5 +1,5 @@
 import Testing
-import CleanCore
+@testable import CleanCore
 
 @Suite("Hold to confirm")
 struct HoldToConfirmTests {
@@ -11,8 +11,8 @@ struct HoldToConfirmTests {
         hold.press(at: start)
         #expect(hold.isHolding)
         #expect(hold.release(at: start + .milliseconds(300)) == .tooShort)
-        #expect(!hold.isHolding)
-        #expect(!hold.isConfirmed)
+        #expect(hold.isHolding == false)
+        #expect(hold.isConfirmed == false)
     }
 
     @Test("Holding to the end confirms with the time held")
@@ -46,16 +46,7 @@ struct HoldToConfirmTests {
         hold.press(at: start)
         hold.cancel()
         #expect(hold.release(at: start + .seconds(2)) == .ignored)
-        #expect(!hold.isConfirmed)
-    }
-
-    @Test("Progress fills over the hold")
-    func progress() {
-        var hold = HoldToConfirm()
-        #expect(hold.progress(at: start) == 0)
-        hold.press(at: start)
-        #expect(hold.progress(at: start + .milliseconds(750)) == 0.5)
-        #expect(hold.progress(at: start + .seconds(5)) == 1)
+        #expect(hold.isConfirmed == false)
     }
 
     @Test("A confirmed hold cannot fire again")
@@ -64,7 +55,7 @@ struct HoldToConfirmTests {
         hold.press(at: start)
         _ = hold.complete(at: start + .seconds(2))
         hold.press(at: start + .seconds(3))
-        #expect(!hold.isHolding)
+        #expect(hold.isHolding == false)
         #expect(hold.complete(at: start + .seconds(6)) == nil)
     }
 

@@ -174,7 +174,7 @@ Quando a janela fecha, a política de ativação vira `.accessory` e o app fica 
 - Uma bateria de casos da guarda: caminhos protegidos, links simbólicos que escapam para uma pasta protegida, `..`, maiúsculas e minúsculas, pastas de outros usuários, a raiz de um disco.
 - `TrashService` sobre uma pasta temporária.
 
-**Pronto quando:** 100% dos casos da guarda passam e nenhuma API de remoção é pública fora do `CleanCore`. O `scripts/test.sh` falha se `trashItem`, `removeItem`, `unlink`, `rmdir`, `removefile`, `/bin/rm` ou `/bin/mv` aparecer fora do `CleanCore`.
+**Pronto quando:** 100% dos casos da guarda passam e nenhuma API de remoção é pública fora do `CleanCore`. O `scripts/test.sh` falha se `trashItem`, `removeItem`, `moveItem`, `replaceItem`, `unlink`, `unlinkat`, `rename`, `renameat`, `rmdir`, `removefile`, `removefileat`, `recycle`, `/bin/rm` ou `/bin/mv` aparecer fora do `CleanCore`.
 
 ### Etapa 3 — Motor de varredura · M
 
@@ -424,6 +424,7 @@ Quando a janela fecha, a política de ativação vira `.accessory` e o app fica 
   | Verificar o disco | `diskutil verifyVolume /` |
 
 - Agrupar as tarefas privilegiadas num só pedido de senha. Relatório ao vivo e "rodar só esta de novo" em caso de falha.
+- Os comandos privilegiados entram no enum `PrivilegedCommand` nesta etapa; a Fase QA-A tirou os que vieram antes da hora. Apagar snapshots exige o token do botão de segurar, como a exclusão permanente.
 - Modo Privacidade:
   - Safari, Chrome, Arc, Brave, Edge e Firefox, perfil por perfil; histórico, cookies e cache;
   - nada marcado, e um navegador aberto é pulado;
@@ -483,9 +484,10 @@ Quando a janela fecha, a política de ativação vira `.accessory` e o app fica 
 - Manter a tela acordada (`IOPMAssertion`) por um tempo ou até desligar, com o ícone mudando.
 - Limpar a tela: janela preta ou branca em tela cheia; segurar Esc por 3 s sai.
 - Abrir com o Mac (`SMAppService.mainApp`).
+- Memória só na barra de menus: a Fase QA-A mediu 60 MB, e a cena `Window` do SwiftUI não solta a janela ao fechar. Antes do resto da etapa, decidir o item 4 da seção 12 da especificação: janela principal do AppKit (`NSWindow` com `NSHostingController`), solta ao fechar, ou meta nova.
 
 **Pronto quando:**
-- com o painel fechado: CPU < 1% numa média de 60 s e memória < 30 MB só na barra de menus;
+- com o painel fechado: CPU < 1% numa média de 60 s e memória < 30 MB só na barra de menus, ou a meta decidida no item 4 da seção 12;
 - com o painel aberto, a atualização a cada 2 s funciona.
 
 ### Etapa 16 — Varredura agendada, limpeza automática e alertas · M

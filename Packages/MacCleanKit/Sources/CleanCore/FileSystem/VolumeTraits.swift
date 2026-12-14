@@ -1,17 +1,19 @@
 import Foundation
 
-public struct VolumeTraits: Equatable, Sendable {
-    public var root: URL
-    public var isBootVolume: Bool
-    public var isReadOnly: Bool
-    public var isNetwork: Bool
-    public var isTimeMachine: Bool
+struct VolumeTraits: Equatable, Sendable {
+    let root: URL
+    let isBootVolume: Bool
+    let isReadOnly: Bool
+    let isNetwork: Bool
+    let isTimeMachine: Bool
+    let isBrowsable: Bool
 
-    public init(root: URL, isBootVolume: Bool, isReadOnly: Bool, isNetwork: Bool, isTimeMachine: Bool) {
+    init(root: URL, isBootVolume: Bool, isReadOnly: Bool, isNetwork: Bool, isTimeMachine: Bool, isBrowsable: Bool = true) {
         self.root = root
         self.isBootVolume = isBootVolume
         self.isReadOnly = isReadOnly
         self.isNetwork = isNetwork
         self.isTimeMachine = isTimeMachine
+        self.isBrowsable = isBrowsable
     }
 }

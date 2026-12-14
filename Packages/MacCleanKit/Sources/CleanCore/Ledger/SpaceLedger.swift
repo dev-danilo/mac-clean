@@ -11,7 +11,7 @@ public final class SpaceLedger: Sendable {
     }
 
     public var totalBytes: UInt64 {
-        bytesByChannel.withLock { Self.sum($0.values) }
+        bytesByChannel.withLock { $0.values.saturatingSum() }
     }
 
     public func bytes(for channel: Channel) -> UInt64 {
@@ -24,9 +24,9 @@ public final class SpaceLedger: Sendable {
         return try bytesByChannel.withLock { current in
             var next = current
             let key = Self.key(for: channel)
-            next[key] = Self.add(next[key] ?? 0, bytes)
+            next[key] = (next[key] ?? 0).saturatingAdding(bytes)
             try JSONFile.save(next, to: fileURL)
-            let crossed = SpaceMilestone.crossed(from: Self.sum(current.values), to: Self.sum(next.values))
+            let crossed = SpaceMilestone.crossed(from: current.values.saturatingSum(), to: next.values.saturatingSum())
             current = next
             return crossed
         }
@@ -34,14 +34,5 @@ public final class SpaceLedger: Sendable {
 
     private static func key(for channel: Channel) -> String {
         String(channel.rawValue)
-    }
-
-    private static func sum(_ values: some Sequence<UInt64>) -> UInt64 {
-        values.reduce(0, add)
-    }
-
-    private static func add(_ lhs: UInt64, _ rhs: UInt64) -> UInt64 {
-        let (result, overflow) = lhs.addingReportingOverflow(rhs)
-        return overflow ? .max : result
     }
 }

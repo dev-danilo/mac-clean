@@ -1,8 +1,8 @@
 import Foundation
 
 public struct RemovalPolicy: Sendable {
-    public let pathGuard: PathGuard
-    public let protectedItems: ProtectedItemsStore
+    let pathGuard: PathGuard
+    let protectedItems: ProtectedItemsStore
 
     public init(pathGuard: PathGuard, protectedItems: ProtectedItemsStore) {
         self.pathGuard = pathGuard
@@ -10,9 +10,10 @@ public struct RemovalPolicy: Sendable {
     }
 
     public func verdict(for url: URL) -> GuardVerdict {
-        let verdict = pathGuard.verdict(for: url)
-        guard case .allowed(let location) = verdict else { return verdict }
-        if let path = NormalizedPath(resolving: location), protectedItems.touches(path) {
+        guard let item = PathNormalizer.normalize(url) else { return .refused(.invalidPath) }
+        let verdict = pathGuard.verdict(for: item)
+        guard verdict.isAllowed else { return verdict }
+        if protectedItems.touches(item.location) || item.linkTarget.map(protectedItems.touches) == true {
             return .refused(.protectedByUser)
         }
         return verdict

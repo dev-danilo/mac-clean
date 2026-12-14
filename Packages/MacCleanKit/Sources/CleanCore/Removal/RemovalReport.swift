@@ -7,9 +7,7 @@ public struct RemovalReport: Equatable, Sendable {
     public let entries: [Entry]
 
     public var removedBytes: UInt64 {
-        entries.reduce(0) { total, entry in
-            entry.outcome == .removed ? total.addingReportingOverflow(entry.request.allocatedSize).partialValue : total
-        }
+        entries.lazy.filter { $0.outcome == .removed }.map(\.request.allocatedSize).saturatingSum()
     }
 
     public var removedCount: Int {

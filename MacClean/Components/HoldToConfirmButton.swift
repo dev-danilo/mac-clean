@@ -9,6 +9,7 @@ struct HoldToConfirmButton: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @State private var fullKeyboardAccess = NSApp.isFullKeyboardAccessEnabled
     @State private var asksInDialog = false
+    @State private var dialogHold = HoldToConfirm()
     @State private var confirmations = 0
 
     var body: some View {
@@ -30,7 +31,9 @@ struct HoldToConfirmButton: View {
         }
         .confirmationDialog(Text(title), isPresented: $asksInDialog) {
             Button(role: .destructive) {
-                confirm(.confirmedInAccessibleDialog)
+                if let gesture = dialogHold.confirmInAccessibleDialog() {
+                    confirm(gesture)
+                }
             } label: {
                 Text(title)
             }

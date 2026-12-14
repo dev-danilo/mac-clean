@@ -1,5 +1,5 @@
 import Foundation
-import CleanCore
+@testable import CleanCore
 
 struct FakeRemover: FileRemoving {
     let trash: URL

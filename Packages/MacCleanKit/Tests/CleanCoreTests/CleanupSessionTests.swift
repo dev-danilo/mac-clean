@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import CleanCore
+@testable import CleanCore
 
 @MainActor
 @Suite("Cleanup session")
@@ -43,10 +43,7 @@ struct CleanupSessionTests {
         #expect(session.phase == .running)
         await session.waitUntilDone()
 
-        guard case .finished(let result) = session.phase else {
-            Issue.record("Expected a finished session, got \(session.phase)")
-            return
-        }
+        let result = try #require(session.finishedResult)
         #expect(result.report.removedCount == 3)
         #expect(result.report.entries.last?.outcome == .refused(.keychains))
         #expect(result.report.removedBytes == 3_000)
@@ -70,10 +67,7 @@ struct CleanupSessionTests {
         session.start()
         session.stop()
         await session.waitUntilDone()
-        guard case .finished(let result) = session.phase else {
-            Issue.record("Expected a finished session, got \(session.phase)")
-            return
-        }
+        let result = try #require(session.finishedResult)
         let cancelled = result.report.entries.count { $0.outcome == .cancelled }
         #expect(cancelled > 0)
         #expect(result.report.removedCount + cancelled == requests.count)
@@ -115,12 +109,9 @@ struct CleanupSessionTests {
         )
         session.start(confirmation: DeletionConfirmation(items: [item], gesture: .confirmedInAccessibleDialog))
         await session.waitUntilDone()
-        guard case .finished(let result) = session.phase else {
-            Issue.record("Expected a finished session, got \(session.phase)")
-            return
-        }
+        let result = try #require(session.finishedResult)
         #expect(result.report.removedCount == 1)
-        #expect(!sandbox.exists(item))
+        #expect(sandbox.exists(item) == false)
     }
 
     @Test("A session starts only once")
@@ -138,10 +129,7 @@ struct CleanupSessionTests {
         let session = CleanupSession(plan: CleanupPlan(requests: [request], destination: .trash, channel: .systemJunk), services: services)
         session.start()
         await session.waitUntilDone()
-        guard case .finished(let result) = session.phase else {
-            Issue.record("Expected a finished session, got \(session.phase)")
-            return
-        }
+        let result = try #require(session.finishedResult)
         #expect(result.milestones == [.tenGigabytes])
     }
 }

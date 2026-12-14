@@ -4,7 +4,7 @@ cd "${0:A:h}/.."
 
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 
-removal_pattern='trashItem|removeItem|unlink\(|rmdir\(|removefile\(|/bin/rm|/bin/mv'
+removal_pattern='trashItem|removeItem|moveItem|replaceItem|unlink\(|unlinkat\(|rename\(|renameat\(|renamex_np\(|rmdir\(|removefile\(|removefileat\(|\.recycle\(|/bin/rm|/bin/mv'
 outside_core=$(grep -rnE "$removal_pattern" MacClean Packages/MacCleanKit/Sources --include='*.swift' \
     | grep -v '^Packages/MacCleanKit/Sources/CleanCore/' || true)
 if [[ -n "$outside_core" ]]; then

@@ -37,6 +37,18 @@ struct FinderTrashTests {
         #expect(scriptRunner.receivedSources.isEmpty)
     }
 
+    @Test("Never hands a link to the Finder, which would move the item it points to")
+    func refusesLinks() async throws {
+        let target = sandbox.url("Applications/Real.app")
+        try sandbox.makeFolder(target)
+        let link = try sandbox.makeSymlink(sandbox.url("Applications/Link.app"), to: target)
+        let scriptRunner = FakeScriptRunner(output: "")
+        let report = try await FinderTrash(policy: try sandbox.policy(), scriptRunner: scriptRunner)
+            .moveToTrash([RemovalRequest(url: link, allocatedSize: 1)])
+        #expect(report.entries.map(\.outcome) == [.refused(.invalidPath)])
+        #expect(scriptRunner.receivedSources.isEmpty)
+    }
+
     @Test("Escapes quotes and backslashes in paths")
     func escapesPaths() async throws {
         let item = sandbox.url(#"Applications/Say "Hi" \ Now.app"#)

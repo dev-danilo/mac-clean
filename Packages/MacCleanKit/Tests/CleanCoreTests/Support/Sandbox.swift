@@ -60,6 +60,12 @@ final class Sandbox: Sendable {
     }
 
     @discardableResult
+    func makeFolder(_ url: URL) throws -> URL {
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
+    @discardableResult
     func makeSymlink(_ url: URL, to destination: URL) throws -> URL {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try FileManager.default.createSymbolicLink(at: url, withDestinationURL: destination)

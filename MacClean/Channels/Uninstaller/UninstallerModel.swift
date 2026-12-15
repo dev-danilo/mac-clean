@@ -47,6 +47,17 @@ final class UninstallerModel {
         scan(services: services)
     }
 
+    func release() {
+        guard session == nil, quitRequest == nil, !isScanning else { return }
+        footprints = []
+        selectedApp = nil
+        tree = SelectionTree([])
+        rowSelection = []
+        searchText = ""
+        hasScanned = false
+        Task { await MemoryRelief.trim() }
+    }
+
     func scan(services: AppServices) {
         guard scanTask == nil else { return }
         isScanning = true
@@ -62,6 +73,7 @@ final class UninstallerModel {
             isScanning = false
             hasScanned = true
             scanTask = nil
+            await MemoryRelief.trim()
         }
     }
 

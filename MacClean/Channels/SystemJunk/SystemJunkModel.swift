@@ -72,6 +72,7 @@ final class SystemJunkModel {
             hasScanned = true
             lastScan = (.now, .now - started)
             scanTask = nil
+            await MemoryRelief.trim()
         }
     }
 

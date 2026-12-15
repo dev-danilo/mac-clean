@@ -26,6 +26,13 @@ final class TrashModel {
         scan()
     }
 
+    func release() {
+        guard session == nil, !isScanning else { return }
+        items = []
+        hasScanned = false
+        Task { await MemoryRelief.trim() }
+    }
+
     func scan() {
         scanTask?.cancel()
         generation += 1
@@ -45,6 +52,7 @@ final class TrashModel {
             isScanning = false
             hasScanned = true
             scanTask = nil
+            await MemoryRelief.trim()
         }
     }
 

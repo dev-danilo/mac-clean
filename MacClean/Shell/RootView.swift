@@ -7,6 +7,8 @@ struct RootView: View {
     @State private var findings = ChannelFindings()
     @State private var example = ExampleChannelModel()
     @State private var systemJunk = SystemJunkModel()
+    @State private var leftovers = LeftoversModel()
+    @State private var uninstaller = UninstallerModel()
     @State private var isCompactWindow = false
 
     var body: some View {
@@ -18,6 +20,10 @@ struct RootView: View {
                 ExampleChannelView(model: example)
             case .channel(.systemJunk):
                 SystemJunkChannelView(model: systemJunk)
+            case .channel(.leftovers):
+                LeftoversChannelView(model: leftovers)
+            case .channel(.uninstaller):
+                UninstallerChannelView(model: uninstaller)
             case .channel(let channel):
                 ChannelPlaceholderView(channel: channel)
             }

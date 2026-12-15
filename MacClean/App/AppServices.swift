@@ -5,14 +5,17 @@ import Observation
 
 @Observable
 final class AppServices {
+    nonisolated static let bundleIdentifier = Bundle.main.bundleIdentifier ?? "local.macclean"
+    nonisolated static let supportFolder = URL.applicationSupportDirectory.appending(path: bundleIdentifier, directoryHint: .isDirectory)
+
     let cleanup: CleanupServices?
     let policy: RemovalPolicy?
     let protectedItems: ProtectedItemsStore?
     let startupError: String?
 
     init(bundle: Bundle = .main) {
-        let identifier = bundle.bundleIdentifier ?? "local.macclean"
-        let support = URL.applicationSupportDirectory.appending(path: identifier, directoryHint: .isDirectory)
+        let identifier = Self.bundleIdentifier
+        let support = Self.supportFolder
         do {
             let protectedItems = try ProtectedItemsStore(fileURL: support.appending(path: "protected-items.json"))
             let ledger = try SpaceLedger(fileURL: support.appending(path: "space-ledger.json"))

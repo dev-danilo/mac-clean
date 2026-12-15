@@ -277,6 +277,26 @@
         }
       }
     },
+    "Application Scripts" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Application Scripts"
+          }
+        }
+      }
+    },
+    "Application Support" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Application Support"
+          }
+        }
+      }
+    },
     "Applications" : {
       "localizations" : {
         "pt-BR" : {
@@ -353,6 +373,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marcar"
+          }
+        }
+      }
+    },
+    "Choose an App" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha um app"
           }
         }
       }
@@ -473,6 +503,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caches de linha de comando (~/.cache)"
+          }
+        }
+      }
+    },
+    "Containers" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Containers"
+          }
+        }
+      }
+    },
+    "Cookies" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cookies"
+          }
+        }
+      }
+    },
+    "Copied to the Applications folder" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiado para a pasta Aplicativos"
           }
         }
       }
@@ -647,6 +707,16 @@
         }
       }
     },
+    "Everything it spread" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo o que ele espalhou"
+          }
+        }
+      }
+    },
     "Example" : {
       "localizations" : {
         "pt-BR" : {
@@ -673,6 +743,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Itens falsos na pasta temporária"
+          }
+        }
+      }
+    },
+    "Found by name only" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achado só pelo nome"
+          }
+        }
+      }
+    },
+    "Found by name, so nothing is checked. Review and choose." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achados pelo nome, então nada vem marcado. Revise e escolha."
+          }
+        }
+      }
+    },
+    "From the App Store" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da App Store"
           }
         }
       }
@@ -737,6 +837,26 @@
         }
       }
     },
+    "Group Containers" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group Containers"
+          }
+        }
+      }
+    },
+    "HTTP Storages" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTPStorages"
+          }
+        }
+      }
+    },
     "Hold for one and a half seconds to confirm." : {
       "localizations" : {
         "pt-BR" : {
@@ -777,6 +897,16 @@
         }
       }
     },
+    "Installed by an installer" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalado por um instalador"
+          }
+        }
+      }
+    },
     "Installers" : {
       "localizations" : {
         "pt-BR" : {
@@ -803,6 +933,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Itens"
+          }
+        }
+      }
+    },
+    "Items in /Library ask for your administrator password once." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os itens de /Library pedem a senha de administrador uma vez só."
           }
         }
       }
@@ -847,6 +987,26 @@
         }
       }
     },
+    "Launch Agents" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LaunchAgents"
+          }
+        }
+      }
+    },
+    "Launch Daemons" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LaunchDaemons"
+          }
+        }
+      }
+    },
     "Light" : {
       "localizations" : {
         "pt-BR" : {
@@ -887,6 +1047,16 @@
         }
       }
     },
+    "Look for the uninstaller on the developer's website." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procure o desinstalador no site do desenvolvedor."
+          }
+        }
+      }
+    },
     "Mac Tune-Up" : {
       "localizations" : {
         "pt-BR" : {
@@ -906,6 +1076,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O próprio MacClean"
+          }
+        }
+      }
+    },
+    "MacClean wants to move items of “%@” to the Trash." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O MacClean quer mover itens de “%@” para a Lixeira."
           }
         }
       }
@@ -1010,6 +1190,16 @@
         }
       }
     },
+    "Needs your password" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precisa da sua senha"
+          }
+        }
+      }
+    },
     "Network disk" : {
       "localizations" : {
         "pt-BR" : {
@@ -1026,6 +1216,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum item de exemplo"
+          }
+        }
+      }
+    },
+    "No Leftovers Found" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum resto encontrado"
           }
         }
       }
@@ -1086,6 +1286,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir o MacClean"
+          }
+        }
+      }
+    },
+    "Open Uninstaller" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir desinstalador"
           }
         }
       }
@@ -1160,6 +1370,36 @@
         }
       }
     },
+    "Plug-ins and Input Methods" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plug-ins e métodos de entrada"
+          }
+        }
+      }
+    },
+    "Preferences" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferences"
+          }
+        }
+      }
+    },
+    "Privileged Helper Tools" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PrivilegedHelperTools"
+          }
+        }
+      }
+    },
     "Protect" : {
       "localizations" : {
         "pt-BR" : {
@@ -1210,6 +1450,26 @@
         }
       }
     },
+    "Quit and Uninstall" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar e desinstalar"
+          }
+        }
+      }
+    },
+    "Quit “%@” to Uninstall It?" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar “%@” para desinstalar?"
+          }
+        }
+      }
+    },
     "Read-only disk" : {
       "localizations" : {
         "pt-BR" : {
@@ -1226,6 +1486,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vermelho"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover"
+          }
+        }
+      }
+    },
+    "Removing it here would leave its system extensions behind. Use the uninstaller from its developer." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover por aqui deixaria as extensões de sistema para trás. Use o desinstalador do desenvolvedor."
           }
         }
       }
@@ -1272,6 +1552,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Em execução agora"
+          }
+        }
+      }
+    },
+    "Saved Application State" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved Application State"
           }
         }
       }
@@ -1342,12 +1632,52 @@
         }
       }
     },
+    "Search Apps" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar apps"
+          }
+        }
+      }
+    },
+    "Security Software" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Software de segurança"
+          }
+        }
+      }
+    },
+    "See everything it spread before you uninstall it." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja tudo o que ele espalhou antes de desinstalar."
+          }
+        }
+      }
+    },
     "Selected" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selecionado"
+          }
+        }
+      }
+    },
+    "Shared by apps of the same developer" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhado por apps do mesmo desenvolvedor"
           }
         }
       }
@@ -1502,12 +1832,32 @@
         }
       }
     },
+    "The App Could Not Be Uninstalled" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível desinstalar o app"
+          }
+        }
+      }
+    },
     "The Example Could Not Be Updated" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível atualizar o exemplo"
+          }
+        }
+      }
+    },
+    "The Finder may ask for your password to remove this app." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Finder pode pedir a sua senha para remover este app."
           }
         }
       }
@@ -1528,6 +1878,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A cor de destaque também tinge o ícone do app no Dock enquanto o MacClean está aberto."
+          }
+        }
+      }
+    },
+    "The app may ask to save open documents." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O app pode pedir para salvar os documentos abertos."
+          }
+        }
+      }
+    },
+    "The app's icon also leaves the Dock. A copy of the Dock settings is saved first." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ícone do app também sai do Dock. Antes, uma cópia dos ajustes do Dock é guardada."
+          }
+        }
+      }
+    },
+    "The app's icon stayed in the Dock: %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ícone do app ficou no Dock: %@"
           }
         }
       }
@@ -1672,12 +2052,42 @@
         }
       }
     },
+    "Uninstall" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desinstalar"
+          }
+        }
+      }
+    },
     "Uninstaller" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desinstalador"
+          }
+        }
+      }
+    },
+    "Version %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versão %@"
+          }
+        }
+      }
+    },
+    "WebKit" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebKit"
           }
         }
       }
@@ -1818,6 +2228,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” não pode ser apagado de vez. Só itens da Lixeira ou de um disco externo podem."
+          }
+        }
+      }
+    },
+    "“%@” didn't quit, so nothing was removed." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” não encerrou, então nada foi removido."
           }
         }
       }

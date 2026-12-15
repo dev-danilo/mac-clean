@@ -48,17 +48,9 @@ final class ExampleChannelModel {
 
     func protect(_ keys: Set<String>, in store: ProtectedItemsStore?) {
         guard let store else { return }
-        var protected: [SelectionTree<ExampleItem>.NodeID] = []
-        for id in keys.compactMap(tree.id(forKey:)) {
-            guard let url = tree.url(of: id) else { continue }
-            do {
-                try store.protect(url)
-                protected.append(id)
-            } catch {
-                errorMessage = error.localizedDescription
-            }
+        if let failure = tree.protect(keys, in: store) {
+            errorMessage = failure
         }
-        tree = tree.removing(protected)
         rowSelection.subtract(keys)
     }
 

@@ -189,3 +189,30 @@ Notas da Etapa 5:
 3. Com uma reconstrução da lista por categoria, a memória ficava em 87 MB. As categorias que chegam juntas entram na lista de uma vez, no máximo uma atualização a cada 150 ms.
 4. A primeira abertura de um build novo é mais lenta: com a assinatura ad hoc, cada build é um app novo para o macOS, que reavalia as permissões no primeiro acesso a cada pasta. Na segunda abertura do mesmo build, a primeira varredura levou 0,3 s. Com o certificado Apple Development da Etapa 0, a identidade não muda entre builds.
 5. O macOS não tem barra lateral só com ícones: o `NavigationSplitView` recolhe a barra lateral inteira quando falta espaço. Fica a decisão de seguir o comportamento nativo.
+
+---
+
+## Etapa 6 — Inventário de apps, canal 05 · Restos e canal 04 · Desinstalador
+
+Roteiro escrito em 2026-12-14, antes do código.
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| E6-01 | Inventário: apps em `/Applications` e `~/Applications` (até uma subpasta), com bundle ID, versão, origem (App Store, instalador ou arrastado), equipe da assinatura e se é da Apple; apps de outros discos pelo Spotlight | auto + script | ✅ `AppInventoryTests`. ⏳ com você: apps de outros discos pelo Spotlight |
+| E6-02 | Restos por bundle ID em `Application Support`, `Caches`, `Preferences` (e `ByHost`), `Containers`, `Saved Application State`, `Logs`, `HTTPStorages`, `WebKit`, `Cookies`, `LaunchAgents` e `Application Scripts` | auto | ✅ `LeftoverTests`, pasta por pasta |
+| E6-03 | Restos pelo nome só nas pastas que usam nome (`Application Support`, `Caches`, `Logs`); `Foo` e `Foo Pro` não se confundem, nem pelo nome, nem pelo bundle ID (`com.foo.Foo` e `com.foo.Foo.Pro`) | auto | ✅ `Foo` e `Foo Pro` não se confundem |
+| E6-04 | `Group Containers` do mesmo fabricante (`group.<id>` ou `<equipe>.…`) aparecem com o aviso de compartilhado e desmarcados | auto | ✅ grupos do mesmo fabricante vêm compartilhados e desmarcados |
+| E6-05 | `LaunchDaemons` e `PrivilegedHelperTools` de `/Library` casam pelo `SMPrivilegedExecutables` do app e pelo programa dentro do `.app`, marcados como "precisa da senha" | auto | ✅ só com a equipe do app dos dois lados |
+| E6-06 | Plugins e métodos de entrada com o bundle ID do app vão junto com ele | auto | ✅ `LeftoverTests` |
+| E6-07 | Restos (canal 05): arquivos com bundle ID de apps que não estão instalados, agrupados por app com nome, bundle ID e tamanho; nada marcado; apps da Apple, o próprio MacClean, apps instalados e apps que o LaunchServices conhece ficam de fora | auto | ✅ nada marcado; Apple, MacClean, instalados e conhecidos ficam de fora |
+| E6-08 | Restos: o cabeçalho diz "Achados pelo nome, então nada vem marcado. Revise e escolha."; Remover manda para a Lixeira | manual | ⏳ |
+| E6-09 | Desinstalador (canal 04): lista os apps com o tamanho do app somado ao dos restos, do maior para o menor; apps da Apple não aparecem; ⌘R escaneia de novo | manual | ⏳ |
+| E6-10 | O inspetor mostra o `.app` com a versão e "Tudo o que ele espalhou", pasta por pasta | manual | ⏳ |
+| E6-11 | Desinstalar um app aberto pede para fechá-lo antes; se ele não fechar, nada é removido | manual | ⏳ |
+| E6-12 | Plano: o `.app` arrastado vai para a Lixeira, o de instalador ou da App Store pelo Finder; os itens de `/Library` pedem a senha uma vez só; se o `.app` não sair, os restos ficam | auto | ✅ `DockTilesTests`: app primeiro e sozinho, depois itens do usuário, depois `/Library` com uma senha; App Store e instalador pelo Finder |
+| E6-13 | O ícone do app sai do Dock depois de um backup de `com.apple.dock.plist` | auto + manual | ✅ `DockTilesTests`: backup, reinício do Dock e só os 10 últimos backups. ⏳ com você: ver o ícone sair do Dock |
+| E6-14 | Apps de segurança apontam o desinstalador do fabricante em vez de remover | auto + manual | ✅ `AppInventoryTests`: segurança por fabricante ou extensão. ⏳ com você: ver o aviso na interface |
+| E6-15 | Escanear só lê: inventário, restos e órfãos não mudam nada na árvore falsa | auto | ✅ `scanningOnlyReads` |
+| E6-16 | Desinstalar um app de teste remove o `.app` e todos os restos esperados | manual | ⏳ |
+| E6-17 | Build sem avisos, `scripts/test.sh` passando, frases novas traduzidas | script | ✅ Debug e Release sem avisos; 141 testes no `CleanCore` e `Scanners` mais os demais; catálogo sincronizado com `scripts/sync-strings.sh` |
+| E6-18 | Memória com a lista de apps aberta, dentro da meta de 80 MB com a janela aberta | script | ⚠️ 75 MB no Desinstalador e 82 MB em Restos, acima dos 80 MB. Sem o ícone novo (`AppIcon.icon`) o app abre com 46 MB contra 78 MB com ele: o ícone custa cerca de 30 MB. Ver `docs/MEDICOES.md` |

@@ -181,6 +181,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = A10000000000000000000006;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_APP_SANDBOX = NO;
@@ -206,6 +207,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = A10000000000000000000006;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_APP_SANDBOX = NO;

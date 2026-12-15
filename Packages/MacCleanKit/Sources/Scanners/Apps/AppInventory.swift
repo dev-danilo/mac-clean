@@ -1,10 +1,27 @@
+import Darwin
 import Foundation
 
 public struct AppInventory: Sendable {
-    public let folders: [URL]
+    private static let securityVendors = [
+        "com.crowdstrike.", "com.sentinelone.", "com.sophos.", "com.eset.", "com.malwarebytes.", "com.bitdefender.",
+        "com.avast.", "com.avg.", "com.norton.", "com.symantec.", "com.mcafee.", "com.kaspersky.", "com.trendmicro.",
+        "com.paloaltonetworks.", "com.carbonblack.", "com.cisco.amp.", "com.jamf.protect.", "com.microsoft.wdav",
+        "at.obdev.littlesnitch", "com.objective-see."
+    ]
+    private static let endpointSecurity = "com.apple.developer.endpoint-security.client"
 
-    public init(folders: [URL]) {
+    public let folders: [URL]
+    public let extraApps: [URL]
+    private let signatures: SignatureReader
+
+    public init(folders: [URL], extraApps: [URL] = []) {
+        self.init(folders: folders, extraApps: extraApps, signatures: .system)
+    }
+
+    init(folders: [URL], extraApps: [URL], signatures: SignatureReader) {
         self.folders = folders
+        self.extraApps = extraApps
+        self.signatures = signatures
     }
 
     public static func standardFolders(home: URL) -> [URL] {
@@ -12,14 +29,18 @@ public struct AppInventory: Sendable {
     }
 
     public func scan() -> [InstalledApp] {
+        bundleURLs().map(Self.basicApp)
+    }
+
+    public func scanWithSignatures() -> [InstalledApp] {
+        bundleURLs().map(signedApp)
+    }
+
+    private func bundleURLs() -> [URL] {
         var seen = Set<String>()
-        var apps: [InstalledApp] = []
-        for folder in folders {
-            for url in Self.bundles(in: folder, depth: 2) where seen.insert(url.path(percentEncoded: false).lowercased()).inserted {
-                apps.append(Self.app(at: url))
-            }
+        return (folders.flatMap { Self.bundles(in: $0, depth: 2) } + extraApps).filter { url in
+            seen.insert(url.path(percentEncoded: false).lowercased()).inserted
         }
-        return apps
     }
 
     private static func bundles(in folder: URL, depth: Int) -> [URL] {
@@ -32,14 +53,61 @@ public struct AppInventory: Sendable {
         }
     }
 
-    private static func app(at url: URL) -> InstalledApp {
+    private static func basicApp(at url: URL) -> InstalledApp {
         let info = BundleInfo(bundle: url)
-        let fileName = url.deletingPathExtension().lastPathComponent
+        return InstalledApp(url: url, bundleIdentifier: info?.bundleIdentifier, name: name(of: url, info: info), version: info?.version)
+    }
+
+    private func signedApp(at url: URL) -> InstalledApp {
+        let info = BundleInfo(bundle: url)
+        let identifier = info?.bundleIdentifier
+        let team = signatures.team(of: url)
         return InstalledApp(
             url: url,
-            bundleIdentifier: info?.bundleIdentifier,
-            name: info?.string("CFBundleDisplayName") ?? info?.string("CFBundleName") ?? fileName,
-            version: info?.version
+            bundleIdentifier: identifier,
+            name: Self.name(of: url, info: info),
+            version: info?.version,
+            origin: Self.origin(of: url),
+            teamIdentifier: team,
+            privilegedHelpers: (info?.values["SMPrivilegedExecutables"] as? [String: Any]).map { Array($0.keys).sorted() } ?? [],
+            isSecuritySoftware: isSecuritySoftware(url, identifier: identifier),
+            vendorUninstaller: team.flatMap { vendorUninstaller(for: url, team: $0) }
         )
+    }
+
+    private static func name(of url: URL, info: BundleInfo?) -> String {
+        info?.string("CFBundleDisplayName") ?? info?.string("CFBundleName") ?? url.deletingPathExtension().lastPathComponent
+    }
+
+    private static func origin(of url: URL) -> InstalledApp.Origin {
+        if FolderListing.exists(url.appending(path: "Contents/_MASReceipt/receipt")) {
+            return .appStore
+        }
+        let canMove = [url, url.deletingLastPathComponent()].allSatisfy { access($0.path(percentEncoded: false), W_OK) == 0 }
+        return canMove ? .dragged : .installer
+    }
+
+    private func isSecuritySoftware(_ url: URL, identifier: String?) -> Bool {
+        let key = identifier?.lowercased() ?? ""
+        if Self.securityVendors.contains(where: { key.hasPrefix($0) }) {
+            return true
+        }
+        return FolderListing.items(in: url.appending(path: "Contents/Library/SystemExtensions"))
+            .filter { !$0.isSymbolicLink && $0.fileExtension == "systemextension" }
+            .contains { signatures.details($0.url)?.entitlements[Self.endpointSecurity] as? Bool == true }
+    }
+
+    private func vendorUninstaller(for url: URL, team: String) -> URL? {
+        let name = url.deletingPathExtension().lastPathComponent
+        let parent = url.deletingLastPathComponent()
+        let siblings = ["Uninstall \(name).app", "\(name) Uninstaller.app"].map { parent.appending(path: $0) }
+        let inside = [url.appending(path: "Contents/Resources"), url.appending(path: "Contents/Library")]
+            .flatMap(FolderListing.items)
+            .filter { !$0.isSymbolicLink && $0.isDirectory && $0.fileExtension == "app" && $0.nameKey.contains("uninstall") }
+            .map(\.url)
+        return (siblings + inside).first { candidate in
+            (try? candidate.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == false
+                && signatures.team(of: candidate) == team
+        }
     }
 }

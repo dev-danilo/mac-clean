@@ -30,7 +30,12 @@ enum GuardRuleBook {
             rule(environment.appBundle, .ownApp),
             rule(library.appending(path: "Application Support/\(identifier)"), .ownApp),
             rule(library.appending(path: "Caches/\(identifier)"), .ownApp),
-            rule(library.appending(path: "Preferences/\(identifier).plist"), .ownApp, .folder)
+            rule(library.appending(path: "Preferences/\(identifier).plist"), .ownApp, .folder),
+            rule(library.appending(path: "Saved Application State/\(identifier).savedState"), .ownApp),
+            rule(library.appending(path: "HTTPStorages/\(identifier)"), .ownApp),
+            rule(library.appending(path: "WebKit/\(identifier)"), .ownApp),
+            rule(library.appending(path: "Containers/\(identifier)"), .ownApp),
+            rule(library.appending(path: "Logs/\(identifier)"), .ownApp)
         ]
 
         let personalData = [

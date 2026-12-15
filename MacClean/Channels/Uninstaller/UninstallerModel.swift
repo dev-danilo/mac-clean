@@ -75,11 +75,19 @@ final class UninstallerModel {
 
     func uninstall(with services: CleanupServices?) {
         guard let app = selectedFootprint?.app, !app.isSecuritySoftware else { return }
-        if !Self.running(app).isEmpty {
+        if removesApp, !Self.running(app).isEmpty {
             quitRequest = app
             return
         }
         startCleanup(with: services)
+    }
+
+    private var removesApp: Bool {
+        tree.removalRequests.contains { request in
+            tree.id(forKey: request.url.path(percentEncoded: false)).map { tree.payload(of: $0) }.map {
+                if case .installedApp = $0 { true } else { false }
+            } ?? false
+        }
     }
 
     func quitAndUninstall(_ app: InstalledApp, with services: CleanupServices?) async {
@@ -88,7 +96,11 @@ final class UninstallerModel {
         running.forEach { $0.terminate() }
         let deadline = ContinuousClock.now + Self.quitTimeout
         while running.contains(where: { !$0.isTerminated }), ContinuousClock.now < deadline {
-            try? await Task.sleep(for: .milliseconds(250))
+            do {
+                try await Task.sleep(for: .milliseconds(250))
+            } catch {
+                return
+            }
         }
         guard running.allSatisfy(\.isTerminated) else {
             errorMessage = String(localized: "“\(app.name)” didn't quit, so nothing was removed.")
@@ -103,6 +115,7 @@ final class UninstallerModel {
         var appRequests: [RemovalRequest] = []
         var userItems: [RemovalRequest] = []
         var systemItems: [RemovalRequest] = []
+        var hasSharedItems = false
         for request in tree.removalRequests {
             guard let id = tree.id(forKey: request.url.path(percentEncoded: false)) else { continue }
             switch tree.payload(of: id) {
@@ -110,7 +123,8 @@ final class UninstallerModel {
                 appRequests.append(request)
             case .leftover(let leftover) where leftover.location.needsAdministrator:
                 systemItems.append(request)
-            case .leftover:
+            case .leftover(let leftover):
+                if leftover.isShared { hasSharedItems = true }
                 userItems.append(request)
             case .orphanGroup, .location:
                 continue
@@ -122,6 +136,9 @@ final class UninstallerModel {
         }
         if !systemItems.isEmpty {
             exceptions.append("Items in /Library ask for your administrator password once.")
+        }
+        if hasSharedItems {
+            exceptions.append("Some items are shared with other apps of the same developer.")
         }
         if !appRequests.isEmpty {
             exceptions.append("The app's icon also leaves the Dock. A copy of the Dock settings is saved first.")
@@ -200,8 +217,10 @@ final class UninstallerModel {
 
     private static func running(_ app: InstalledApp) -> [NSRunningApplication] {
         let path = app.url.standardizedFileURL.path(percentEncoded: false)
+        let prefix = path.hasSuffix("/") ? path : path + "/"
         return NSWorkspace.shared.runningApplications.filter { running in
-            running.bundleURL?.standardizedFileURL.path(percentEncoded: false) == path
+            guard let candidate = running.bundleURL?.standardizedFileURL.path(percentEncoded: false) else { return false }
+            return candidate == path || candidate.hasPrefix(prefix)
         }
     }
 

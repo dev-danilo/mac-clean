@@ -39,7 +39,7 @@ actor AppIconCache {
         if let cached = images[key] {
             return cached
         }
-        guard let image = Self.render(url, pixels: Int(points * 2)) else { return nil }
+        guard let image = await Self.render(url, pixels: Int(points * 2)) else { return nil }
         images[key] = image
         order.append(key)
         if order.count > limit {
@@ -48,7 +48,8 @@ actor AppIconCache {
         return image
     }
 
-    private nonisolated static func render(_ url: URL, pixels: Int) -> CGImage? {
+    @concurrent
+    private nonisolated static func render(_ url: URL, pixels: Int) async -> CGImage? {
         let icon = NSWorkspace.shared.icon(forFile: url.path(percentEncoded: false))
         var rect = CGRect(x: 0, y: 0, width: pixels, height: pixels)
         return icon.cgImage(forProposedRect: &rect, context: nil, hints: nil)

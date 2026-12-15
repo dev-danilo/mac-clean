@@ -9,6 +9,7 @@ public struct AppInventory: Sendable {
         "at.obdev.littlesnitch", "com.objective-see."
     ]
     private static let endpointSecurity = "com.apple.developer.endpoint-security.client"
+    private static let networkExtension = "com.apple.developer.networking.networkextension"
 
     public let folders: [URL]
     public let extraApps: [URL]
@@ -94,7 +95,10 @@ public struct AppInventory: Sendable {
         }
         return FolderListing.items(in: url.appending(path: "Contents/Library/SystemExtensions"))
             .filter { !$0.isSymbolicLink && $0.fileExtension == "systemextension" }
-            .contains { signatures.details($0.url)?.entitlements[Self.endpointSecurity] as? Bool == true }
+            .contains { extensionItem in
+                guard let entitlements = signatures.details(extensionItem.url)?.entitlements else { return true }
+                return entitlements[Self.endpointSecurity] as? Bool == true || entitlements[Self.networkExtension] != nil
+            }
     }
 
     private func vendorUninstaller(for url: URL, team: String) -> URL? {

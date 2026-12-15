@@ -253,6 +253,53 @@ Revisão de 2026-12-14 sobre o diff desde `5dc14d3`, com a skill `code-review` n
 
 ---
 
+## Etapa 6 — Inventário de apps, canal 05 · Restos e canal 04 · Desinstalador
+
+Revisão feita depois do commit `f9f6418`, em 2026-12-15, com a skill `code-review` (Padrões e Spec em paralelo) e uma revisão de segurança, porque a etapa remove apps e pede senha.
+
+### Segurança
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| E1 | importante | Duas cópias do mesmo app, ou um app que imita o bundle ID de outro, levavam os restos como se fossem só de uma cópia, marcados | Corrigido. O casamento junta todos os donos do mesmo ID; com mais de um, o item vem compartilhado e desmarcado (`duplicateIdentifiersShareData`) |
+| E2 | importante | `SMPrivilegedExecutables` valia como bundle ID em qualquer pasta | Corrigido. Só vale em `LaunchDaemons` e `PrivilegedHelperTools` |
+| E3 | menor | Prefixo com dois componentes (`com.foo`) casava `com.foo.*` de todo o fabricante | Corrigido. O prefixo exige 3 componentes |
+| E4 | importante | Processos auxiliares dentro do `.app` (itens de início, helpers) não contavam como o app aberto | Corrigido. `running` compara o caminho e tudo que está dentro do pacote |
+| E5 | importante | O plug-in com prefixo do ID do app vem marcado, mesmo podendo ser de outro produto do fabricante | Mantido. A especificação manda plug-ins e métodos de entrada irem junto com o app; vão para a Lixeira |
+| E6 | importante | A equipe da assinatura não é validada contra uma âncora (`SecStaticCodeCheckValidity` sem requisito) | Corrigido. A validação exige `anchor apple generic`; assinatura própria ou ad hoc não tem equipe |
+| E7 | importante | A detecção de apps de segurança só vê fabricante conhecido e extensão de Endpoint Security | Corrigido. Entitlement de `NetworkExtension` ou assinatura ilegível numa `.systemextension` contam como segurança |
+| E8 | menor | Nada é conferido de novo entre a varredura e a remoção (app trocado, reaberto durante a confirmação) | Aberto |
+| E9 | menor | `Program` de LaunchAgent não é normalizado (`..`) antes do `hasPrefix` | Aberto. Como a guarda confere cada caminho, o dano é só um casamento a mais |
+| E10 | menor | Nome igual a pasta da Apple (app chamado "Dock") casa `Application Support/Dock` | Aberto. Vem desmarcado e vai para a Lixeira |
+| E11 | menor | Backups do Dock: só 10, sem restauração; falha ao gravar o plist ou `killall` sem aviso; caixa e firmlinks | Aberto |
+| E12 | menor | Apps em volumes desmontados ou depois do prazo do Spotlight (3 s) contam como órfãos | Mantido. Restos nunca vêm marcados |
+
+### Eixo padrões
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| P1 | bloqueante | `SpotlightGatherer` não era guardado: o observador e o prazo capturavam `self` fraco, o objeto sumia e a continuação nunca retomava (varredura presa com disco externo montado) | Corrigido. A tarefa do prazo segura `self` até terminar |
+| P2 | importante | `DockTiles.removeTiles` rodava E/S bloqueante no ator principal | Corrigido com `@concurrent` |
+| P3 | importante | O laço de espera do fechamento virava espera ocupada ao cancelar a tarefa | Corrigido. Sai no cancelamento |
+| P4 | importante | `AppIconCache` renderiza ícones (E/S) dentro do ator | Corrigido com `@concurrent` |
+| P5 | importante | `AppServices.init(bundle:)` ignora o parâmetro para o identificador | Corrigido |
+| P6 | importante | Sem testes de `SpotlightApps` e dos modelos | Mantido como menor: o Spotlight só roda com disco externo gravável e entra na QA manual; `UninstallSteps` é coberto por `DockTilesTests` |
+| P7 | menor | `DockTiles` apaga os backups velhos sem passar pelo serviço de remoção | Mantido. É a pasta do próprio app; a trava do `scripts/test.sh` não pega |
+| P8 | menor | Inventário e assinaturas refeitos em cada canal, sem cache; `LibraryLocation` com vários `switch` paralelos; `SelectionEntry` de `Leftover` montado em dois modelos; divisão da lista na mão | Anotado |
+
+### Eixo especificação
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| S1 | importante | Group Containers compartilhados só têm o rótulo; marcar um não avisa | Corrigido. A confirmação do Desinstalador traz a exceção "Alguns itens são compartilhados…" |
+| S2 | importante | `com.foo.Foo.Pro` sem o `Foo Pro` instalado vai para o `Foo`, desmarcado, e some dos órfãos | Mantido. Desmarcado, pelo nome, vai para a Lixeira |
+| S3 | importante | `AppIcon.icon` custa cerca de 30 MB e estoura a meta de 80 MB (E6-18) | Aberto. Decisão sua: ícone pré-renderizado no catálogo ou meta maior |
+| S4 | menor | O aviso de fechar o app aparecia mesmo com o `.app` desmarcado | Corrigido. Só pede se o `.app` está marcado |
+| S5 | menor | Origem "instalador" só por falta de permissão de escrita; nome do grupo de órfãos tirado do bundle ID; busca no Desinstalador fora da especificação | Anotado |
+| S6 | menor | Se o `.app` sai mas a etapa de `/Library` falha, os restos somem da lista sem ir embora do disco | Mantido. Os restos reaparecem em Restos (canal 05) na próxima varredura, desmarcados |
+
+---
+
 ## Etapa 7 — Canal 00 · Início e núcleo do monitor
 
 Revisão feita por mim sobre o diff da etapa, nos dois eixos. Nenhuma operação de remoção nova: o Início reaproveita a limpeza do canal 01. `security-review` dispensada.

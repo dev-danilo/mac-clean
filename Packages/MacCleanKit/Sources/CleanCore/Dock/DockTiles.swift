@@ -19,6 +19,7 @@ public struct DockTiles: Sendable {
     }
 
     @discardableResult
+    @concurrent
     public func removeTiles(of app: URL) async throws -> Bool {
         guard let tiles = preferences.tiles() else { return false }
         let kept = Self.tiles(tiles, without: app)

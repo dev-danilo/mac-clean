@@ -2208,6 +2208,16 @@
         }
       }
     },
+    "Some items are shared with other apps of the same developer." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguns itens são compartilhados com outros apps do mesmo desenvolvedor."
+          }
+        }
+      }
+    },
     "Some items were not part of the confirmation." : {
       "localizations" : {
         "pt-BR" : {

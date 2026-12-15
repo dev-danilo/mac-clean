@@ -13,9 +13,11 @@ enum CodeSignature {
 
     static func details(of url: URL) -> Details? {
         var code: SecStaticCode?
+        var requirement: SecRequirement?
         guard
             SecStaticCodeCreateWithPath(url as CFURL, [], &code) == errSecSuccess, let code,
-            SecStaticCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSDoNotValidateResources), nil) == errSecSuccess
+            SecRequirementCreateWithString("anchor apple generic" as CFString, [], &requirement) == errSecSuccess,
+            SecStaticCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSDoNotValidateResources), requirement) == errSecSuccess
         else { return nil }
         var information: CFDictionary?
         let flags = SecCSFlags(rawValue: kSecCSSigningInformation | kSecCSRequirementInformation)

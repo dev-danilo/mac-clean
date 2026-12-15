@@ -16,7 +16,7 @@ final class AppServices {
         ?? URL.homeDirectory.appending(path: ".Trash", directoryHint: .isDirectory)
 
     init(bundle: Bundle = .main) {
-        let identifier = Self.bundleIdentifier
+        let identifier = bundle.bundleIdentifier ?? Self.bundleIdentifier
         let support = Self.supportFolder
         do {
             let protectedItems = try ProtectedItemsStore(fileURL: support.appending(path: "protected-items.json"))

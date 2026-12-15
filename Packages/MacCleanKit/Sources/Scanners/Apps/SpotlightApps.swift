@@ -39,9 +39,9 @@ private final class SpotlightGatherer {
             finish()
             return
         }
-        self.timeout = Task { [weak self] in
+        self.timeout = Task {
             try? await Task.sleep(for: timeout)
-            self?.finish()
+            self.finish()
         }
     }
 

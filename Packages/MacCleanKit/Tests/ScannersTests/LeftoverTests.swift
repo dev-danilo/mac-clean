@@ -171,6 +171,21 @@ struct LeftoverTests {
         #expect(gone.leftovers.allSatisfy { $0.isCheckedByDefault == false })
     }
 
+    @Test("Two copies of the same bundle ID share the data, so it comes unchecked for both")
+    func duplicateIdentifiersShareData() async throws {
+        let copy = InstalledApp(
+            url: try sandbox.app("Users/me/Applications/Foo.app", identifier: "com.foo.Foo", name: "Foo"),
+            bundleIdentifier: "com.foo.Foo", name: "Foo", version: "1", teamIdentifier: Self.team
+        )
+        try sandbox.file("Library/Preferences/com.foo.Foo.plist")
+        let footprints = try await scanner().footprints(of: [foo, copy])
+        for footprint in footprints {
+            let preferences = try #require(footprint.leftovers.first { $0.url.lastPathComponent == "com.foo.Foo.plist" })
+            #expect(preferences.isShared)
+            #expect(preferences.isCheckedByDefault == false)
+        }
+    }
+
     @Test("Scanning leftovers only reads")
     func onlyReads() async throws {
         try sandbox.file("Library/Preferences/com.gone.App.plist")

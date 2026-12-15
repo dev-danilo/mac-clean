@@ -10,23 +10,31 @@ struct LeftoverMatcher {
     private struct Key {
         let identifier: String
         let app: Int
-        let allowsPrefix: Bool
     }
 
-    private let keys: [Key]
+    private let exact: [String: [Int]]
+    private let helpers: [String: [Int]]
+    private let prefixes: [Key]
     private let names: [String: [Int]]
     private let teams: [String: [Int]]
     private let bundlePaths: [(path: String, app: Int)]
 
     init(apps: [InstalledApp]) {
-        var keys: [Key] = []
+        var exact: [String: [Int]] = [:]
+        var helpers: [String: [Int]] = [:]
+        var prefixes: [Key] = []
         var names: [String: [Int]] = [:]
         var teams: [String: [Int]] = [:]
         for (index, app) in apps.enumerated() {
             if let identifier = app.bundleIdentifier?.lowercased() {
-                keys.append(Key(identifier: identifier, app: index, allowsPrefix: identifier.split(separator: ".").count >= 2))
+                exact[identifier, default: []].append(index)
+                if identifier.split(separator: ".").count >= 3 {
+                    prefixes.append(Key(identifier: identifier, app: index))
+                }
             }
-            keys += app.privilegedHelpers.map { Key(identifier: $0.lowercased(), app: index, allowsPrefix: false) }
+            for helper in app.privilegedHelpers {
+                helpers[helper.lowercased(), default: []].append(index)
+            }
             for name in Set([app.name.lowercased(), app.url.deletingPathExtension().lastPathComponent.lowercased()]) {
                 names[name, default: []].append(index)
             }
@@ -34,7 +42,9 @@ struct LeftoverMatcher {
                 teams[team, default: []].append(index)
             }
         }
-        self.keys = keys.sorted { $0.identifier.count > $1.identifier.count }
+        self.exact = exact
+        self.helpers = helpers
+        self.prefixes = prefixes.sorted { $0.identifier.count > $1.identifier.count }
         self.names = names
         self.teams = teams
         bundlePaths = apps.enumerated().map { index, app in
@@ -49,14 +59,14 @@ struct LeftoverMatcher {
         }
         let identifier = entry.location.isBundle ? entry.bundleIdentifier : entry.identifier
         if entry.location == .groupContainers {
-            var apps = identifier.flatMap(match).map { [$0.app] } ?? []
+            var apps = identifier.flatMap { match($0) }?.apps ?? []
             if let team = LibraryIndex.team(of: entry) {
                 apps += teams[team] ?? []
             }
             return apps.isEmpty ? nil : Owners(apps: Array(Set(apps)).sorted(), isShared: true, isExact: false)
         }
-        if let identifier, let match = match(identifier) {
-            return Owners(apps: [match.app], isShared: false, isExact: match.isExact || entry.location.isBundle)
+        if let identifier, let match = match(identifier, administrator: entry.location.needsAdministrator) {
+            return Owners(apps: match.apps, isShared: match.apps.count > 1, isExact: (match.isExact || entry.location.isBundle) && match.apps.count == 1)
         }
         if entry.location.matchesByName, let apps = names[entry.nameKey], apps.count == 1 {
             return Owners(apps: apps, isShared: false, isExact: false)
@@ -64,14 +74,16 @@ struct LeftoverMatcher {
         return nil
     }
 
-    private func match(_ identifier: String) -> (app: Int, isExact: Bool)? {
-        for key in keys {
-            if identifier == key.identifier {
-                return (key.app, true)
-            }
-            if key.allowsPrefix, identifier.hasPrefix(key.identifier + ".") {
-                return (key.app, false)
-            }
+    private func match(_ identifier: String, administrator: Bool = false) -> (apps: [Int], isExact: Bool)? {
+        var owners = exact[identifier] ?? []
+        if administrator {
+            owners += helpers[identifier] ?? []
+        }
+        if !owners.isEmpty {
+            return (Array(Set(owners)).sorted(), true)
+        }
+        for key in prefixes where identifier.hasPrefix(key.identifier + ".") {
+            return ([key.app], false)
         }
         return nil
     }

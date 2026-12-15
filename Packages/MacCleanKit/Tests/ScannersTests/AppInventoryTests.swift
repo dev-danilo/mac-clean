@@ -39,7 +39,7 @@ struct AppInventoryTests {
         #expect(byIdentifier["com.helper.app"]?.privilegedHelpers == ["com.helper.app.tool"])
     }
 
-    @Test("Security apps are flagged by vendor or by an endpoint security extension, with the vendor's uninstaller when it is signed by the same team")
+    @Test("Security apps are flagged by vendor, by an endpoint security or network extension, with the vendor's uninstaller when it is signed by the same team")
     func securityApps() throws {
         let guardApp = try sandbox.app("Applications/Guard.app", identifier: "com.example.guard")
         let extensionURL = guardApp.appending(path: "Contents/Library/SystemExtensions/com.example.guard.extension.systemextension")
@@ -71,7 +71,7 @@ struct AppInventoryTests {
 
         #expect(byIdentifier["com.example.guard"]?.isSecuritySoftware == true)
         #expect(byIdentifier["com.example.guard"]?.vendorUninstaller?.lastPathComponent == "Uninstall Guard.app")
-        #expect(byIdentifier["com.example.vpn"]?.isSecuritySoftware == false)
+        #expect(byIdentifier["com.example.vpn"]?.isSecuritySoftware == true)
         #expect(byIdentifier["com.sentinelone.agent"]?.isSecuritySoftware == true)
         #expect(byIdentifier["com.example.forged"]?.vendorUninstaller == nil)
     }

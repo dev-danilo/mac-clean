@@ -177,4 +177,26 @@ struct SelectionTreeTests {
         #expect(rest.id(forKey: "/d/keep") != nil)
         #expect(rest.totalSize == 40)
     }
+
+    @Test("A new group joins the tree without losing the marks the user already changed")
+    func entriesKeepMarks() {
+        let first = SelectionEntry(key: "a", payload: "a", children: [
+            SelectionEntry(key: "/a/1", payload: "1", url: URL(filePath: "/a/1"), size: 10, isChecked: true),
+            SelectionEntry(key: "/a/2", payload: "2", url: URL(filePath: "/a/2"), size: 20, isChecked: true),
+            SelectionEntry(key: "/a/3", payload: "3", url: URL(filePath: "/a/3"), size: 40, isLocked: true)
+        ])
+        var tree = SelectionTree([first])
+        tree.setChecked(false, for: tree.id(forKey: "/a/1")!)
+        let second = SelectionEntry(key: "b", payload: "b", children: [
+            SelectionEntry(key: "/b/1", payload: "4", url: URL(filePath: "/b/1"), size: 5, isChecked: false)
+        ])
+
+        let merged = SelectionTree(tree.entries + [second])
+
+        #expect(merged.removalRequests.map(\.url.path) == ["/a/2"])
+        #expect(merged.state(of: merged.id(forKey: "a")!) == .mixed)
+        #expect(merged.isLocked(merged.id(forKey: "/a/3")!))
+        #expect(merged.totalSize == 75)
+        #expect(merged.unlockedSize == 35)
+    }
 }

@@ -13,9 +13,9 @@ struct CleanupSheet: View {
             case .confirming:
                 CleanupConfirmationView(plan: session.plan, actionTitle: actionTitle, onCancel: close, onConfirm: session.start)
             case .running:
-                CleanupProgressView(progress: session.progress, destination: session.plan.destination, onStop: session.stop)
+                CleanupProgressView(progress: session.progress, plan: session.plan, onStop: session.stop)
             case .finished(let result):
-                CleanupCompletedView(result: result, destination: session.plan.destination, onDone: close)
+                CleanupCompletedView(result: result, onDone: close)
             case .failed(let error):
                 CleanupFailedView(error: error, onClose: close)
             }

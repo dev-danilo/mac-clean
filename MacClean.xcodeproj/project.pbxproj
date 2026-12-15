@@ -7,6 +7,7 @@
 	objects = {
 
 		A10000000000000000000014 = {isa = PBXBuildFile; productRef = A10000000000000000000016; };
+		A10000000000000000000017 = {isa = PBXBuildFile; productRef = A10000000000000000000018; };
 
 		A10000000000000000000004 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MacClean.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
@@ -23,6 +24,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000014,
+				A10000000000000000000017,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -72,6 +74,7 @@
 			name = MacClean;
 			packageProductDependencies = (
 				A10000000000000000000016,
+				A10000000000000000000018,
 			);
 			productName = MacClean;
 			productReference = A10000000000000000000004;
@@ -252,6 +255,11 @@
 		A10000000000000000000016 = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CleanCore;
+		};
+
+		A10000000000000000000018 = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Scanners;
 		};
 	};
 	rootObject = A1000000000000000000000A;

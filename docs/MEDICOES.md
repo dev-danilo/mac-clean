@@ -21,6 +21,8 @@ Metas da especificação (seção 2.1):
 | 2026-12-14 | QA-A · janela aberta, canal Início, parado | 56 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
 | 2026-12-14 | QA-A · só na barra de menus, janela fechada, parado | 60 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
 | 2026-12-14 | QA-A · só na barra de menus, janela fechada, depois de limpar no Exemplo | 77 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
+| 2026-12-14 | Etapa 5 · janela aberta, canal Início, parado | 51 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
+| 2026-12-14 | Etapa 5 · janela aberta, canal Lixo do Sistema com a lista real (7 categorias, ~120 itens), parado | 73 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
 
 Notas:
 
@@ -36,6 +38,7 @@ Notas:
   | `MenuBarExtra` + janela do AppKit (`NSWindow` com `NSHostingController`), solta ao fechar | 32 MB | 31 MB |
 
   Com a cena `Window`, a meta de 30 MB não é atingível. É um risco para a Etapa 15, que monta o agente da barra de menus: ou a janela principal passa a ser do AppKit e é solta ao fechar, ou a meta muda. A decisão está na seção 12 da especificação.
+- Etapa 5: a primeira medição deu 72 MB no Início e 87 MB no Lixo do Sistema. Um build do `5dc14d3` com o mesmo ícone deu 50 MB no Início, nas mesmas condições. A diferença vinha da consulta ao LaunchServices pelo Xcode na abertura do app, que passou a rodar só na varredura e na limpeza (50 a 51 MB). No canal, a lista era refeita a cada categoria que chegava; com as atualizações agrupadas a cada 150 ms, ficou em 72 a 74 MB em 4 aberturas. O heap vivo fica em 35 MB; o resto é memória já liberada que o malloc guarda. A primeira abertura de cada build novo dá 87 MB, junto com a varredura lenta da nota 4 da Etapa 5 em `docs/QA.md`. O `walker-bench junk ~` faz a mesma varredura com 16 MB de pico.
 - Fase QA-A, pico da varredura da pasta pessoal: pendente com você, junto com E3-13. Sem Acesso Total ao Disco, a varredura parou num pedido de permissão do macOS enquanto a tela estava bloqueada.
 
 ## Motor de varredura (`walker-bench`)

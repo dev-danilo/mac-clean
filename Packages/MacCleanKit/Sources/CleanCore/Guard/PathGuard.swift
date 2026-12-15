@@ -34,6 +34,10 @@ public struct PathGuard: Sendable {
         return .allowed(PathNormalizer.storedURL(of: item.location))
     }
 
+    func ruleRefusal(for item: NormalizedItem) -> GuardReason? {
+        refusal(for: item.location) ?? item.linkTarget.flatMap(refusal)
+    }
+
     private func refusal(for path: NormalizedPath) -> GuardReason? {
         if let rule = rules.first(where: { $0.covers(path) }) ?? rules.first(where: { $0.isTakenAlong(byRemoving: path) }) {
             return rule.reason

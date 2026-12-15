@@ -2,28 +2,63 @@ import CleanCore
 import SwiftUI
 
 struct CleanupCompletedView: View {
+    private enum Outcome {
+        case complete
+        case partial
+        case nothing
+
+        var title: LocalizedStringResource {
+            switch self {
+            case .complete: "Cleanup Complete"
+            case .partial: "Cleanup Partly Complete"
+            case .nothing: "Nothing Was Removed"
+            }
+        }
+
+        var symbolName: String {
+            switch self {
+            case .complete: "checkmark.circle.fill"
+            case .partial: "exclamationmark.triangle.fill"
+            case .nothing: "xmark.circle.fill"
+            }
+        }
+
+        var color: Color {
+            switch self {
+            case .complete: .green
+            case .partial: .orange
+            case .nothing: .red
+            }
+        }
+    }
+
     let result: CleanupResult
-    let destination: CleanupPlan.Destination
     let onDone: () -> Void
 
     var body: some View {
         VStack(spacing: 16) {
-            Image(systemName: "checkmark.circle.fill")
+            Image(systemName: outcome.symbolName)
                 .font(.largeTitle)
                 .imageScale(.large)
-                .foregroundStyle(.green)
+                .foregroundStyle(outcome.color)
                 .accessibilityHidden(true)
-            Text("Cleanup Complete")
+            Text(outcome.title)
                 .font(.title2.bold())
             VStack {
-                removedSummary
-                    .font(.title3)
+                if result.trashedBytes > 0 || result.deletedBytes == 0 {
+                    Text("\(Text(bytes: result.trashedBytes)) moved to the Trash")
+                        .font(.title3)
+                }
+                if result.deletedBytes > 0 {
+                    Text("\(Text(bytes: result.deletedBytes)) deleted")
+                        .font(.title3)
+                }
                 Text("\(result.report.removedCount) items")
                     .foregroundStyle(.secondary)
             }
             .monospacedDigit()
             .accessibilityElement(children: .combine)
-            if destination == .trash {
+            if result.trashedBytes > 0 {
                 Text("Space is freed when you empty the Trash.")
                     .foregroundStyle(.secondary)
             }
@@ -65,16 +100,17 @@ struct CleanupCompletedView: View {
             }
         }
         .onAppear {
-            SoundEffect.completion.play()
+            if outcome == .complete {
+                SoundEffect.completion.play()
+            }
         }
     }
 
-    private var removedSummary: Text {
-        let size = Text(bytes: result.report.removedBytes)
-        return switch destination {
-        case .trash: Text("\(size) moved to the Trash")
-        case .permanent: Text("\(size) deleted")
+    private var outcome: Outcome {
+        if result.report.removedCount == 0 {
+            return .nothing
         }
+        return leftBehind.isEmpty ? .complete : .partial
     }
 
     private var leftBehind: [RemovalReport.Entry] {

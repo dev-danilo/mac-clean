@@ -2,9 +2,9 @@ import Darwin
 import FileWalker
 import Foundation
 
-let usage = "uso: walker-bench measure|tree|files <pasta> [--packages] [--all-volumes] [--threads N] [--min-size bytes] [--repeat N] [--hold]"
+let usage = "uso: walker-bench measure|tree|files|junk <pasta> [--packages] [--all-volumes] [--threads N] [--min-size bytes] [--repeat N] [--hold]"
 let arguments = Array(CommandLine.arguments.dropFirst())
-guard arguments.count >= 2, ["measure", "tree", "files"].contains(arguments[0]) else {
+guard arguments.count >= 2, ["measure", "tree", "files", "junk"].contains(arguments[0]) else {
     print(usage)
     exit(2)
 }
@@ -55,6 +55,8 @@ case "files":
     }
     report(search.summary, elapsed: clock.now - start)
     print("arquivos ≥ \(minimumSize) bytes: \(search.files.count), pacotes entre eles: \(search.files.count { $0.isPackage })")
+case "junk":
+    try await JunkBench.run(home: root, clock: clock, start: start)
 default:
     func buildAndReport() async throws {
         let tree = try await walker.spaceTree(of: root) { _ in progressEvents.increment() }

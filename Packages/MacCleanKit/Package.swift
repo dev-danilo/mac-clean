@@ -11,14 +11,19 @@ let package = Package(
     platforms: [.macOS("27.0")],
     products: [
         .library(name: "CleanCore", targets: ["CleanCore"]),
-        .library(name: "FileWalker", targets: ["FileWalker"])
+        .library(name: "FileWalker", targets: ["FileWalker"]),
+        .library(name: "Scanners", targets: ["Scanners"]),
+        .library(name: "SystemTools", targets: ["SystemTools"])
     ],
     targets: [
-        .target(name: "CleanCore", swiftSettings: strictSettings),
+        .target(name: "SystemTools", swiftSettings: strictSettings),
+        .target(name: "CleanCore", dependencies: ["SystemTools"], swiftSettings: strictSettings),
         .target(name: "FileWalker", swiftSettings: strictSettings),
-        .executableTarget(name: "walker-bench", dependencies: ["FileWalker"], swiftSettings: strictSettings),
-        .testTarget(name: "CleanCoreTests", dependencies: ["CleanCore"], swiftSettings: strictSettings),
+        .target(name: "Scanners", dependencies: ["SystemTools", "FileWalker"], swiftSettings: strictSettings),
+        .executableTarget(name: "walker-bench", dependencies: ["FileWalker", "Scanners", "CleanCore", "SystemTools"], swiftSettings: strictSettings),
+        .testTarget(name: "CleanCoreTests", dependencies: ["CleanCore", "SystemTools"], swiftSettings: strictSettings),
         .testTarget(name: "FileWalkerTests", dependencies: ["FileWalker"], swiftSettings: strictSettings),
+        .testTarget(name: "ScannersTests", dependencies: ["Scanners", "CleanCore", "SystemTools"], swiftSettings: strictSettings),
         .testTarget(name: "LocalizationTests", resources: [.process("Resources")], swiftSettings: strictSettings)
     ]
 )

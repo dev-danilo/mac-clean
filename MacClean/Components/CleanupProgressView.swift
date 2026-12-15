@@ -3,12 +3,12 @@ import SwiftUI
 
 struct CleanupProgressView: View {
     let progress: RemovalProgress?
-    let destination: CleanupPlan.Destination
+    let plan: CleanupPlan
     let onStop: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(destination == .trash ? "Moving to the Trash…" : "Deleting…")
+            Text(title)
                 .font(.title3.bold())
             ProgressView(value: progress?.fraction ?? 0)
             if let progress {
@@ -31,5 +31,12 @@ struct CleanupProgressView: View {
             }
         }
         .accessibilityElement(children: .contain)
+    }
+
+    private var title: LocalizedStringResource {
+        if plan.deletedRequests.isEmpty {
+            return "Moving to the Trash…"
+        }
+        return plan.trashRequests.isEmpty ? "Deleting…" : "Cleaning…"
     }
 }

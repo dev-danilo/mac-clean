@@ -10,15 +10,7 @@ struct CleanupSessionTests {
 
     init() throws {
         sandbox = try Sandbox()
-        let policy = try sandbox.policy()
-        let remover = FakeRemover(trash: sandbox.url("FakeTrash"))
-        services = CleanupServices(
-            trash: TrashService(policy: policy, remover: remover),
-            permanent: PermanentDeleteService(
-                policy: policy, userTrash: sandbox.userTrash, userID: 501, inspector: FakeInspector(), remover: remover
-            ),
-            ledger: try SpaceLedger(fileURL: sandbox.url("ledger.json"))
-        )
+        services = try sandbox.cleanupServices()
     }
 
     private func caches(_ count: Int) throws -> [RemovalRequest] {

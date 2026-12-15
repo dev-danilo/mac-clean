@@ -6,10 +6,15 @@ public struct CleanupPlan: Sendable {
         case permanent(PermanentDeletionKind)
     }
 
-    public let requests: [RemovalRequest]
-    public let destination: Destination
+    public let steps: [CleanupStep]
     public let channel: Channel?
     public let exceptions: [LocalizedStringResource]
+
+    public init(steps: [CleanupStep], channel: Channel?, exceptions: [LocalizedStringResource] = []) {
+        self.steps = steps.filter { !$0.requests.isEmpty }
+        self.channel = channel
+        self.exceptions = exceptions
+    }
 
     public init(
         requests: [RemovalRequest],
@@ -17,10 +22,36 @@ public struct CleanupPlan: Sendable {
         channel: Channel?,
         exceptions: [LocalizedStringResource] = []
     ) {
-        self.requests = requests
-        self.destination = destination
-        self.channel = channel
-        self.exceptions = exceptions
+        let route: CleanupStep.Route = switch destination {
+        case .trash: .trash
+        case .permanent(let kind): .permanent(kind)
+        }
+        self.init(steps: [CleanupStep(route: route, requests: requests)], channel: channel, exceptions: exceptions)
+    }
+
+    public var requests: [RemovalRequest] {
+        steps.flatMap(\.requests)
+    }
+
+    public var trashRequests: [RemovalRequest] {
+        steps.filter { !$0.route.deletesPermanently }.flatMap(\.requests)
+    }
+
+    public var deletedRequests: [RemovalRequest] {
+        steps.filter(\.route.deletesPermanently).flatMap(\.requests)
+    }
+
+    public var requiresHold: Bool {
+        steps.contains(where: \.route.deletesPermanently)
+    }
+
+    public var destination: Destination {
+        for step in steps {
+            if case .permanent(let kind) = step.route {
+                return .permanent(kind)
+            }
+        }
+        return .trash
     }
 
     public var totalBytes: UInt64 {

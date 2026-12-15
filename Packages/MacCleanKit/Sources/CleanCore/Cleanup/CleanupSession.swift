@@ -45,7 +45,14 @@ public final class CleanupSession: Identifiable {
         }
         switch await outcome {
         case .success(let report):
-            phase = .finished(CleanupResult(report: report, milestones: record(report)))
+            let deleted = Set(plan.deletedRequests)
+            let removed = report.entries.filter { $0.outcome == .removed }.map(\.request)
+            phase = .finished(CleanupResult(
+                report: report,
+                trashedBytes: removed.filter { !deleted.contains($0) }.lazy.map(\.allocatedSize).saturatingSum(),
+                deletedBytes: removed.filter(deleted.contains).lazy.map(\.allocatedSize).saturatingSum(),
+                milestones: record(report)
+            ))
         case .failure(let error):
             phase = .failed(error)
         }
@@ -63,19 +70,70 @@ public final class CleanupSession: Identifiable {
         reporting continuation: AsyncStream<RemovalProgress>.Continuation
     ) async -> Result<RemovalReport, PermanentDeletionError> {
         defer { continuation.finish() }
-        let progress: @Sendable (RemovalProgress) -> Void = { continuation.yield($0) }
-        switch plan.destination {
-        case .trash:
-            return .success(await services.trash.moveToTrash(plan.requests, progress: progress))
-        case .permanent(let kind):
+        let held = plan.steps.filter(\.route.needsHoldFromSession).flatMap(\.requests)
+        if !held.isEmpty {
             guard let confirmation else { return .failure(.itemsNotConfirmed) }
             do {
-                return .success(try await services.permanent.delete(
-                    plan.requests, kind: kind, confirmation: confirmation, progress: progress
-                ))
+                try confirmation.redeem(for: held.map(\.url))
             } catch {
                 return .failure(error)
             }
+        }
+        let total = plan.requests.count
+        var entries: [RemovalReport.Entry] = []
+        var isBlocked = false
+        for step in plan.steps {
+            guard !isBlocked else {
+                entries += step.requests.entries(with: .cancelled)
+                continue
+            }
+            let offset = entries.count
+            let progress: @Sendable (RemovalProgress) -> Void = { value in
+                continuation.yield(RemovalProgress(completed: offset + value.completed, total: total, current: value.current))
+            }
+            do {
+                let stepEntries = try await run(step, with: services, confirmation: confirmation, progress: progress)
+                entries += stepEntries
+                isBlocked = step.isPrerequisite && stepEntries.contains { $0.outcome != .removed }
+            } catch {
+                return .failure(error)
+            }
+        }
+        return .success(RemovalReport(entries: entries))
+    }
+
+    private nonisolated static func run(
+        _ step: CleanupStep,
+        with services: CleanupServices,
+        confirmation: DeletionConfirmation?,
+        progress: @escaping @Sendable (RemovalProgress) -> Void
+    ) async throws(PermanentDeletionError) -> [RemovalReport.Entry] {
+        let requests = step.requests
+        let started = RemovalProgress(completed: 0, total: requests.count, current: requests[0])
+        switch step.route {
+        case .trash:
+            return await services.trash.moveToTrash(requests, progress: progress).entries
+        case .permanent(let kind):
+            guard let confirmation else { throw .itemsNotConfirmed }
+            return try await services.permanent.delete(requests, kind: kind, confirmation: confirmation, progress: progress).entries
+        case .trashAsAdministrator(let prompt):
+            progress(started)
+            return await services.administrator.moveToTrash(requests, prompt: prompt)
+        case .trashWithFinder:
+            progress(started)
+            return await services.finder.moveToTrashReportingEachItem(requests)
+        case .gitWorktree(let commonDirectory):
+            var entries: [RemovalReport.Entry] = []
+            for (index, request) in requests.enumerated() {
+                progress(RemovalProgress(completed: index, total: requests.count, current: request))
+                entries.append(RemovalReport.Entry(
+                    request: request,
+                    outcome: await services.worktrees.remove(request, commonDirectory: commonDirectory)
+                ))
+            }
+            return entries
+        case .unavailableSimulators:
+            return await services.simulators.delete(requests, progress: progress)
         }
     }
 }

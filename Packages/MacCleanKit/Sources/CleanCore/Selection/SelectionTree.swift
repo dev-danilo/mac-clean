@@ -61,6 +61,10 @@ public struct SelectionTree<Payload: Sendable>: Sendable {
         roots.lazy.map { nodes[$0].size }.saturatingSum()
     }
 
+    public var unlockedSize: UInt64 {
+        nodes.lazy.filter { $0.children.isEmpty && !$0.isLocked }.map(\.size).saturatingSum()
+    }
+
     public func id(forKey key: String) -> NodeID? {
         idsByKey[key]
     }
@@ -130,6 +134,10 @@ public struct SelectionTree<Payload: Sendable>: Sendable {
     public var selection: SelectionSummary {
         let requests = removalRequests
         return SelectionSummary(bytes: requests.lazy.map(\.allocatedSize).saturatingSum(), count: requests.count)
+    }
+
+    public var entries: [SelectionEntry<Payload>] {
+        roots.compactMap { entry(for: $0, skipping: []) }
     }
 
     public func removing(_ ids: some Sequence<NodeID>) -> SelectionTree {

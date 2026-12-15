@@ -18,4 +18,15 @@ public struct RemovalPolicy: Sendable {
         }
         return verdict
     }
+
+    public func screen(_ url: URL) -> GuardReason? {
+        guard let item = PathNormalizer.normalize(url) else { return .invalidPath }
+        if let reason = pathGuard.ruleRefusal(for: item) {
+            return reason
+        }
+        if protectedItems.touches(item.location) || item.linkTarget.map(protectedItems.touches) == true {
+            return .protectedByUser
+        }
+        return nil
+    }
 }

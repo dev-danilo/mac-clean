@@ -44,6 +44,14 @@ public struct FinderTrash: Sendable {
         })
     }
 
+    func moveToTrashReportingEachItem(_ requests: [RemovalRequest]) async -> [RemovalReport.Entry] {
+        do {
+            return try await moveToTrash(requests).entries
+        } catch {
+            return requests.entries(with: RemovalOutcome(scriptError: error))
+        }
+    }
+
     static let singleLineHandler = """
     on singleLine(message)
     set savedDelimiters to AppleScript's text item delimiters
@@ -61,10 +69,13 @@ public struct FinderTrash: Sendable {
     }
 
     private static func block(index: Int, location: URL) -> String {
-        let path = AppleScriptLiteral.quote(location.path(percentEncoded: false))
+        let path = AppleScriptLiteral.quote(location.plainPath)
+        let folderPath = AppleScriptLiteral.quote(location.plainPath + "/")
         return """
         try
         set itemAlias to (POSIX file \(path)) as alias
+        set resolvedPath to id of (POSIX path of itemAlias)
+        if resolvedPath is not (id of \(path)) and resolvedPath is not (id of \(folderPath)) then error "The item changed after it was checked." number 1
         tell application "Finder" to delete itemAlias
         set outcomeReport to outcomeReport & "\(index)" & tab & "0" & linefeed
         on error errorMessage number errorNumber

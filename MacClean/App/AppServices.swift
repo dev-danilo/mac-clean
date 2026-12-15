@@ -1,3 +1,4 @@
+import AppKit
 import CleanCore
 import Foundation
 import Observation
@@ -5,6 +6,7 @@ import Observation
 @Observable
 final class AppServices {
     let cleanup: CleanupServices?
+    let policy: RemovalPolicy?
     let protectedItems: ProtectedItemsStore?
     let startupError: String?
 
@@ -20,17 +22,21 @@ final class AppServices {
             )
             let userTrash = (try? FileManager.default.url(for: .trashDirectory, in: .userDomainMask, appropriateFor: nil, create: false))
                 ?? URL.homeDirectory.appending(path: ".Trash", directoryHint: .isDirectory)
-            cleanup = CleanupServices(
-                trash: TrashService(policy: policy),
-                permanent: PermanentDeleteService(policy: policy, userTrash: userTrash),
-                ledger: ledger
-            )
+            cleanup = CleanupServices(policy: policy, userTrash: userTrash, ledger: ledger, xcodeCandidates: Self.xcodeCandidates)
+            self.policy = policy
             self.protectedItems = protectedItems
             startupError = nil
         } catch {
             cleanup = nil
+            policy = nil
             protectedItems = nil
             startupError = error.localizedDescription
         }
+    }
+
+    nonisolated static func xcodeCandidates() -> [URL] {
+        NSWorkspace.shared.urlsForApplications(withBundleIdentifier: "com.apple.dt.Xcode")
+            .map { $0.appending(path: "Contents/Developer", directoryHint: .isDirectory) }
+            + [URL(filePath: "/Applications/Xcode.app/Contents/Developer", directoryHint: .isDirectory)]
     }
 }

@@ -6,6 +6,8 @@ struct RootView: View {
     @AppStorage(PreferenceKey.exampleChannelEnabled) private var exampleEnabled = false
     @State private var findings = ChannelFindings()
     @State private var example = ExampleChannelModel()
+    @State private var systemJunk = SystemJunkModel()
+    @State private var isCompactWindow = false
 
     var body: some View {
         NavigationSplitView {
@@ -14,11 +16,15 @@ struct RootView: View {
             switch visibleSelection {
             case .example:
                 ExampleChannelView(model: example)
+            case .channel(.systemJunk):
+                SystemJunkChannelView(model: systemJunk)
             case .channel(let channel):
                 ChannelPlaceholderView(channel: channel)
             }
         }
-        .frame(minWidth: 760, minHeight: 480)
+        .frame(minWidth: 640, minHeight: 480)
+        .onGeometryChange(for: Bool.self) { $0.size.width < WindowLayout.compactWidth } action: { isCompactWindow = $0 }
+        .environment(\.isCompactWindow, isCompactWindow)
         .environment(findings)
         .focusedSceneValue(\.sidebarSelection, $selection)
         .onAppear(perform: ActivationPolicy.showInDock)

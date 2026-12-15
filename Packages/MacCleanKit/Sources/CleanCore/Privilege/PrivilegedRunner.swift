@@ -48,6 +48,26 @@ public struct PrivilegedRunner: Sendable {
         }
     }
 
+    func moveToTrash(_ requests: [RemovalRequest], prompt: String) async -> [RemovalReport.Entry] {
+        do {
+            let results = try await run(requests.map { .moveToTrash($0.url) }, prompt: prompt)
+            return zip(requests, results).map { request, result in
+                RemovalReport.Entry(request: request, outcome: Self.outcome(of: result.outcome))
+            }
+        } catch {
+            return requests.entries(with: RemovalOutcome(scriptError: error))
+        }
+    }
+
+    private static func outcome(of outcome: PrivilegedResult.Outcome) -> RemovalOutcome {
+        switch outcome {
+        case .succeeded: .removed
+        case .failed(_, let message): .failed(message)
+        case .refused(let reason): .refused(reason)
+        case .notReported: .interrupted
+        }
+    }
+
     private func plan(for command: PrivilegedCommand, reservedNames: inout Set<String>) -> Plan {
         switch command {
         case .moveToTrash(let url):

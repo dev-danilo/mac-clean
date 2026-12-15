@@ -21,12 +21,38 @@
         }
       }
     },
+    "%@ is already installed" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ já está instalado"
+          }
+        }
+      }
+    },
     "%@ moved to the Trash" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ movidos para a Lixeira"
+          }
+        }
+      }
+    },
+    "%@, idle for %lld days" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, idle for %2$lld days"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, parado há %2$lld dias"
           }
         }
       }
@@ -131,6 +157,16 @@
         }
       }
     },
+    "AI Tools" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferramentas de IA"
+          }
+        }
+      }
+    },
     "Accent color" : {
       "localizations" : {
         "pt-BR" : {
@@ -191,6 +227,16 @@
         }
       }
     },
+    "App Caches" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caches de apps"
+          }
+        }
+      }
+    },
     "App Leftovers" : {
       "localizations" : {
         "pt-BR" : {
@@ -241,12 +287,42 @@
         }
       }
     },
+    "Backed up on %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup feito em %@"
+          }
+        }
+      }
+    },
+    "Backup of %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup de %@"
+          }
+        }
+      }
+    },
     "Blue" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Azul"
+          }
+        }
+      }
+    },
+    "Build Artifacts" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artefatos de build"
           }
         }
       }
@@ -291,6 +367,56 @@
         }
       }
     },
+    "Clean %lld items?" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Clean %lld item?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Clean %lld items?"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Limpar %lld item?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Limpar %lld itens?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Cleaning…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpando…"
+          }
+        }
+      }
+    },
     "Cleanup" : {
       "localizations" : {
         "pt-BR" : {
@@ -311,6 +437,16 @@
         }
       }
     },
+    "Cleanup Partly Complete" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpeza concluída em parte"
+          }
+        }
+      }
+    },
     "Close" : {
       "localizations" : {
         "pt-BR" : {
@@ -327,6 +463,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pasta de armazenamento na nuvem"
+          }
+        }
+      }
+    },
+    "Command-Line Caches (~/.cache)" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caches de linha de comando (~/.cache)"
           }
         }
       }
@@ -441,6 +587,26 @@
         }
       }
     },
+    "Developer Caches" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caches de desenvolvimento"
+          }
+        }
+      }
+    },
+    "Device Backups" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backups de dispositivos"
+          }
+        }
+      }
+    },
     "Disks" : {
       "localizations" : {
         "pt-BR" : {
@@ -521,6 +687,26 @@
         }
       }
     },
+    "Git worktrees are removed by git and don't go to the Trash. Files git ignores, like a local .env, go with them. Their branches stay in the repository." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os worktrees são removidos pelo git e não vão para a Lixeira. Os arquivos que o git ignora, como um .env local, saem junto. Os branches continuam no repositório."
+          }
+        }
+      }
+    },
+    "Git worktrees need the Command Line Tools. Install them with “xcode-select --install”." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os worktrees do git precisam das Command Line Tools. Instale com “xcode-select --install”."
+          }
+        }
+      }
+    },
     "Goes to the Trash. You review it before emptying the Trash." : {
       "localizations" : {
         "pt-BR" : {
@@ -581,12 +767,52 @@
         }
       }
     },
+    "Incomplete Downloads" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads incompletos"
+          }
+        }
+      }
+    },
+    "Installers" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instaladores"
+          }
+        }
+      }
+    },
+    "It changed after the scan and was left alone" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudou depois da varredura e ficou onde estava"
+          }
+        }
+      }
+    },
     "Items" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Itens"
+          }
+        }
+      }
+    },
+    "Kept: %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retido: %@"
           }
         }
       }
@@ -684,6 +910,16 @@
         }
       }
     },
+    "Mail Attachments" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anexos do Mail"
+          }
+        }
+      }
+    },
     "Mail data" : {
       "localizations" : {
         "pt-BR" : {
@@ -764,6 +1000,16 @@
         }
       }
     },
+    "Needs the Command Line Tools or Xcode" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precisa das Command Line Tools ou do Xcode"
+          }
+        }
+      }
+    },
     "Network disk" : {
       "localizations" : {
         "pt-BR" : {
@@ -784,12 +1030,42 @@
         }
       }
     },
+    "No System Junk Found" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum lixo do sistema encontrado"
+          }
+        }
+      }
+    },
     "Nothing Was Deleted" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada foi apagado"
+          }
+        }
+      }
+    },
+    "Nothing Was Removed" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada foi removido"
+          }
+        }
+      }
+    },
+    "Old AI CLI Versions" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versões antigas de CLIs de IA"
           }
         }
       }
@@ -954,12 +1230,48 @@
         }
       }
     },
+    "Repository %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repositório %@"
+          }
+        }
+      }
+    },
+    "Repository %@, branch %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Repository %1$@, branch %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repositório %1$@, branch %2$@"
+          }
+        }
+      }
+    },
     "Root of a disk" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Raiz de um disco"
+          }
+        }
+      }
+    },
+    "Running now" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em execução agora"
           }
         }
       }
@@ -974,12 +1286,48 @@
         }
       }
     },
+    "Scan again later." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escaneie de novo mais tarde."
+          }
+        }
+      }
+    },
     "Scan again to recreate the example items." : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escaneie de novo para recriar os itens de exemplo."
+          }
+        }
+      }
+    },
+    "Scanned at %@ in %@ s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Scanned at %1$@ in %2$@ s"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varredura às %1$@ em %2$@ s"
+          }
+        }
+      }
+    },
+    "Scanning…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varrendo…"
           }
         }
       }
@@ -1074,6 +1422,16 @@
         }
       }
     },
+    "Still downloading?" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda baixando?"
+          }
+        }
+      }
+    },
     "Stop" : {
       "localizations" : {
         "pt-BR" : {
@@ -1090,6 +1448,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parado antes da vez dele"
+          }
+        }
+      }
+    },
+    "Stopped while it ran. It may already be in the Trash." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parado durante a remoção. Pode já estar na Lixeira."
           }
         }
       }
@@ -1140,6 +1508,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível atualizar o exemplo"
+          }
+        }
+      }
+    },
+    "The List Could Not Be Updated" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível atualizar a lista"
           }
         }
       }
@@ -1244,12 +1622,42 @@
         }
       }
     },
+    "To the Trash" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para a Lixeira"
+          }
+        }
+      }
+    },
     "Trash" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lixeira"
+          }
+        }
+      }
+    },
+    "Unavailable Simulators" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simuladores indisponíveis"
+          }
+        }
+      }
+    },
+    "Unavailable simulators are deleted by Xcode and don't go to the Trash." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os simuladores indisponíveis são apagados pelo Xcode e não vão para a Lixeira."
           }
         }
       }
@@ -1274,6 +1682,16 @@
         }
       }
     },
+    "Xcode" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xcode"
+          }
+        }
+      }
+    },
     "Yellow" : {
       "localizations" : {
         "pt-BR" : {
@@ -1294,12 +1712,62 @@
         }
       }
     },
+    "couldn't be checked" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "não deu para verificar"
+          }
+        }
+      }
+    },
+    "has submodules" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tem submódulos"
+          }
+        }
+      }
+    },
     "iCloud Drive" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "iCloud Drive"
+          }
+        }
+      }
+    },
+    "iOS Update Files" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivos de atualização do iOS"
+          }
+        }
+      }
+    },
+    "in use" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "em uso"
+          }
+        }
+      }
+    },
+    "locked" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "travado"
           }
         }
       }
@@ -1314,12 +1782,52 @@
         }
       }
     },
+    "outside the default branch" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fora do branch padrão"
+          }
+        }
+      }
+    },
+    "uncommitted changes" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mudanças não commitadas"
+          }
+        }
+      }
+    },
+    "used recently" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "usado recentemente"
+          }
+        }
+      }
+    },
     "“%@” can't be deleted permanently. Only items in the Trash or on an external disk can." : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” não pode ser apagado de vez. Só itens da Lixeira ou de um disco externo podem."
+          }
+        }
+      }
+    },
+    "“%@” is open" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” está aberto"
           }
         }
       }

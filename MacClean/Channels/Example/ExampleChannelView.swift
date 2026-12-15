@@ -26,7 +26,7 @@ struct ExampleChannelView: View {
         }
         .windowTitle("Example", subtitle: "Fake items in the temporary folder")
         .toolbar { toolbar }
-        .inspector(isPresented: $showsInspector) {
+        .channelInspector(isPresented: $showsInspector) {
             SelectionInspector(
                 summary: model.selection,
                 foundBytes: model.tree.totalSize,
@@ -36,7 +36,6 @@ struct ExampleChannelView: View {
             ) {
                 model.startCleanup(with: services.cleanup)
             }
-            .inspectorColumnWidth(min: 240, ideal: 280, max: 360)
         }
         .sheet(item: $model.session) { session in
             CleanupSheet(session: session, actionTitle: actionTitle)

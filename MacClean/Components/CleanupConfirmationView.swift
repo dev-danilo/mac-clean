@@ -13,8 +13,8 @@ struct CleanupConfirmationView: View {
                 Text(question)
                     .font(.title3.bold())
             } icon: {
-                Image(systemName: plan.destination == .trash ? "trash" : "trash.slash")
-                    .foregroundStyle(plan.destination == .trash ? Color.accentColor : .red)
+                Image(systemName: plan.requiresHold ? "trash.slash" : "trash")
+                    .foregroundStyle(plan.requiresHold ? .red : Color.accentColor)
             }
             Grid(alignment: .leading, verticalSpacing: 6) {
                 GridRow {
@@ -25,19 +25,39 @@ struct CleanupConfirmationView: View {
                     Text("Size").foregroundStyle(.secondary)
                     Text(bytes: plan.totalBytes).monospacedDigit()
                 }
-                GridRow {
-                    Text("Destination").foregroundStyle(.secondary)
-                    Text(plan.destination.title)
+                if isMixed {
+                    GridRow {
+                        Text("To the Trash").foregroundStyle(.secondary)
+                        HStack {
+                            Text("\(plan.trashRequests.count) items")
+                            Text(bytes: Self.bytes(of: plan.trashRequests))
+                        }
+                        .monospacedDigit()
+                    }
+                    GridRow {
+                        Text("Deleted permanently").foregroundStyle(.secondary)
+                        HStack {
+                            Text("\(plan.deletedRequests.count) items")
+                            Text(bytes: Self.bytes(of: plan.deletedRequests))
+                        }
+                        .monospacedDigit()
+                    }
+                } else {
+                    GridRow {
+                        Text("Destination").foregroundStyle(.secondary)
+                        Text(plan.trashRequests.isEmpty ? "Deleted permanently" : "Trash")
+                    }
                 }
             }
             .accessibilityElement(children: .combine)
-            Text(plan.destination.note)
+            Text(note)
                 .foregroundStyle(.secondary)
             if !plan.exceptions.isEmpty {
                 VStack(alignment: .leading) {
                     ForEach(plan.exceptions.indices, id: \.self) { index in
                         Label {
                             Text(plan.exceptions[index])
+                                .fixedSize(horizontal: false, vertical: true)
                         } icon: {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .foregroundStyle(.orange)
@@ -54,17 +74,28 @@ struct CleanupConfirmationView: View {
         }
     }
 
-    private var question: LocalizedStringResource {
-        switch plan.destination {
-        case .trash: "Move \(plan.requests.count) items to the Trash?"
-        case .permanent: "Delete \(plan.requests.count) items permanently?"
-        }
+    private var note: LocalizedStringResource {
+        plan.trashRequests.isEmpty ? "Deleted for good. It doesn't go to the Trash." : "Goes to the Trash. You review it before emptying the Trash."
     }
 
-    @ContentBuilder
+    private var isMixed: Bool {
+        !plan.trashRequests.isEmpty && !plan.deletedRequests.isEmpty
+    }
+
+    private var question: LocalizedStringResource {
+        if isMixed {
+            return "Clean \(plan.requests.count) items?"
+        }
+        return plan.requiresHold ? "Delete \(plan.requests.count) items permanently?" : "Move \(plan.requests.count) items to the Trash?"
+    }
+
+    @ViewBuilder
     private var confirmButton: some View {
-        switch plan.destination {
-        case .trash:
+        if plan.requiresHold {
+            HoldToConfirmButton(title: actionTitle) { gesture in
+                onConfirm(DeletionConfirmation(items: plan.requests.map(\.url), gesture: gesture))
+            }
+        } else {
             Button {
                 SoundEffect.click.play()
                 onConfirm(nil)
@@ -73,10 +104,10 @@ struct CleanupConfirmationView: View {
             }
             .buttonStyle(.glassProminent)
             .keyboardShortcut(.defaultAction)
-        case .permanent:
-            HoldToConfirmButton(title: actionTitle) { gesture in
-                onConfirm(DeletionConfirmation(items: plan.requests.map(\.url), gesture: gesture))
-            }
         }
+    }
+
+    private static func bytes(of requests: [RemovalRequest]) -> UInt64 {
+        requests.reduce(0) { $0.addingReportingOverflow($1.allocatedSize).overflow ? .max : $0 + $1.allocatedSize }
     }
 }

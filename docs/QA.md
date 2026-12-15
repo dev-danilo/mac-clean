@@ -145,3 +145,47 @@ Notas:
 1. Abrir o app depois de sair com a janela fechada pode não mostrar janela, porque o macOS restaura o estado "fechada". Se você confirmar, a correção é `.defaultLaunchBehavior(.presented)` na cena `Window`. Ela não pôde ser conferida com a tela bloqueada e ficou de fora.
 2. A sonda é um executável de linha de comando que usa a mesma `PathGuard` do app e só lê: recebe caminhos e responde "liberado" ou "recusado" com o motivo.
 3. Se você vir o aviso "Allow “MacClean” to access your photo library?", responda **Don’t Allow**. Ele veio da versão com o erro, e o app não precisa desse acesso. Os itens movidos na QA estão na Lixeira, com nomes como `com.example.browser`, `Installer.dmg` e `file.txt`.
+
+---
+
+## Etapa 5 — Canal 01 · Lixo do Sistema
+
+Roteiro escrito em 2026-12-14, antes do código, e rodado na mesma data sobre o build Release. Decisões do usuário na mesma data: os itens marcados por padrão seguem a proposta da seção 5; o worktree está "no branch padrão" quando todo commit dele já está no branch padrão (`git merge-base --is-ancestor`); sem Acesso Total ao Disco, a varredura abre os contêineres e o macOS pede a permissão.
+
+O `walker-bench junk ~` roda a mesma varredura do app pela linha de comando e mostra quando cada categoria termina.
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| E5-01 | Caches de apps: cada pasta de `~/Library/Caches` vira um item marcado, com o tamanho; os protegidos pela guarda e pelo usuário não aparecem | auto | ✅ `appCaches` |
+| E5-02 | O cache de um app aberto, ou do fabricante dele, aparece desmarcado, com o motivo | auto + manual | ✅ `openAppCache`. Nos dados reais, `BraveSoftware` (2,2 GB) vinha marcado com o Brave aberto; a regra passou a casar também o fabricante do bundle ID (ver nota 1) |
+| E5-03 | Logs, Xcode (`DerivedData`, `DeviceSupport`, `CoreSimulator/Caches`) e Dev (npm, pnpm, bun, Gradle, Cargo) aparecem marcados; com o Xcode aberto, o `DerivedData` vem desmarcado | auto | ✅ `developerFolders` |
+| E5-04 | `~/.cache` vem desmarcado e sem a pasta do Hugging Face | auto | ✅ `userCache` |
+| E5-05 | Ferramentas de IA: `Cache` e `Code Cache` do Claude, `CachedData` do Cursor, `CachedData`, `CachedExtensionVSIXs` e `Cache` do VS Code, marcados; com o app dono aberto, desmarcados | auto + manual | ✅ `aiCaches`; nos dados reais, os caches do VS Code vêm desmarcados com o "Code" aberto |
+| E5-06 | Versões antigas de CLIs de IA: as versões guardadas aparecem marcadas, menos a atual (destino do link do executável); uma versão em execução vem desmarcada | auto + manual | ✅ `oldVersions`. Nos dados reais, o Claude Code se atualizou para 2.1.347 durante a QA: a 2.1.347 sumiu da lista, e a 2.1.346, ainda em uso por uma sessão aberta, veio desmarcada como "Running now" |
+| E5-07 | Downloads incompletos só no primeiro nível de `~/Downloads`; um arquivo mexido há menos de 10 minutos vem desmarcado | auto | ✅ `incompleteDownloads` |
+| E5-08 | Anexos do Mail e backups de dispositivos desmarcados; o backup mostra o nome do aparelho; `.ipsw` em `~/Library/iTunes/*Software Updates` marcado | auto | ✅ `deviceFiles` |
+| E5-09 | Instaladores: `Slack-4.36.1.dmg` casa com `Slack.app` e vem desmarcado; `Slack notes.zip` e o instalador de um app que não está instalado não aparecem | auto | ✅ `installers` |
+| E5-10 | Artefatos de build: `node_modules` de um projeto parado há mais de 30 dias aparece desmarcado; o de um projeto ativo não aparece; uma pasta `build` sem arquivo de projeto não aparece | auto | ✅ `buildArtifacts` |
+| E5-11 | Worktrees: um worktree limpo, destravado, com HEAD no branch padrão, sem processo e parado há mais de 24 h é oferecido desmarcado | auto (repositórios git temporários) | ✅ `eligibleWorktree` |
+| E5-12 | Worktrees retidos mostram o motivo: mudanças não commitadas, fora do branch padrão, travado, em uso, usado recentemente, tem submódulos, não deu para verificar | auto (um repositório por motivo) | ✅ `retained`, com 7 casos; "em uso" com um processo de verdade cuja pasta de trabalho está dentro do worktree |
+| E5-13 | Remover um worktree usa `git worktree remove` sem `--force`, não passa pela Lixeira e mantém o branch; o git recusa um worktree que ficou sujo depois da varredura | auto | ✅ `removesCleanWorktree` e `refusesDirtyWorktree`. Também: um repositório cuja config roda comandos fica de fora e o comando nunca roda (`riskyConfiguration`, na varredura e na remoção); um worktree trocado por link ou ligado a outro repositório fica onde está (`changedLink`) |
+| E5-14 | Sem as Command Line Tools, nenhum worktree é oferecido, o app avisa e não roda o `git` (o atalho `/usr/bin/git` pediria a instalação) | auto | ✅ `missingTools`; o `git` só é usado se for assinado pela Apple |
+| E5-15 | Simuladores indisponíveis: um item por simulador, com nome e sistema; limpar roda o `simctl delete` só para os que continuam indisponíveis, cada pasta pela guarda; sem o `simctl`, a categoria não aparece | auto (lista falsa) | ✅ `unavailableSimulators`, `simulatorsAreChecked` e `simulatorsWithoutXcode`. Ver nota 2 |
+| E5-16 | Itens que não podem ser lidos inteiros não aparecem, porque a guarda recusaria a remoção | auto | ✅ `unreadableItems` |
+| E5-17 | A varredura só lê: nenhum arquivo muda durante a varredura de uma árvore falsa, e o módulo `Scanners` não usa API de remoção | auto + script | ✅ `scanningOnlyReads`; o `Scanners` não depende mais do `CleanCore`, e a trava do `scripts/test.sh` passou a pegar `worktree remove`, `simctl delete` e `Process(` fora do `CleanCore` e do executor de ferramentas |
+| E5-18 | Limpar: o plano manda os itens comuns para a Lixeira, os worktrees para o `git` e os simuladores para o `simctl`; a confirmação avisa as exceções e, quando algo sai de vez, pede o botão de segurar; o relatório traz um resultado por item; o espaço entra no registro do canal 01 | auto + manual | ✅ `mixedRoutes`, `holdIsRequired` e `prerequisite`. Na interface, 2 caches de teste foram para a Lixeira e o registro ficou com 6.291.456 bytes no canal 1 |
+| E5-19 | A tela final separa "nada removido" e "parcial" do sucesso, e só o sucesso toca o som (achado S6 da QA-A) | manual | ✅ "Cleanup Complete" com 2 caches de teste; "Nothing Was Removed" com um cache apagado por fora depois da varredura. ⏳ com você: ouvir que só o primeiro toca o som |
+| E5-20 | A interface mostra cada categoria assim que ela termina, com "Varrendo…" nas que faltam; marcar durante a varredura não se perde quando outra categoria chega | auto + manual | ✅ `entriesKeepMarks`. A varredura real termina em 0,1 a 0,3 s, rápido demais para marcar no meio; as categorias chegam em lotes de 150 ms (ver nota 3) |
+| E5-21 | A varredura completa do canal 01 roda em ≤ 5 s na sua pasta pessoal | script | ✅ 0,1 a 0,3 s no app e 168 ms no `walker-bench junk ~`. A primeira varredura depois de cada build novo levou 4,8 e 5,3 s (ver nota 4). ⏳ com você: cache frio (`sudo purge`) |
+| E5-22 | Janela estreita: o inspetor recolhe sozinho (achado S1 da QA-A) | manual | ✅ abaixo de 900 pt o inspetor some, e volta ao alargar; ⌃⌘I continua alternando. A primeira versão gravava "escondido" na preferência ao estreitar, e o inspetor não voltava; corrigido. A barra lateral não vira só ícones (ver nota 5) |
+| E5-23 | Memória com a lista real do canal 01 aberta, dentro da meta de 80 MB com a janela aberta | script | ✅ 72 a 74 MB, depois de duas correções (ver `docs/MEDICOES.md`) |
+| E5-24 | Build sem avisos, `scripts/test.sh` passando, frases novas traduzidas | script | ✅ Debug e Release sem avisos; 20 + 6 + 25 + 136 testes; `scripts/sync-strings.sh` sincroniza o catálogo com o build, sem frase faltando nem sobrando |
+| E5-25 | Limpeza real só de itens de teste: caches falsos em `~/Library/Caches/local.macclean.qa.*` vão para a Lixeira | manual | ✅ `local.macclean.qa.one` e `.two` (3 MB cada) foram para a Lixeira; os outros 120 itens foram desmarcados antes. Vieram desmarcados por padrão, porque o nome começa com o bundle ID do próprio MacClean, que estava aberto |
+
+Notas da Etapa 5:
+
+1. O dono de uma pasta de cache é o app aberto cujo bundle ID ou nome bate com ela, ou cujo fabricante (o segundo componente do bundle ID, com 4 letras ou mais e sem ser `apple`) começa o nome dela: `com.brave.Browser` casa com `BraveSoftware`.
+2. A especificação diz `xcrun simctl delete unavailable`, que apaga todos os simuladores indisponíveis na hora da limpeza, inclusive os que surgiram depois da varredura. Pela revisão de segurança, o app apaga um por um com `simctl delete <udid>`, só os que estavam na varredura e continuam indisponíveis, e cada pasta passa pela guarda. O `simctl` roda direto da pasta do Xcode, depois de conferir que é assinado pela Apple.
+3. Com uma reconstrução da lista por categoria, a memória ficava em 87 MB. As categorias que chegam juntas entram na lista de uma vez, no máximo uma atualização a cada 150 ms.
+4. A primeira abertura de um build novo é mais lenta: com a assinatura ad hoc, cada build é um app novo para o macOS, que reavalia as permissões no primeiro acesso a cada pasta. Na segunda abertura do mesmo build, a primeira varredura levou 0,3 s. Com o certificado Apple Development da Etapa 0, a identidade não muda entre builds.
+5. O macOS não tem barra lateral só com ícones: o `NavigationSplitView` recolhe a barra lateral inteira quando falta espaço. Fica a decisão de seguir o comportamento nativo.

@@ -3,4 +3,7 @@ public enum RemovalOutcome: Equatable, Sendable {
     case refused(GuardReason)
     case failed(String)
     case cancelled
+    case interrupted
+    case missingDeveloperTools
+    case changedSinceScan
 }

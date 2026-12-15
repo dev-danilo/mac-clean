@@ -3,11 +3,12 @@ import CleanCore
 import QuickLook
 import SwiftUI
 
-struct CheckableTreeView<Payload: Sendable, Label: View>: View {
+struct CheckableTreeView<Payload: Sendable, Label: View, Footer: View>: View {
     @Binding var tree: SelectionTree<Payload>
     @Binding var selection: Set<String>
     let onProtect: (Set<String>) -> Void
     @ContentBuilder let label: (Payload) -> Label
+    @ContentBuilder let footer: () -> Footer
 
     @State private var previewURL: URL?
 
@@ -24,6 +25,8 @@ struct CheckableTreeView<Payload: Sendable, Label: View>: View {
                 }
                 .tag(row.id)
             }
+            footer()
+                .selectionDisabled()
         }
         .contextMenu(forSelectionType: String.self) { keys in
             menu(for: keys)
@@ -101,5 +104,18 @@ struct CheckableTreeView<Payload: Sendable, Label: View>: View {
 
     private func preview(_ keys: Set<String>) {
         previewURL = urls(for: keys).first
+    }
+}
+
+extension CheckableTreeView where Footer == EmptyView {
+    init(
+        tree: Binding<SelectionTree<Payload>>,
+        selection: Binding<Set<String>>,
+        onProtect: @escaping (Set<String>) -> Void,
+        @ContentBuilder label: @escaping (Payload) -> Label
+    ) {
+        self.init(tree: tree, selection: selection, onProtect: onProtect, label: label) {
+            EmptyView()
+        }
     }
 }

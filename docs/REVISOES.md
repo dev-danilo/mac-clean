@@ -200,3 +200,53 @@ Pulado:
 | X6 | menor | O `dialogHold` não volta ao estado inicial, e uma segunda confirmação pelo diálogo na mesma folha não faz nada | Anotado. A folha fecha depois da confirmação |
 | X7 | menor | Cancelar para o `osascript`, mas não o `sh` do root nem o pedido já enviado ao Finder; e escrever num pipe fechado mandava SIGPIPE ao app | O SIGPIPE foi corrigido com `F_SETNOSIGPIPE` no descritor. O cancelamento parcial fica anotado para as Etapas 6 e 13: o relatório precisa dizer que itens podem ter sido movidos |
 | X8 | menor | Notas, Contatos, Calendários e Safari passam pela guarda | Fora da lista da seção 3.2. Anotado para decidir com você na especificação |
+
+## Etapa 5 — Canal 01 · Lixo do Sistema
+
+Revisão de 2026-12-14 sobre o diff desde `5dc14d3`, com a skill `code-review` nos dois eixos e uma revisão de segurança feita por um agente com o mesmo roteiro da Fase QA-A. Os achados bloqueantes e importantes foram corrigidos antes do commit.
+
+### Segurança
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| X1 | bloqueante | A config local do repositório (`filter.<x>.clean`, `core.fsmonitor`, `include`) roda comandos já no `git status` da varredura e no `worktree remove`, com as permissões do app | Corrigido. A ligação do worktree é lida do disco (`.git`, `commondir`, `gitdir`), sem rodar o git. Config com `filter`, `include`, `includeIf`, `core.fsmonitor`, `core.hooksPath` ou `core.worktree` deixa o worktree como "não deu para verificar" e o git não roda. Todo git roda com `-c core.fsmonitor=false -c core.hooksPath=/dev/null`, sem a config global e a do sistema. A remoção confere tudo de novo (`riskyConfiguration`, nos dois módulos) |
+| X2 | importante | Worktrees e simuladores saíam de vez sem o botão de segurar | Corrigido. Rotas que apagam de vez pedem a confirmação de segurar, conferida pela sessão antes de qualquer passo (`holdIsRequired`) |
+| X3 | importante | Qualquer app com o identificador do Xcode, até um zip em Downloads, virava fonte de `git` e `simctl` | Corrigido. O `git` e o `simctl` só são usados se o executável for assinado pela Apple (`anchor apple`); o `simctl` roda direto, sem o `xcrun` |
+| X4 | importante | `simctl delete unavailable` apagava todos os indisponíveis na hora, inclusive os que não estavam na varredura e os protegidos | Corrigido. Um item por simulador; cada um passa pela guarda, é conferido na lista atual e sai com `simctl delete <udid>` (`simulatorsAreChecked`) |
+| X5 | menor | O item sem rota ia para a Lixeira (`?? .trash`) | Corrigido. A rota vem do próprio item da lista; sem item, o pedido é ignorado |
+| X6 | menor | O caminho checado pela guarda podia não ser o que o git apaga (link, caixa, outro repositório) | Corrigido em parte. Link no lugar do worktree, outro repositório ou ligação trocada saem como "mudou depois da varredura" (`changedLink`). As retenções "em uso" e "usado recentemente" não são conferidas de novo na remoção; o git ainda recusa o worktree sujo. Anotado |
+| X7 | menor | A comparação do AppleScript ignorava caixa e ligaduras | Corrigido. Compara os pontos de código (`id of`) |
+| X8 | menor | Os processos herdavam o ambiente do app (`DEVELOPER_DIR`, `GIT_DIR`) | Corrigido. O executor monta o ambiente do zero: `PATH` fixo, `HOME`, `USER`, `LOGNAME` e `TMPDIR` |
+| X9 | menor | A trava do `scripts/test.sh` não pegava comandos de remoção rodados por processo | Corrigido. Pega `worktree remove`, `simctl delete` e `Process(` fora do `CleanCore` e do executor |
+| X10 | menor | Uma falha da exclusão permanente no meio do plano descarta o relatório dos passos anteriores | Anotado. Nenhum plano mistura exclusão permanente com outras rotas |
+
+### Eixo padrões
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| P1 | importante | O `Scanners` dependia do `CleanCore`, que expõe os serviços de remoção (regra 3) | Corrigido. O executor de ferramentas virou o módulo `SystemTools`; o `Scanners` depende só dele e do `FileWalker` |
+| P2 | importante | O código testado rodava o git com a config real do usuário (regra 2) | Corrigido com o X1 |
+| P3 | importante | O `core.fsmonitor` podia escrever em `.git` durante a varredura (regra 3) | Corrigido com o X1 |
+| P4 | importante | Mensagens em inglês fixas chegavam à tela pelo `.failed(String)` | Corrigido. Casos próprios no resultado: faltam as ferramentas, mudou depois da varredura, parado no meio |
+| P5 | importante | O executor só mandava SIGTERM e podia ficar preso lendo o pipe | Corrigido. SIGKILL 2 s depois, e a leitura dos pipes tem prazo depois que o processo sai |
+| P6 | menor | `Binding(get:set:)` no inspetor do canal | Mantido. A ligação separa o "escondido porque a janela é estreita" da preferência do usuário; foi a correção do E5-22 |
+| P7 | menor | Ordenação e soma de toda a árvore dentro do `body` | Corrigido. O modelo guarda os avisos já ordenados e o total achado |
+| P8 | menor | I/O síncrono das listagens no pool cooperativo | Anotado. A busca de projetos confere o cancelamento a cada pasta |
+| P9 | menor | Rotas de administrador e do Finder, e `isPrerequisite`, só usadas em testes | Mantido. Entram em uso na Etapa 6, a seguinte |
+| P10 | menor | Código repetido: tratamento de erro dos scripts, aviso de progresso, montagem do contexto no `walker-bench` | Corrigido. Os executores falsos dos dois alvos de teste continuam separados |
+| P11 | menor | `JunkItem.Removal` espelha `CleanupStep.Route`; `policy` e os locais do Xcode andam juntos | Anotado. O espelho mantém o `Scanners` sem depender do `CleanCore` |
+| P12 | menor | `if` repetido na tela final; nomes `GitEnvironment.readOnly` e `interruptedBy` | Corrigido |
+
+### Eixo especificação
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| S1 | importante | O item dos simuladores era a pasta `Devices` inteira, e sem rota iria para a Lixeira | Corrigido com o X4 e o X5 |
+| S2 | menor | Os itens não se expandem em subpastas ("pasta por pasta") | Anotado. A categoria se expande em itens; descer dentro de um cache fica para quando houver pedido |
+| S3 | menor | A barra lateral não vira só ícones (S1 da QA-A) | Decidido: o macOS recolhe a barra lateral inteira, e o app segue o comportamento nativo (nota 5 da Etapa 5 em `docs/QA.md`) |
+| S4 | menor | "Sem processo rodando dentro" só olhava a pasta de trabalho | Corrigido. Conta também o executável |
+| S5 | menor | A medição de ≤ 5 s não estava registrada | Registrada em E5-21 |
+| S6 | menor | Extras: `.mpkg`, `tvOS DeviceSupport`, casamento por fabricante, subtítulo com a duração | Mantido. `isCheckedByDefault`, sem uso, saiu |
+| S7 | menor | `main` e `master` eram testados mesmo com `origin/HEAD` apontando outro branch | Corrigido. Com `origin/HEAD`, só ele e o branch local de mesmo nome |
+| S8 | menor | A pergunta e o resumo final contavam worktrees e simuladores como Lixeira | Corrigido. A confirmação e a tela final separam o que vai para a Lixeira do que sai de vez |
+| S9 | menor | "Parados há mais de 24 h" não via arquivos ignorados mexidos | Corrigido em parte. Conta também a data dos itens do primeiro nível do worktree |

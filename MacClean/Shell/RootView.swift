@@ -6,10 +6,19 @@ struct RootView: View {
     @AppStorage(PreferenceKey.exampleChannelEnabled) private var exampleEnabled = false
     @State private var findings = ChannelFindings()
     @State private var example = ExampleChannelModel()
-    @State private var systemJunk = SystemJunkModel()
-    @State private var leftovers = LeftoversModel()
+    @State private var systemJunk: SystemJunkModel
+    @State private var leftovers: LeftoversModel
     @State private var uninstaller = UninstallerModel()
+    @State private var home: HomeModel
     @State private var isCompactWindow = false
+
+    init() {
+        let junk = SystemJunkModel()
+        let leftovers = LeftoversModel()
+        _systemJunk = State(initialValue: junk)
+        _leftovers = State(initialValue: leftovers)
+        _home = State(initialValue: HomeModel(junk: junk, leftovers: leftovers))
+    }
 
     var body: some View {
         NavigationSplitView {
@@ -18,6 +27,8 @@ struct RootView: View {
             switch visibleSelection {
             case .example:
                 ExampleChannelView(model: example)
+            case .channel(.home):
+                HomeChannelView(model: home) { selection = .channel($0) }
             case .channel(.systemJunk):
                 SystemJunkChannelView(model: systemJunk)
             case .channel(.leftovers):

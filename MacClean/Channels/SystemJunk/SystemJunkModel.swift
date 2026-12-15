@@ -31,6 +31,10 @@ final class SystemJunkModel {
         !pending.isEmpty
     }
 
+    func waitForScan() async {
+        await scanTask?.value
+    }
+
     func scanIfNeeded(services: AppServices) {
         guard !hasScanned, scanTask == nil else { return }
         scan(services: services)

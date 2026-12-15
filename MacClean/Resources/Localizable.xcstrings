@@ -1,6 +1,52 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "“%@” can't be deleted permanently. Only items in the Trash or on an external disk can." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” não pode ser apagado de vez. Só itens da Lixeira ou de um disco externo podem."
+          }
+        }
+      }
+    },
+    "“%@” didn't quit, so nothing was removed." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” não encerrou, então nada foi removido."
+          }
+        }
+      }
+    },
+    "“%@” is open" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” está aberto"
+          }
+        }
+      }
+    },
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
     "%@ available of %@" : {
       "localizations" : {
         "pt-BR" : {
@@ -37,6 +83,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ movidos para a Lixeira"
+          }
+        }
+      }
+    },
+    "%@ of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@"
+          }
+        }
+      }
+    },
+    "%@ used, %@ junk, %@ available" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ used, %2$@ junk, %3$@ available"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ usados, %2$@ de lixo, %3$@ disponíveis"
           }
         }
       }
@@ -157,16 +235,6 @@
         }
       }
     },
-    "AI Tools" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ferramentas de IA"
-          }
-        }
-      }
-    },
     "Accent color" : {
       "localizations" : {
         "pt-BR" : {
@@ -187,16 +255,6 @@
         }
       }
     },
-    "Add Path…" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adicionar caminho…"
-          }
-        }
-      }
-    },
     "Add a Path" : {
       "localizations" : {
         "pt-BR" : {
@@ -207,12 +265,42 @@
         }
       }
     },
+    "Add Path…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar caminho…"
+          }
+        }
+      }
+    },
     "Added by hand" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionados à mão"
+          }
+        }
+      }
+    },
+    "After" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois"
+          }
+        }
+      }
+    },
+    "AI Tools" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferramentas de IA"
           }
         }
       }
@@ -307,6 +395,16 @@
         }
       }
     },
+    "Available" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponível"
+          }
+        }
+      }
+    },
     "Backed up on %@" : {
       "localizations" : {
         "pt-BR" : {
@@ -323,6 +421,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Backup de %@"
+          }
+        }
+      }
+    },
+    "Before" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes"
           }
         }
       }
@@ -537,6 +645,26 @@
         }
       }
     },
+    "couldn't be checked" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "não deu para verificar"
+          }
+        }
+      }
+    },
+    "CPU" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU"
+          }
+        }
+      }
+    },
     "Dark" : {
       "localizations" : {
         "pt-BR" : {
@@ -663,6 +791,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Backups de dispositivos"
+          }
+        }
+      }
+    },
+    "Disk" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disco"
+          }
+        }
+      }
+    },
+    "Disk usage" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uso do disco"
           }
         }
       }
@@ -847,12 +995,12 @@
         }
       }
     },
-    "HTTP Storages" : {
+    "has submodules" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HTTPStorages"
+            "value" : "tem submódulos"
           }
         }
       }
@@ -887,6 +1035,36 @@
         }
       }
     },
+    "HTTP Storages" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTPStorages"
+          }
+        }
+      }
+    },
+    "iCloud Drive" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Drive"
+          }
+        }
+      }
+    },
+    "in use" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "em uso"
+          }
+        }
+      }
+    },
     "Incomplete Downloads" : {
       "localizations" : {
         "pt-BR" : {
@@ -917,6 +1095,16 @@
         }
       }
     },
+    "iOS Update Files" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivos de atualização do iOS"
+          }
+        }
+      }
+    },
     "It changed after the scan and was left alone" : {
       "localizations" : {
         "pt-BR" : {
@@ -943,6 +1131,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os itens de /Library pedem a senha de administrador uma vez só."
+          }
+        }
+      }
+    },
+    "Junk" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lixo"
           }
         }
       }
@@ -1017,6 +1215,16 @@
         }
       }
     },
+    "locked" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "travado"
+          }
+        }
+      }
+    },
     "Locked" : {
       "localizations" : {
         "pt-BR" : {
@@ -1068,7 +1276,15 @@
       }
     },
     "MacClean" : {
-      "shouldTranslate" : false
+      "shouldTranslate" : false,
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacClean"
+          }
+        }
+      }
     },
     "MacClean itself" : {
       "localizations" : {
@@ -1090,6 +1306,26 @@
         }
       }
     },
+    "Macintosh HD" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macintosh HD"
+          }
+        }
+      }
+    },
+    "macOS cache for iCloud, Keychains or Home" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache do macOS do iCloud, das Chaves ou da Casa"
+          }
+        }
+      }
+    },
     "Mail Attachments" : {
       "localizations" : {
         "pt-BR" : {
@@ -1106,6 +1342,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dados do Mail"
+          }
+        }
+      }
+    },
+    "Memory" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memória"
           }
         }
       }
@@ -1260,6 +1506,16 @@
         }
       }
     },
+    "of junk found" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de lixo encontrados"
+          }
+        }
+      }
+    },
     "Old AI CLI Versions" : {
       "localizations" : {
         "pt-BR" : {
@@ -1316,6 +1572,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laranja"
+          }
+        }
+      }
+    },
+    "outside the default branch" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fora do branch padrão"
           }
         }
       }
@@ -1440,12 +1706,12 @@
         }
       }
     },
-    "Quit MacClean" : {
+    "Quit “%@” to Uninstall It?" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerrar o MacClean"
+            "value" : "Encerrar “%@” para desinstalar?"
           }
         }
       }
@@ -1460,12 +1726,12 @@
         }
       }
     },
-    "Quit “%@” to Uninstall It?" : {
+    "Quit MacClean" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerrar “%@” para desinstalar?"
+            "value" : "Encerrar o MacClean"
           }
         }
       }
@@ -1532,6 +1798,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repositório %1$@, branch %2$@"
+          }
+        }
+      }
+    },
+    "Review" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisar"
           }
         }
       }
@@ -1722,22 +1998,22 @@
         }
       }
     },
-    "Space Lens" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Space Lens"
-          }
-        }
-      }
-    },
     "Space is freed when you empty the Trash." : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "O espaço só é liberado quando você esvazia a Lixeira."
+          }
+        }
+      }
+    },
+    "Space Lens" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space Lens"
           }
         }
       }
@@ -1802,6 +2078,16 @@
         }
       }
     },
+    "System folder" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasta do sistema"
+          }
+        }
+      }
+    },
     "System Junk" : {
       "localizations" : {
         "pt-BR" : {
@@ -1822,12 +2108,12 @@
         }
       }
     },
-    "System folder" : {
+    "The accent color also tints the app icon in the Dock while MacClean is open." : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pasta do sistema"
+            "value" : "A cor de destaque também tinge o ícone do app no Dock enquanto o MacClean está aberto."
           }
         }
       }
@@ -1838,46 +2124,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível desinstalar o app"
-          }
-        }
-      }
-    },
-    "The Example Could Not Be Updated" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível atualizar o exemplo"
-          }
-        }
-      }
-    },
-    "The Finder may ask for your password to remove this app." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Finder pode pedir a sua senha para remover este app."
-          }
-        }
-      }
-    },
-    "The List Could Not Be Updated" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível atualizar a lista"
-          }
-        }
-      }
-    },
-    "The accent color also tints the app icon in the Dock while MacClean is open." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A cor de destaque também tinge o ícone do app no Dock enquanto o MacClean está aberto."
           }
         }
       }
@@ -1928,6 +2174,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A confirmação expirou. Confirme de novo."
+          }
+        }
+      }
+    },
+    "The Example Could Not Be Updated" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível atualizar o exemplo"
+          }
+        }
+      }
+    },
+    "The Finder may ask for your password to remove this app." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Finder pode pedir a sua senha para remover este app."
+          }
+        }
+      }
+    },
+    "The List Could Not Be Updated" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível atualizar a lista"
           }
         }
       }
@@ -2052,6 +2328,16 @@
         }
       }
     },
+    "uncommitted changes" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mudanças não commitadas"
+          }
+        }
+      }
+    },
     "Uninstall" : {
       "localizations" : {
         "pt-BR" : {
@@ -2068,6 +2354,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desinstalador"
+          }
+        }
+      }
+    },
+    "Used" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado"
+          }
+        }
+      }
+    },
+    "used recently" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "usado recentemente"
           }
         }
       }
@@ -2118,136 +2424,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Você já liberou %@ com o MacClean."
-          }
-        }
-      }
-    },
-    "couldn't be checked" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "não deu para verificar"
-          }
-        }
-      }
-    },
-    "has submodules" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "tem submódulos"
-          }
-        }
-      }
-    },
-    "iCloud Drive" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud Drive"
-          }
-        }
-      }
-    },
-    "iOS Update Files" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arquivos de atualização do iOS"
-          }
-        }
-      }
-    },
-    "in use" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "em uso"
-          }
-        }
-      }
-    },
-    "locked" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "travado"
-          }
-        }
-      }
-    },
-    "macOS cache for iCloud, Keychains or Home" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cache do macOS do iCloud, das Chaves ou da Casa"
-          }
-        }
-      }
-    },
-    "outside the default branch" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "fora do branch padrão"
-          }
-        }
-      }
-    },
-    "uncommitted changes" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "mudanças não commitadas"
-          }
-        }
-      }
-    },
-    "used recently" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "usado recentemente"
-          }
-        }
-      }
-    },
-    "“%@” can't be deleted permanently. Only items in the Trash or on an external disk can." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” não pode ser apagado de vez. Só itens da Lixeira ou de um disco externo podem."
-          }
-        }
-      }
-    },
-    "“%@” didn't quit, so nothing was removed." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” não encerrou, então nada foi removido."
-          }
-        }
-      }
-    },
-    "“%@” is open" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” está aberto"
           }
         }
       }

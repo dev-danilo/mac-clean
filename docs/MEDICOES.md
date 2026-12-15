@@ -23,6 +23,8 @@ Metas da especificação (seção 2.1):
 | 2026-12-14 | QA-A · só na barra de menus, janela fechada, depois de limpar no Exemplo | 77 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
 | 2026-12-14 | Etapa 5 · janela aberta, canal Início, parado | 51 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
 | 2026-12-14 | Etapa 5 · janela aberta, canal Lixo do Sistema com a lista real (7 categorias, ~120 itens), parado | 73 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
+| 2026-12-15 | Etapa 7 · Release, canal Início, primeira abertura do build, varredura pronta | 86 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
+| 2026-12-15 | Etapa 7 · Release, canal Início, segunda varredura, monitor ligado, parado | 74 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
 
 Notas:
 
@@ -64,3 +66,4 @@ Threads, medindo `/System/Volumes/Data`:
 | CPU de sistema | — | — | 4,6 s | 6,4 s | 8,4 s | — | — |
 
 O gargalo é o kernel: o `sample` mostra os threads parados em `getattrlistbulk` e `open`. Por isso o padrão é `min(núcleos, 6)`. Com 6 threads, o tempo é o mesmo de 8, com 25% menos CPU.
+- Etapa 7: o Início soma a lista do canal 01 e os restos do 05, e o monitor roda a cada 2 s só com o canal aberto, sem custo de CPU medível (0,0%). 74 MB com a janela aberta, dentro dos 80 MB; a primeira abertura de um build novo passa disso (86 MB) pelo mesmo motivo da Etapa 5. O ícone (`AppIcon.icon`, cerca de 30 MB) continua sendo o maior peso.

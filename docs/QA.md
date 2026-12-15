@@ -216,3 +216,28 @@ Roteiro escrito em 2026-12-14, antes do código.
 | E6-16 | Desinstalar um app de teste remove o `.app` e todos os restos esperados | manual | ⏳ |
 | E6-17 | Build sem avisos, `scripts/test.sh` passando, frases novas traduzidas | script | ✅ Debug e Release sem avisos; 141 testes no `CleanCore` e `Scanners` mais os demais; catálogo sincronizado com `scripts/sync-strings.sh` |
 | E6-18 | Memória com a lista de apps aberta, dentro da meta de 80 MB com a janela aberta | script | ⚠️ 75 MB no Desinstalador e 82 MB em Restos, acima dos 80 MB. Sem o ícone novo (`AppIcon.icon`) o app abre com 46 MB contra 78 MB com ele: o ícone custa cerca de 30 MB. Ver `docs/MEDICOES.md` |
+
+---
+
+## Etapa 7 — Canal 00 · Início e núcleo do monitor
+
+Roteiro escrito em 2026-12-15, junto com o código.
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| E7-01 | CPU: o uso é a parte ocupada dos ticks entre duas leituras; sem ticks novos ou com contador reiniciado não há valor | auto | ✅ `CPUTicksTests` |
+| E7-02 | Memória usada (app + fixa + comprimida) nunca passa do total; fração limitada a 0...1 | auto | ✅ `KernelReaderTests`, `MemoryUsageTests` |
+| E7-03 | Um só temporizador compartilhado, ativo só enquanto alguém observa; dois observadores usam o mesmo; sem observador, nenhuma leitura | auto | ✅ `SystemMonitorTests` |
+| E7-04 | O temporizador para quando o canal sai da tela | auto + manual | ✅ auto: o fluxo termina quando a tarefa da tela é cancelada e o temporizador para (`timerRunsOnlyWhileSomeoneObserves`). CPU 0,0% com o Início aberto |
+| E7-05 | Início varre os canais 01 e 05 em paralelo, mostra "Varrendo…" por categoria, a hora e a duração da última varredura | manual | ✅ "Scanned at 13:36 in 0,6 s"; categorias e Restos aparecem |
+| E7-06 | Número grande soma o achado do 01 e do 05; Limpar age só nos itens marcados do 01 (os restos do 05 nunca vêm marcados) e abre o canal 05 por Revisar | manual | ✅ 5,86 GB, 1,79 GB marcados em 92 itens. ⏳ com você: clicar em Revisar e em Limpar com itens de teste |
+| E7-07 | Barra do Macintosh HD e seletor Antes / Depois: Depois tira do uso o que está marcado | manual | ✅ Antes mostra Usado, Lixo e Disponível. ⏳ com você: alternar para Depois. Ver nota 1 |
+| E7-08 | Medidores de CPU, memória e disco | manual | ✅ CPU 10%, memória 17,39 de 25,77 GB, disco 102,92 de 494,38 GB; o rótulo repetido dos medidores foi corrigido |
+| E7-09 | A varredura inteligente roda em ≤ 7 s na sua pasta pessoal | manual | ✅ 0,5 a 0,6 s. A primeira varredura do build novo levou 44,8 s, parada no pedido de permissão de Downloads (nota 2) |
+| E7-10 | Build sem avisos, `scripts/test.sh` passando, frases novas traduzidas | script | ✅ Debug e Release sem avisos; 8 + 30 + 6 + 25 + 141 testes; catálogo sincronizado |
+| E7-11 | Memória com o Início aberto, dentro da meta de 80 MB | script | ⚠️ 74 MB na segunda varredura; 86 MB na primeira abertura de um build novo (mesmo efeito da nota 4 da Etapa 5). Ver `docs/MEDICOES.md` |
+
+Notas da Etapa 7:
+
+1. A barra mostra Usado, Lixo e Disponível. A divisão Pessoal, Apps e Sistema pede medir a pasta pessoal e os apps, o que estoura os 7 s; fica para quando o Space Lens (Etapa 9) tiver a árvore do disco. Decisão sua: aceitar três faixas até lá?
+2. O build novo pediu de novo a permissão da pasta Downloads (assinatura ad hoc, nota 4 da Etapa 5). Só você pode clicar em Permitir.

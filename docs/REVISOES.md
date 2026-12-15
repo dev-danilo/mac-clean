@@ -250,3 +250,17 @@ Revisão de 2026-12-14 sobre o diff desde `5dc14d3`, com a skill `code-review` n
 | S7 | menor | `main` e `master` eram testados mesmo com `origin/HEAD` apontando outro branch | Corrigido. Com `origin/HEAD`, só ele e o branch local de mesmo nome |
 | S8 | menor | A pergunta e o resumo final contavam worktrees e simuladores como Lixeira | Corrigido. A confirmação e a tela final separam o que vai para a Lixeira do que sai de vez |
 | S9 | menor | "Parados há mais de 24 h" não via arquivos ignorados mexidos | Corrigido em parte. Conta também a data dos itens do primeiro nível do worktree |
+
+---
+
+## Etapa 7 — Canal 00 · Início e núcleo do monitor
+
+Revisão feita por mim sobre o diff da etapa, nos dois eixos. Nenhuma operação de remoção nova: o Início reaproveita a limpeza do canal 01. `security-review` dispensada.
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| R1 | importante | Os medidores mostravam o título duas vezes (rótulo do `Gauge` não era escondido) | Corrigido |
+| R2 | menor | A leitura do disco repete a de `DiskMeterView` | Anotado. Sai quando o monitor de disco entrar no `SystemMonitor` (Etapa 10) |
+| R3 | menor | A barra do disco tem três faixas, não as quatro da especificação (Pessoal, Apps, Sistema) | Anotado como decisão em aberto na nota 1 da Etapa 7 em `docs/QA.md` |
+| R4 | menor | Limpar no Início só age no canal 01; restos de apps ficam em Revisar | Mantido: os restos nunca vêm marcados |
+| R5 | menor | A primeira amostra de CPU vem sem valor (precisa de duas leituras) e a barra mostra 0 | Mantido; o texto mostra "—" |

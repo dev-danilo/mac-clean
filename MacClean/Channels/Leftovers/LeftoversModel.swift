@@ -24,6 +24,10 @@ final class LeftoversModel {
     }
     @ObservationIgnored private var scanTask: Task<Void, Never>?
 
+    func waitForScan() async {
+        await scanTask?.value
+    }
+
     func scanIfNeeded(services: AppServices) {
         guard !hasScanned, scanTask == nil else { return }
         scan(services: services)

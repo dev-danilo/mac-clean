@@ -43,6 +43,15 @@ final class LargeFilesModel {
         scan()
     }
 
+    func release() {
+        guard session == nil, !isScanning else { return }
+        scanned = []
+        tree = SelectionTree([])
+        rowSelection = []
+        hasScanned = false
+        Task { await MemoryRelief.trim() }
+    }
+
     func refreshVolumes() {
         volumes = ScanVolume.available()
         if !volumes.contains(volume) {
@@ -66,6 +75,7 @@ final class LargeFilesModel {
             isScanning = false
             hasScanned = true
             scanTask = nil
+            await MemoryRelief.trim()
         }
     }
 

@@ -293,7 +293,7 @@ Revisão feita depois do commit `f9f6418`, em 2026-12-15, com a skill `code-revi
 |---|---|---|---|
 | S1 | importante | Group Containers compartilhados só têm o rótulo; marcar um não avisa | Corrigido. A confirmação do Desinstalador traz a exceção "Alguns itens são compartilhados…" |
 | S2 | importante | `com.foo.Foo.Pro` sem o `Foo Pro` instalado vai para o `Foo`, desmarcado, e some dos órfãos | Mantido. Desmarcado, pelo nome, vai para a Lixeira |
-| S3 | importante | `AppIcon.icon` custa cerca de 30 MB e estoura a meta de 80 MB (E6-18) | Aberto. Decisão sua: ícone pré-renderizado no catálogo ou meta maior |
+| S3 | importante | `AppIcon.icon` custa cerca de 30 MB e estoura a meta de 80 MB (E6-18) | Corrigido em parte. O ícone não era a causa (72 MB com e sem ele); a retenção entre canais foi cortada com `release()` (ver `docs/MEDICOES.md`) |
 | S4 | menor | O aviso de fechar o app aparecia mesmo com o `.app` desmarcado | Corrigido. Só pede se o `.app` está marcado |
 | S5 | menor | Origem "instalador" só por falta de permissão de escrita; nome do grupo de órfãos tirado do bundle ID; busca no Desinstalador fora da especificação | Anotado |
 | S6 | menor | Se o `.app` sai mas a etapa de `/Library` falha, os restos somem da lista sem ir embora do disco | Mantido. Os restos reaparecem em Restos (canal 05) na próxima varredura, desmarcados |

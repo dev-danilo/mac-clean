@@ -50,8 +50,22 @@ struct RootView: View {
         .environment(\.isCompactWindow, isCompactWindow)
         .environment(findings)
         .focusedSceneValue(\.sidebarSelection, $selection)
+        .onChange(of: visibleSelection) { old, _ in release(old) }
         .onAppear(perform: ActivationPolicy.showInDock)
         .onDisappear(perform: ActivationPolicy.hideFromDock)
+    }
+
+    private func release(_ destination: SidebarDestination) {
+        switch destination {
+        case .channel(.largeAndOld):
+            largeFiles.release()
+        case .channel(.trash):
+            trash.release()
+        case .channel(.uninstaller):
+            uninstaller.release()
+        default:
+            break
+        }
     }
 
     private var visibleSelection: SidebarDestination {

@@ -45,6 +45,7 @@ final class LeftoversModel {
             isScanning = false
             hasScanned = true
             scanTask = nil
+            await MemoryRelief.trim()
         }
     }
 

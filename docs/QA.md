@@ -215,7 +215,7 @@ Roteiro escrito em 2026-12-14, antes do código.
 | E6-15 | Escanear só lê: inventário, restos e órfãos não mudam nada na árvore falsa | auto | ✅ `scanningOnlyReads` |
 | E6-16 | Desinstalar um app de teste remove o `.app` e todos os restos esperados | manual | ⏳ |
 | E6-17 | Build sem avisos, `scripts/test.sh` passando, frases novas traduzidas | script | ✅ Debug e Release sem avisos; 141 testes no `CleanCore` e `Scanners` mais os demais; catálogo sincronizado com `scripts/sync-strings.sh` |
-| E6-18 | Memória com a lista de apps aberta, dentro da meta de 80 MB com a janela aberta | script | ⚠️ 75 MB no Desinstalador e 82 MB em Restos, acima dos 80 MB. Sem o ícone novo (`AppIcon.icon`) o app abre com 46 MB contra 78 MB com ele: o ícone custa cerca de 30 MB. Ver `docs/MEDICOES.md` |
+| E6-18 | Memória com a lista de apps aberta, dentro da meta de 80 MB com a janela aberta | script | ⚠️ 75 MB no Desinstalador e 82 MB em Restos, acima dos 80 MB. O ícone não é a causa (72 MB com e sem ele). Grandes, Lixeira e Desinstalador agora soltam a memória ao sair do canal. Ver `docs/MEDICOES.md` |
 
 ---
 

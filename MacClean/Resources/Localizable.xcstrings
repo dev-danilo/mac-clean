@@ -295,6 +295,16 @@
         }
       }
     },
+    "Age" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idade"
+          }
+        }
+      }
+    },
     "AI Tools" : {
       "localizations" : {
         "pt-BR" : {
@@ -305,12 +315,42 @@
         }
       }
     },
+    "All Types" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os tipos"
+          }
+        }
+      }
+    },
+    "Allow Full Disk Access to MacClean in System Settings › Privacy & Security, then scan again." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita o Acesso Total ao Disco ao MacClean em Ajustes do Sistema › Privacidade e Segurança e escaneie de novo."
+          }
+        }
+      }
+    },
     "Another user's folder" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pasta de outro usuário"
+          }
+        }
+      }
+    },
+    "Any Age" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualquer idade"
           }
         }
       }
@@ -391,6 +431,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aplicativos"
+          }
+        }
+      }
+    },
+    "Archives" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compactados"
+          }
+        }
+      }
+    },
+    "Audio" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Áudio"
           }
         }
       }
@@ -805,6 +865,16 @@
         }
       }
     },
+    "Disk Images" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagens de disco"
+          }
+        }
+      }
+    },
     "Disk usage" : {
       "localizations" : {
         "pt-BR" : {
@@ -821,6 +891,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Discos"
+          }
+        }
+      }
+    },
+    "Documents" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documentos"
           }
         }
       }
@@ -851,6 +931,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arquivos Duplicados"
+          }
+        }
+      }
+    },
+    "Empty Trash" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esvaziar a Lixeira"
           }
         }
       }
@@ -1055,6 +1145,16 @@
         }
       }
     },
+    "Images" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagens"
+          }
+        }
+      }
+    },
     "in use" : {
       "localizations" : {
         "pt-BR" : {
@@ -1185,6 +1285,16 @@
         }
       }
     },
+    "Largest First" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maiores primeiro"
+          }
+        }
+      }
+    },
     "Launch Agents" : {
       "localizations" : {
         "pt-BR" : {
@@ -1276,12 +1386,22 @@
       }
     },
     "MacClean" : {
-      "shouldTranslate" : false,
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MacClean"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "MacClean Can't Read the Trash" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O MacClean não consegue ler a Lixeira"
           }
         }
       }
@@ -1366,6 +1486,26 @@
         }
       }
     },
+    "Minimum Size" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamanho mínimo"
+          }
+        }
+      }
+    },
+    "Most Forgotten First" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais esquecidos primeiro"
+          }
+        }
+      }
+    },
     "Move %lld items to the Trash?" : {
       "localizations" : {
         "en" : {
@@ -1406,6 +1546,16 @@
         }
       }
     },
+    "Moved to the Trash %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foi para a Lixeira %@"
+          }
+        }
+      }
+    },
     "Moving to the Trash…" : {
       "localizations" : {
         "pt-BR" : {
@@ -1422,6 +1572,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Multicolorido"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome"
           }
         }
       }
@@ -1466,6 +1626,16 @@
         }
       }
     },
+    "No Large Files Found" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum arquivo grande encontrado"
+          }
+        }
+      }
+    },
     "No Leftovers Found" : {
       "localizations" : {
         "pt-BR" : {
@@ -1482,6 +1652,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum lixo do sistema encontrado"
+          }
+        }
+      }
+    },
+    "Not Opened in 3 Months" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem abrir há 3 meses"
+          }
+        }
+      }
+    },
+    "Not Opened in 6 Months" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem abrir há 6 meses"
+          }
+        }
+      }
+    },
+    "Not Opened in a Year" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem abrir há 1 ano"
           }
         }
       }
@@ -1546,6 +1746,16 @@
         }
       }
     },
+    "Open Privacy Settings" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Privacidade"
+          }
+        }
+      }
+    },
     "Open Uninstaller" : {
       "localizations" : {
         "pt-BR" : {
@@ -1572,6 +1782,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laranja"
+          }
+        }
+      }
+    },
+    "Other" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outros"
           }
         }
       }
@@ -1998,6 +2218,16 @@
         }
       }
     },
+    "Sort by" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordenar por"
+          }
+        }
+      }
+    },
     "Space is freed when you empty the Trash." : {
       "localizations" : {
         "pt-BR" : {
@@ -2034,6 +2264,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ainda baixando?"
+          }
+        }
+      }
+    },
+    "Still using disk space. Emptying deletes for good: hold the button until the bar fills." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda ocupando o disco. Esvaziar apaga de vez: segure o botão até a barra encher."
           }
         }
       }
@@ -2228,6 +2468,16 @@
         }
       }
     },
+    "The Trash Is Empty" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Lixeira está vazia"
+          }
+        }
+      }
+    },
     "The window changes language right away. Menus follow after the next launch." : {
       "localizations" : {
         "pt-BR" : {
@@ -2294,6 +2544,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lixeira"
+          }
+        }
+      }
+    },
+    "Try a lower minimum size or another age." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tente um tamanho mínimo menor ou outra idade."
+          }
+        }
+      }
+    },
+    "Type" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo"
           }
         }
       }
@@ -2384,6 +2654,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versão %@"
+          }
+        }
+      }
+    },
+    "Video" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vídeo"
           }
         }
       }

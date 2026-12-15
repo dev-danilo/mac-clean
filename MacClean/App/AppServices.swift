@@ -12,6 +12,8 @@ final class AppServices {
     let policy: RemovalPolicy?
     let protectedItems: ProtectedItemsStore?
     let startupError: String?
+    nonisolated static let userTrash = (try? FileManager.default.url(for: .trashDirectory, in: .userDomainMask, appropriateFor: nil, create: false))
+        ?? URL.homeDirectory.appending(path: ".Trash", directoryHint: .isDirectory)
 
     init(bundle: Bundle = .main) {
         let identifier = Self.bundleIdentifier
@@ -23,9 +25,7 @@ final class AppServices {
                 pathGuard: PathGuard(environment: .current(appBundle: bundle.bundleURL, bundleIdentifier: identifier)),
                 protectedItems: protectedItems
             )
-            let userTrash = (try? FileManager.default.url(for: .trashDirectory, in: .userDomainMask, appropriateFor: nil, create: false))
-                ?? URL.homeDirectory.appending(path: ".Trash", directoryHint: .isDirectory)
-            cleanup = CleanupServices(policy: policy, userTrash: userTrash, ledger: ledger, xcodeCandidates: Self.xcodeCandidates)
+            cleanup = CleanupServices(policy: policy, userTrash: Self.userTrash, ledger: ledger, xcodeCandidates: Self.xcodeCandidates)
             self.policy = policy
             self.protectedItems = protectedItems
             startupError = nil

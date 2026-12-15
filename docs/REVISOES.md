@@ -264,3 +264,19 @@ Revisão feita por mim sobre o diff da etapa, nos dois eixos. Nenhuma operação
 | R3 | menor | A barra do disco tem três faixas, não as quatro da especificação (Pessoal, Apps, Sistema) | Anotado como decisão em aberto na nota 1 da Etapa 7 em `docs/QA.md` |
 | R4 | menor | Limpar no Início só age no canal 01; restos de apps ficam em Revisar | Mantido: os restos nunca vêm marcados |
 | R5 | menor | A primeira amostra de CPU vem sem valor (precisa de duas leituras) e a barra mostra 0 | Mantido; o texto mostra "—" |
+
+---
+
+## Etapa 8 — Canais 06 · Lixeira e 03 · Grandes e Antigos
+
+Revisão com a skill `code-review` (Padrões e Spec em paralelo) e com a `security-review`, porque Esvaziar apaga de vez.
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| T1 | importante | `TrashModel.scan()` ignorava a chamada se já havia varredura; a releitura depois de esvaziar podia se perder e a lista mostrar itens já apagados | Corrigido. Cancela a varredura anterior e descarta resultado de geração velha |
+| T2 | menor | Erros do `TrashScanner` fora de permissão viram "Lixeira vazia"; falha em Grandes vira "Nenhum arquivo grande" | Anotado. Seguro: o botão Esvaziar fica desligado com a lista vazia. Estado de erro entra com a Etapa 9 |
+| T3 | menor | Sem teste de `TrashModel.startCleanup` nem de `ScanVolume.available()` (E8-14, E8-10) | Anotado. O modelo está no alvo do app; cobertura vem do manual e da `security-review` |
+| T4 | menor | Fora da especificação: `bundle`, `framework`, `plugin`, `kext` excluídos junto com `.app`; `sparseimage`, `sparsebundle`, `img`, `cdr` como imagem de disco | Mantido: são pacotes de sistema que o usuário não deve apagar solto |
+| T5 | menor | Duplicação entre `TrashModel` e `LargeFilesModel` (varredura, limpeza, barra de ferramentas) e `ScanVolume` da pasta pessoal montado 3 vezes | Anotado para a próxima limpeza de estrutura |
+| T6 | menor | Data na Lixeira cai para a modificação quando falta `addedToDirectoryDate` | Mantido |
+| T7 | segurança | Nenhum achado. Esvaziar passa pelo `DeletionConfirmation` (URLs exatas, uso único, 120 s, 1500 ms de segurar) e pelo `isEligible(.trashContents)` (só filhos diretos da Lixeira do usuário ou `/.Trashes/<uid>`). Links simbólicos são julgados como link, não pelo alvo | Fechado |

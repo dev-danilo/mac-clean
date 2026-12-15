@@ -67,3 +67,4 @@ Threads, medindo `/System/Volumes/Data`:
 
 O gargalo é o kernel: o `sample` mostra os threads parados em `getattrlistbulk` e `open`. Por isso o padrão é `min(núcleos, 6)`. Com 6 threads, o tempo é o mesmo de 8, com 25% menos CPU.
 - Etapa 7: o Início soma a lista do canal 01 e os restos do 05, e o monitor roda a cada 2 s só com o canal aberto, sem custo de CPU medível (0,0%). 74 MB com a janela aberta, dentro dos 80 MB; a primeira abertura de um build novo passa disso (86 MB) pelo mesmo motivo da Etapa 5. O ícone (`AppIcon.icon`, cerca de 30 MB) continua sendo o maior peso.
+- Etapa 8 (Release, 2026-12-15): 94 MB com a Lixeira aberta (sem Acesso Total ao Disco) logo após a primeira abertura do build novo, três varreduras (Início, Grandes e Antigos 11,2 s com 1 resultado ≥ 100 MB), 0,0% de CPU. Acima dos 80 MB pelo mesmo motivo da primeira abertura de cada build novo (Etapas 5 e 7). Segunda abertura: pendente.

@@ -241,3 +241,31 @@ Notas da Etapa 7:
 
 1. A barra mostra Usado, Lixo e Disponível. A divisão Pessoal, Apps e Sistema pede medir a pasta pessoal e os apps, o que estoura os 7 s; fica para quando o Space Lens (Etapa 9) tiver a árvore do disco. Decisão sua: aceitar três faixas até lá?
 2. O build novo pediu de novo a permissão da pasta Downloads (assinatura ad hoc, nota 4 da Etapa 5). Só você pode clicar em Permitir.
+
+---
+
+## Etapa 8 — Canal 06 · Lixeira e canal 03 · Grandes e Antigos
+
+Roteiro escrito em 2026-12-15, antes do código.
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| E8-01 | Grandes: o escopo é a pasta pessoal sem `Library`, Lixeira, itens ocultos e apps (`.app`, mesmo em `~/Applications`) | auto (árvore falsa) | ✅ auto |
+| E8-02 | Pacotes (`.photoslibrary`, máquinas virtuais) contam como um item só, com o tamanho somado; arquivos dentro deles não aparecem | auto | ✅ auto |
+| E8-03 | Links simbólicos e pastas não aparecem; só arquivos e pacotes | auto | ✅ auto |
+| E8-04 | Tipo por UTType da extensão: vídeo, áudio, imagem, arquivo compactado, imagem de disco (`.dmg`, `.iso`), documento, outros | auto | ✅ auto |
+| E8-05 | Idade = data mais recente entre a última abertura e a última modificação | auto | ✅ auto |
+| E8-06 | Filtros de tamanho mínimo (padrão 100 MB), tipo, idade (3 meses, 6 meses, 1 ano) e ordem (maiores, mais esquecidos, nome) rodam em memória, sem nova varredura | auto + manual | ✅ auto; manual: filtros respondem no app (pendente com você) |
+| E8-07 | A varredura junta tudo a partir do menor mínimo selecionável, para o mínimo poder baixar sem varrer de novo | auto | ✅ piso de 10 MB; baixar o mínimo sem rescan sem teste dedicado |
+| E8-08 | Nada vem marcado; Remover manda para a Lixeira | auto + manual | ✅ nada marcado no app; Remover → Lixeira pendente com você |
+| E8-09 | Cada linha mostra nome, pasta, idade ("há 2 anos") e tamanho; Mostrar no Finder e Proteger funcionam | manual | ⏳ pendente com você (Mostrar no Finder, Proteger) |
+| E8-10 | Seletor de disco: a pasta pessoal e os discos externos montados; um disco externo varre o volume todo, sem ocultos, apps nem a Lixeira do volume | auto + manual | ⏳ pendente com você (disco externo); sem teste auto |
+| E8-11 | A data de "última abertura" confere com o Finder em arquivos reais (o `atime` pode ser mexido por Spotlight, backup ou Quick Look) | manual | ⚠️ 2 arquivos reais: atime = modificação, Spotlight sem data de uso; amostra pequena |
+| E8-12 | Lixeira: lista os itens do primeiro nível da pasta da Lixeira, com tamanho e data em que foram para lá, do maior para o menor; mostra o total de itens e o espaço | auto (pasta falsa) | ✅ auto; app sem acesso mostra o aviso |
+| E8-13 | Sem Acesso Total ao Disco a Lixeira não parece vazia: aparece o aviso de permissão | auto + manual | ✅ auto + app: aviso de permissão em vez de "vazia" |
+| E8-14 | Esvaziar usa `.permanent(.trashContents)`, pede o botão de segurar e apaga só o que estava na lista; item novo na Lixeira depois da varredura não é apagado | auto + manual | ⏳ esvaziar com itens de teste pendente com você; escopo revisado na `security-review` |
+| E8-15 | Esvaziar não toca nada fora da Lixeira; itens protegidos pela guarda ou pelo usuário não são apagados | auto | ✅ revisado na `security-review` (guarda + `isEligible`); sem teste do modelo |
+| E8-16 | Lixeira de discos externos (`/Volumes/X/.Trashes/<uid>`) fica fora desta etapa | decisão | ✅ decidido: Lixeira de discos externos fica fora desta etapa |
+| E8-17 | Escanear só lê: as duas varreduras não mudam a árvore falsa | auto | ✅ auto |
+| E8-18 | Memória com a lista de Grandes (centenas de itens) aberta, dentro de 80 MB | script | ⚠️ 94 MB no primeiro build novo após 3 varreduras (ver `docs/MEDICOES.md`); repetir na 2ª abertura |
+| E8-19 | Build sem avisos, `scripts/test.sh` passando, frases novas traduzidas | script | ✅ Release sem avisos, 141 testes do pacote passam, frases traduzidas |

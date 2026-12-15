@@ -10,6 +10,8 @@ struct RootView: View {
     @State private var leftovers: LeftoversModel
     @State private var uninstaller = UninstallerModel()
     @State private var home: HomeModel
+    @State private var trash = TrashModel()
+    @State private var largeFiles = LargeFilesModel()
     @State private var isCompactWindow = false
 
     init() {
@@ -33,6 +35,10 @@ struct RootView: View {
                 SystemJunkChannelView(model: systemJunk)
             case .channel(.leftovers):
                 LeftoversChannelView(model: leftovers)
+            case .channel(.trash):
+                TrashChannelView(model: trash)
+            case .channel(.largeAndOld):
+                LargeFilesChannelView(model: largeFiles)
             case .channel(.uninstaller):
                 UninstallerChannelView(model: uninstaller)
             case .channel(let channel):

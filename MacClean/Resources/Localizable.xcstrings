@@ -625,6 +625,16 @@
         }
       }
     },
+    "Check that it is still connected, then scan again." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confira se ele ainda está conectado e escaneie de novo."
+          }
+        }
+      }
+    },
     "Choose an App" : {
       "localizations" : {
         "pt-BR" : {
@@ -2232,6 +2242,16 @@
         }
       }
     },
+    "Scan again. If it keeps failing, open the Trash in Finder." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escaneie de novo. Se continuar falhando, abra a Lixeira no Finder."
+          }
+        }
+      }
+    },
     "Scanned at %@ in %@ s" : {
       "localizations" : {
         "en" : {
@@ -2628,6 +2648,16 @@
         }
       }
     },
+    "The Trash Could Not Be Read" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler a Lixeira"
+          }
+        }
+      }
+    },
     "The Trash Is Empty" : {
       "localizations" : {
         "pt-BR" : {
@@ -2674,6 +2704,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta confirmação já foi usada. Confirme de novo."
+          }
+        }
+      }
+    },
+    "This Disk Could Not Be Scanned" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível escanear este disco"
           }
         }
       }

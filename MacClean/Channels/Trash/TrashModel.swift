@@ -7,6 +7,7 @@ import Scanners
 final class TrashModel {
     private(set) var items: [TrashItem] = []
     private(set) var needsFullDiskAccess = false
+    private(set) var scanFailed = false
     private(set) var isScanning = false
     private(set) var hasScanned = false
     var session: CleanupSession?
@@ -41,6 +42,7 @@ final class TrashModel {
         scanTask = Task {
             let listing = await TrashScanner(trash: AppServices.userTrash).scan()
             guard current == generation else { return }
+            scanFailed = false
             switch listing {
             case .items(let found):
                 items = found
@@ -48,6 +50,10 @@ final class TrashModel {
             case .needsFullDiskAccess:
                 items = []
                 needsFullDiskAccess = true
+            case .unreadable:
+                items = []
+                needsFullDiskAccess = false
+                scanFailed = true
             }
             isScanning = false
             hasScanned = true

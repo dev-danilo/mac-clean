@@ -70,6 +70,9 @@ default:
         report(tree.summary, elapsed: clock.now - start)
         print("nós: \(tree.nodeCount)  raiz: \(tree.size(of: tree.rootID)) bytes")
         print("memória com a árvore: \(megabytes(Footprint.now().current))")
+        let mapStart = clock.now
+        let map = tree.map(at: [])
+        print("mapa da raiz: \((clock.now - mapStart).formatted(.units(allowed: [.milliseconds], width: .abbreviated, fractionalPart: .show(length: 1)))), \(map.focus.children.count) itens listados")
     }
     let repetitions = value(after: "--repeat").flatMap { Int($0) } ?? 1
     for round in 1...max(repetitions, 1) {

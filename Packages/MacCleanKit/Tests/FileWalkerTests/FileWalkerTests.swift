@@ -181,7 +181,7 @@ struct FileWalkerTests {
         let events = recorder.recorded
         #expect(events.last?.isFinal == true)
         #expect(events.count(where: \.isFinal) == 1)
-        #expect(events.count <= Int(elapsed / ProgressThrottle.interval) + 2)
+        #expect(events.count <= Int(elapsed / ProgressThrottle().interval) + 2)
     }
 
     @Test("The throttle lets one event through per interval")

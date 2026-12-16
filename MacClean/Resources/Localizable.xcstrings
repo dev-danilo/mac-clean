@@ -175,6 +175,46 @@
         }
       }
     },
+    "%lld items mapped" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item mapped"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items mapped"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item mapeado"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld itens mapeados"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld items were not removed" : {
       "localizations" : {
         "en" : {
@@ -221,6 +261,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "%lld smaller items" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld smaller item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld smaller items"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item menor"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld itens menores"
+                }
+              }
+            }
           }
         }
       }
@@ -551,6 +631,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escolha um app"
+          }
+        }
+      }
+    },
+    "Choose Folder…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher Pasta…"
           }
         }
       }
@@ -985,6 +1075,26 @@
         }
       }
     },
+    "File" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivo"
+          }
+        }
+      }
+    },
+    "Folder" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasta"
+          }
+        }
+      }
+    },
     "Found by name only" : {
       "localizations" : {
         "pt-BR" : {
@@ -1325,6 +1435,16 @@
         }
       }
     },
+    "List" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista"
+          }
+        }
+      }
+    },
     "locked" : {
       "localizations" : {
         "pt-BR" : {
@@ -1462,6 +1582,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dados do Mail"
+          }
+        }
+      }
+    },
+    "Map" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa"
           }
         }
       }
@@ -1892,6 +2022,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Proteger"
+          }
+        }
+      }
+    },
+    "Protected" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protegido"
           }
         }
       }
@@ -2528,6 +2668,16 @@
         }
       }
     },
+    "This Folder Could Not Be Read" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não Foi Possível Ler Esta Pasta"
+          }
+        }
+      }
+    },
     "Time Machine disk" : {
       "localizations" : {
         "pt-BR" : {
@@ -2674,6 +2824,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vídeo"
+          }
+        }
+      }
+    },
+    "View" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visualização"
           }
         }
       }

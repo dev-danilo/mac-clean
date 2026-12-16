@@ -59,7 +59,14 @@ case "junk":
     try await JunkBench.run(home: root, clock: clock, start: start)
 default:
     func buildAndReport() async throws {
-        let tree = try await walker.spaceTree(of: root) { _ in progressEvents.increment() }
+        let partials = EventCounter()
+        let countPartial: @Sendable (SpaceMap) -> Void = { _ in partials.increment() }
+        let tree = try await walker.spaceTree(
+            of: root,
+            progress: { _ in progressEvents.increment() },
+            partial: arguments.contains("--partial") ? countPartial : nil
+        )
+        print("visões parciais: \(partials.value)")
         report(tree.summary, elapsed: clock.now - start)
         print("nós: \(tree.nodeCount)  raiz: \(tree.size(of: tree.rootID)) bytes")
         print("memória com a árvore: \(megabytes(Footprint.now().current))")

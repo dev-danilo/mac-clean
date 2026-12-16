@@ -269,3 +269,29 @@ Roteiro escrito em 2026-12-15, antes do código.
 | E8-17 | Escanear só lê: as duas varreduras não mudam a árvore falsa | auto | ✅ auto |
 | E8-18 | Memória com a lista de Grandes (centenas de itens) aberta, dentro de 80 MB | script | ⚠️ 94 MB no primeiro build novo após 3 varreduras (ver `docs/MEDICOES.md`); repetir na 2ª abertura |
 | E8-19 | Build sem avisos, `scripts/test.sh` passando, frases novas traduzidas | script | ✅ Release sem avisos, 141 testes do pacote passam, frases traduzidas |
+
+## Etapa 9 — Canal 02 · Space Lens
+
+Roteiro escrito em 2026-12-16, antes do código.
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| E9-01 | Um anel por nível, arcos proporcionais ao tamanho, filhos dentro do arco do pai | auto | |
+| E9-02 | Arcos pequenos se agrupam em "outros", e o número de arcos desenhados é limitado | auto | |
+| E9-03 | Acertar o arco sob o ponteiro (raio e ângulo), inclusive no centro e fora do mapa | auto | |
+| E9-04 | Visão parcial durante a varredura, com os tamanhos já somados; a última bate com a árvore final | auto (árvore falsa) | |
+| E9-05 | Mudar de pasta durante a varredura muda o nível da visão parcial | auto | |
+| E9-06 | Começa na pasta pessoal; o seletor troca de disco ou de pasta | manual | |
+| E9-07 | Passar o mouse mostra nome e tamanho; clicar entra na pasta; a trilha volta a qualquer nível | manual | |
+| E9-08 | Lista do nível com pasta, tamanho, % e cor, navegável pelas setas e lida pelo VoiceOver | manual | |
+| E9-09 | Mostra o total mapeado, os itens e o tempo | manual | |
+| E9-10 | Pastas protegidas não podem ser marcadas | auto + manual | |
+| E9-11 | Marcar uma pasta e um item dentro dela conta o espaço uma vez só | auto | |
+| E9-12 | Remover manda para a Lixeira pela guarda; os tamanhos da árvore descontam o removido sem varrer de novo | auto + manual | |
+| E9-13 | Remover fica desligado durante a varredura | manual | |
+| E9-14 | Sair do canal libera a árvore depois de um tempo; voltar antes cancela a liberação; sair no meio não cancela a varredura | manual | |
+| E9-15 | Pasta sem permissão ou que sumiu mostra um erro, e não um mapa vazio | manual | |
+| E9-16 | ~2,3 milhões de itens mapeados em ≤ 12 s, com a visão parcial ligada | script (`walker-bench`) | |
+| E9-17 | 60 fps ao passar o mouse sobre os arcos | manual (Instruments) | |
+| E9-18 | Memória volta à linha de base depois de liberar a árvore | script (`footprint`) | |
+| E9-19 | Build sem avisos, `scripts/test.sh` passando, frases novas traduzidas | script | |

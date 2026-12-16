@@ -22,7 +22,8 @@ final class SystemFileInspector: FileSystemInspecting {
                     isReadOnly: values.volumeIsReadOnly ?? true,
                     isNetwork: !(values.volumeIsLocal ?? false),
                     isTimeMachine: isTimeMachine(root, identifier: values.volumeUUIDString),
-                    isBrowsable: values.volumeIsBrowsable ?? false
+                    isBrowsable: values.volumeIsBrowsable ?? false,
+                    identity: VolumeIdentity.of(root)
                 )
             }
             let parent = current.deletingLastPathComponent()

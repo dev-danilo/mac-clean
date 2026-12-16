@@ -26,7 +26,7 @@ struct DiskImageCleanupTests {
 
         let report = try await service.delete(
             urls.map { RemovalRequest(url: $0, allocatedSize: 1) },
-            kind: .externalVolumeJunk,
+            kind: .externalVolumeJunk(volume: try #require(VolumeIdentity.of(root))),
             confirmation: DeletionConfirmation(items: urls, gesture: .held(DeletionConfirmation.requiredHold))
         )
 

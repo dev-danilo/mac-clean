@@ -7,8 +7,10 @@ struct VolumeTraits: Equatable, Sendable {
     let isNetwork: Bool
     let isTimeMachine: Bool
     let isBrowsable: Bool
+    let identity: String?
 
-    init(root: URL, isBootVolume: Bool, isReadOnly: Bool, isNetwork: Bool, isTimeMachine: Bool, isBrowsable: Bool = true) {
+    init(root: URL, isBootVolume: Bool, isReadOnly: Bool, isNetwork: Bool, isTimeMachine: Bool, isBrowsable: Bool = true, identity: String? = nil) {
+        self.identity = identity
         self.root = root
         self.isBootVolume = isBootVolume
         self.isReadOnly = isReadOnly

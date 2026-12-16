@@ -37,6 +37,7 @@ final class DisksModel {
     @ObservationIgnored var policy: RemovalPolicy?
     @ObservationIgnored private var tasks: [URL: Task<Void, Never>] = [:]
     @ObservationIgnored private var cleaned: DiskVolume?
+    @ObservationIgnored private var generation = 0
 
     var foundBytes: UInt64 {
         states.values.reduce(0) { $0 &+ ($1.junk?.totalBytes ?? 0) }
@@ -47,17 +48,27 @@ final class DisksModel {
     }
 
     func refresh() {
-        volumes = DiskVolume.mounted()
+        Task { await reload() }
+    }
+
+    private func reload() async {
+        generation += 1
+        let current = generation
+        let mounted = await DiskVolume.current()
+        guard current == generation else { return }
+        volumes = mounted
         let present = Set(volumes.map(\.id))
         for id in Set(states.keys).union(tasks.keys).subtracting(present) {
             forget(id)
         }
+        guard ejecting.isEmpty else { return }
         for volume in volumes where volume.access == .cleanable && states[volume.id] == nil {
             scan(volume)
         }
     }
 
     func rescan() {
+        guard ejecting.isEmpty else { return }
         for id in Array(states.keys) {
             forget(id)
         }
@@ -72,7 +83,8 @@ final class DisksModel {
         Task { await MemoryRelief.trim() }
     }
 
-    func scan(_ volume: DiskVolume) {
+    private func scan(_ volume: DiskVolume) {
+        guard ejecting.isEmpty else { return }
         tasks[volume.id]?.cancel()
         states[volume.id] = DiskJunkState()
         let policy = policy
@@ -86,16 +98,14 @@ final class DisksModel {
     }
 
     func startCleanup(of volume: DiskVolume, with services: CleanupServices?) {
-        guard let services, let junk = states[volume.id]?.junk, !junk.items.isEmpty else { return }
-        guard DiskVolume.mounted().contains(where: { $0.id == volume.id && $0.uuid == volume.uuid }) else {
-            rescan()
-            return
-        }
+        guard let services, let identity = volume.identity,
+              let junk = states[volume.id]?.junk, !junk.items.isEmpty
+        else { return }
         cleaned = volume
         session = CleanupSession(
             plan: CleanupPlan(
                 requests: junk.items.map { RemovalRequest(url: $0.url, allocatedSize: $0.size) },
-                destination: .permanent(.externalVolumeJunk),
+                destination: .permanent(.externalVolumeJunk(volume: identity)),
                 channel: .disks,
                 exceptions: ["Deleted for good: in the Trash of the same disk, nothing would be freed."]
             ),
@@ -106,44 +116,38 @@ final class DisksModel {
     func finishCleanup() {
         guard let cleaned else { return }
         self.cleaned = nil
+        forget(cleaned.id)
         refresh()
-        if volumes.contains(cleaned) || volumes.contains(where: { $0.id == cleaned.id }) {
-            scan(cleaned)
-        }
     }
 
     func eject(_ volume: DiskVolume) async {
-        guard !ejecting.contains(volume.id) else { return }
+        guard ejecting.isEmpty else { return }
         ejecting.insert(volume.id)
-        defer { ejecting.remove(volume.id) }
-        await stopScanning(volume.id)
+        await stopScanning()
         let outcome = await VolumeEjector().eject(volume.url)
+        ejecting.remove(volume.id)
         finishEject(volume, with: outcome)
     }
 
     func quitAndEject(_ disk: BlockedDisk) async {
         blocked = nil
         let volume = disk.volume
-        guard !ejecting.contains(volume.id) else { return }
+        guard ejecting.isEmpty else { return }
         ejecting.insert(volume.id)
-        defer { ejecting.remove(volume.id) }
         let apps = disk.blockers.compactMap { Self.application($0) }
         apps.forEach { $0.terminate() }
         let deadline = ContinuousClock.now + Self.quitTimeout
         while apps.contains(where: { !$0.isTerminated }), ContinuousClock.now < deadline {
-            do {
-                try await Task.sleep(for: .milliseconds(250))
-            } catch {
-                return
-            }
+            try? await Task.sleep(for: .milliseconds(250))
         }
-        await stopScanning(volume.id)
-        switch await VolumeEjector().eject(volume.url) {
-        case .busy(let blockers):
+        await stopScanning()
+        let outcome = await VolumeEjector().eject(volume.url)
+        ejecting.remove(volume.id)
+        if case .busy(let blockers) = outcome {
             let names = BlockedDisk(volume: volume, blockers: blockers).names
             errorMessage = String(localized: "“\(volume.name)” stays mounted: \(names) didn't close.")
             refresh()
-        case let outcome:
+        } else {
             finishEject(volume, with: outcome)
         }
     }
@@ -164,12 +168,13 @@ final class DisksModel {
         refresh()
     }
 
-    private func stopScanning(_ id: URL) async {
-        guard let task = tasks[id] else { return }
-        task.cancel()
-        await task.value
-        tasks[id] = nil
-        states[id] = nil
+    private func stopScanning() async {
+        for (id, task) in tasks {
+            task.cancel()
+            await task.value
+            tasks[id] = nil
+            states[id] = nil
+        }
     }
 
     private func forget(_ id: URL) {

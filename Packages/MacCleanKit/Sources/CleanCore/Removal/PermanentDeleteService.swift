@@ -62,7 +62,7 @@ public struct PermanentDeleteService: Sendable {
             do {
                 try remover.removePermanently(location)
                 return .removed
-            } catch let error as CocoaError where error.code == .fileNoSuchFile && kind == .externalVolumeJunk {
+            } catch let error as CocoaError where error.code == .fileNoSuchFile && kind != .trashContents {
                 return .removed
             } catch {
                 return .failed(error.localizedDescription)
@@ -80,14 +80,19 @@ public struct PermanentDeleteService: Sendable {
             }
             guard let volumeTrash else { return false }
             return item.parentKey == NormalizedPath(volumeTrash.path + "/\(userID)").key
-        case .externalVolumeJunk:
-            guard !volume.isBootVolume else { return false }
+        case .externalVolumeJunk(let scanned):
+            guard !volume.isBootVolume, volume.identity == scanned else { return false }
             if let volumeTrash, item.isDescendant(of: volumeTrash) {
-                return true
+                return item.isDescendant(of: NormalizedPath(volumeTrash.path + "/\(userID)"))
             }
             let name = item.nameKeys.last ?? ""
-            let isDirectory = (try? location.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory ?? false
-            return !isDirectory && (name == ".ds_store" || name.hasPrefix("._"))
+            return (name == ".ds_store" || name.hasPrefix("._")) && isMissingOrNotDirectory(location)
         }
+    }
+
+    private func isMissingOrNotDirectory(_ location: URL) -> Bool {
+        var info = stat()
+        guard lstat(location.path(percentEncoded: false), &info) == 0 else { return errno == ENOENT }
+        return info.st_mode & S_IFMT != S_IFDIR
     }
 }

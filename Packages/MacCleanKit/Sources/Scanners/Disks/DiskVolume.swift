@@ -15,7 +15,7 @@ public struct DiskVolume: Hashable, Identifiable, Sendable {
     public let format: String
     public let totalBytes: UInt64
     public let availableBytes: UInt64
-    public let uuid: String?
+    public let identity: String?
     public let isStartup: Bool
     public let isInternal: Bool
     public let isLocal: Bool
@@ -29,7 +29,7 @@ public struct DiskVolume: Hashable, Identifiable, Sendable {
         format: String = "",
         totalBytes: UInt64 = 0,
         availableBytes: UInt64 = 0,
-        uuid: String? = nil,
+        identity: String? = nil,
         isStartup: Bool = false,
         isInternal: Bool = false,
         isLocal: Bool = true,
@@ -42,7 +42,7 @@ public struct DiskVolume: Hashable, Identifiable, Sendable {
         self.format = format
         self.totalBytes = totalBytes
         self.availableBytes = availableBytes
-        self.uuid = uuid
+        self.identity = identity
         self.isStartup = isStartup
         self.isInternal = isInternal
         self.isLocal = isLocal
@@ -65,10 +65,15 @@ public struct DiskVolume: Hashable, Identifiable, Sendable {
         access == .cleanable && (isEjectable || !isInternal)
     }
 
-    public static func mounted() -> [DiskVolume] {
+    @concurrent
+    public static func current() async -> [DiskVolume] {
+        mounted()
+    }
+
+    public static func mounted(detectingBackups: Bool = true) -> [DiskVolume] {
         let keys: [URLResourceKey] = [
             .volumeLocalizedNameKey, .volumeLocalizedFormatDescriptionKey, .volumeTotalCapacityKey,
-            .volumeAvailableCapacityKey, .volumeAvailableCapacityForImportantUsageKey, .volumeUUIDStringKey,
+            .volumeAvailableCapacityKey, .volumeAvailableCapacityForImportantUsageKey,
             .volumeIsRootFileSystemKey, .volumeIsInternalKey, .volumeIsLocalKey, .volumeIsReadOnlyKey, .volumeIsEjectableKey
         ]
         let urls = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: keys, options: [.skipHiddenVolumes]) ?? []
@@ -84,13 +89,13 @@ public struct DiskVolume: Hashable, Identifiable, Sendable {
                 format: values.volumeLocalizedFormatDescription ?? "",
                 totalBytes: UInt64(max(0, values.volumeTotalCapacity ?? 0)),
                 availableBytes: UInt64(max(0, available)),
-                uuid: values.volumeUUIDString,
+                identity: isStartup ? nil : VolumeIdentity.of(url),
                 isStartup: isStartup,
                 isInternal: values.volumeIsInternal ?? false,
                 isLocal: isLocal,
                 isReadOnly: values.volumeIsReadOnly ?? true,
                 isEjectable: values.volumeIsEjectable ?? false,
-                isTimeMachine: !isStartup && isLocal && TimeMachineVolume.isBackup(root: url)
+                isTimeMachine: detectingBackups && !isStartup && isLocal && TimeMachineVolume.isBackup(root: url)
             )
         }
     }

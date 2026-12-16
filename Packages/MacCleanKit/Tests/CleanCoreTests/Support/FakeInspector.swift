@@ -23,10 +23,10 @@ struct FakeInspector: FileSystemInspecting {
     }
 
     static func volume(
-        _ path: String, boot: Bool = false, readOnly: Bool = false, network: Bool = false, timeMachine: Bool = false, browsable: Bool = true
+        _ path: String, boot: Bool = false, readOnly: Bool = false, network: Bool = false, timeMachine: Bool = false, browsable: Bool = true, identity: String? = nil
     ) -> VolumeTraits {
         VolumeTraits(
-            root: URL(filePath: path), isBootVolume: boot, isReadOnly: readOnly, isNetwork: network, isTimeMachine: timeMachine, isBrowsable: browsable
+            root: URL(filePath: path), isBootVolume: boot, isReadOnly: readOnly, isNetwork: network, isTimeMachine: timeMachine, isBrowsable: browsable, identity: identity
         )
     }
 

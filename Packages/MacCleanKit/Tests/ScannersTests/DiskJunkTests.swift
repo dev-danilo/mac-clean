@@ -28,6 +28,18 @@ struct DiskJunkTests {
         #expect(sandbox.exists(disk.appending(path: "Photos/._trip.jpg")))
     }
 
+    @Test("A linked Trash of the disk is not followed, and the rest is still found")
+    func linkedTrash() async throws {
+        let disk = sandbox.home("Disk")
+        try sandbox.file("Elsewhere/501/keep.bin")
+        try sandbox.file(disk.appending(path: "._a"), size: 10)
+        try sandbox.symlink("Disk/.Trashes", to: sandbox.home("Elsewhere"))
+
+        let junk = try await DiskJunkScanner(root: disk, userID: 501).scan()
+
+        #expect(junk.items.map(\.url.lastPathComponent) == ["._a"])
+    }
+
     @Test("Hidden items stay out")
     func respectsVisibility() async throws {
         let disk = sandbox.home("Disk")

@@ -49,8 +49,10 @@ struct DisksChannelView: View {
             Text(verbatim: model.errorMessage ?? "")
         }
         .onChange(of: model.session?.phase) { _, phase in
-            guard case .finished = phase else { return }
-            model.finishCleanup()
+            switch phase {
+            case .finished, .failed: model.finishCleanup()
+            default: break
+            }
         }
         .onChange(of: model.foundBytes, initial: true) { _, total in
             findings.set(total, for: .channel(.disks))

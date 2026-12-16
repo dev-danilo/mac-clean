@@ -23,9 +23,10 @@ struct DiskCard: View {
                     .foregroundStyle(.secondary)
             }
             Gauge(value: Double(usedBytes), in: 0...Double(max(1, volume.totalBytes))) {
-                EmptyView()
+                Text("Disk usage")
             }
             .gaugeStyle(.linearCapacity)
+            .labelsHidden()
             Text("\(Text(bytes: volume.availableBytes)) available of \(Text(bytes: volume.totalBytes))")
                 .font(.callout)
                 .foregroundStyle(.secondary)

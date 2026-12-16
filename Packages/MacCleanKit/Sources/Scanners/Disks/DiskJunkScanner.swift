@@ -45,6 +45,12 @@ public struct DiskJunkScanner: Sendable {
         self.isVisible = isVisible
     }
 
+    private static func isRealFolder(_ url: URL) -> Bool? {
+        var info = stat()
+        guard lstat(url.path(percentEncoded: false), &info) == 0 else { return nil }
+        return info.st_mode & S_IFMT == S_IFDIR
+    }
+
     @concurrent
     public func scan() async throws -> DiskJunk {
         let scope = SearchScope(skippedFolderNames: Self.skippedFolders) { name in
@@ -55,19 +61,25 @@ public struct DiskJunkScanner: Sendable {
             .filter { isVisible($0.url) }
             .map { DiskJunkItem(url: $0.url, size: $0.attributes.allocatedSize, kind: .metadata) }
 
-        let trash = root.appending(path: ".Trashes/\(userID)", directoryHint: .isDirectory)
+        let trashes = root.appending(path: ".Trashes", directoryHint: .isDirectory)
+        let trash = trashes.appending(path: "\(userID)", directoryHint: .isDirectory)
         var needsAccess = false
-        do {
-            let walker = FileWalker()
-            for url in try FileManager.default.contentsOfDirectory(at: trash, includingPropertiesForKeys: nil)
-            where isVisible(url) {
-                try Task.checkCancellation()
-                let size = (try? await walker.measure(url).allocatedBytes) ?? 0
-                items.append(DiskJunkItem(url: url, size: size, kind: .trash))
-            }
-        } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
-        } catch let error as CocoaError where error.code == .fileReadNoPermission {
-            needsAccess = true
+        if Self.isRealFolder(root.appending(path: ".Trashes")) != false {
+            do {
+                let walker = FileWalker()
+                let urls = Self.isRealFolder(trashes.appending(path: "\(userID)")) != false
+                    ? try FileManager.default.contentsOfDirectory(at: trash, includingPropertiesForKeys: nil)
+                    : []
+                for url in urls where isVisible(url) {
+                    try Task.checkCancellation()
+                    let size = (try? await walker.measure(url).allocatedBytes) ?? 0
+                    items.append(DiskJunkItem(url: url, size: size, kind: .trash))
+                }
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch let error as CocoaError where error.code == .fileReadNoPermission {
+                needsAccess = true
+            } catch {}
         }
         return DiskJunk(items: items, trashNeedsAccess: needsAccess)
     }

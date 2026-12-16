@@ -30,7 +30,7 @@ public struct VolumeEjector: Sendable {
         } catch {
             let dissenter = (error as NSError).userInfo[NSFileManagerUnmountDissentingProcessIdentifierErrorKey] as? NSNumber
             var found = blockers(of: volume)
-            if found.isEmpty, let pid = dissenter?.int32Value, pid > 0 {
+            if found.isEmpty, let pid = dissenter?.int32Value, pid > 0, pid != getpid() {
                 found = [blocker(pid)]
             }
             return found.isEmpty ? .failed(error.localizedDescription) : .busy(found)

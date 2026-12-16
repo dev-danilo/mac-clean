@@ -14,7 +14,7 @@ struct UninstallerChannelView: View {
                 AppFootprintRow(footprint: footprint)
                     .tag(footprint.app.url)
             }
-            .frame(width: 280)
+            .frame(minWidth: 200, idealWidth: 240, maxWidth: 240)
             .overlay {
                 if model.isScanning && model.footprints.isEmpty {
                     ProgressView("Scanning…")
@@ -22,7 +22,7 @@ struct UninstallerChannelView: View {
             }
             Divider()
             detail
-                .frame(minWidth: 320, maxWidth: .infinity, maxHeight: .infinity)
+                .frame(minWidth: 210, maxWidth: .infinity, maxHeight: .infinity)
         }
         .searchable(text: $model.searchText, placement: .toolbar, prompt: Text("Search Apps"))
         .windowTitle("Uninstaller", subtitle: model.isScanning ? "Scanning…" : nil)
@@ -86,17 +86,18 @@ struct UninstallerChannelView: View {
                 LeftoverRowLabel(row: row)
             }
             .safeAreaInset(edge: .top, spacing: 0) {
-                HStack {
-                    AppIcon(url: footprint.app.url, size: 32)
-                    VStack(alignment: .leading) {
-                        Text(verbatim: footprint.app.name)
-                            .font(.headline)
-                        Text(footprint.app.origin.title)
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        appTitle(footprint)
+                        Spacer()
+                        Text("Everything it spread")
                             .foregroundStyle(.secondary)
+                            .fixedSize()
                     }
-                    Spacer()
-                    Text("Everything it spread")
-                        .foregroundStyle(.secondary)
+                    HStack {
+                        appTitle(footprint)
+                        Spacer(minLength: 0)
+                    }
                 }
                 .padding(.horizontal)
                 .padding(.vertical, 8)
@@ -108,6 +109,19 @@ struct UninstallerChannelView: View {
                 Label("Choose an App", systemImage: "xmark.app")
             } description: {
                 Text("See everything it spread before you uninstall it.")
+            }
+        }
+    }
+
+    private func appTitle(_ footprint: AppFootprint) -> some View {
+        HStack {
+            AppIcon(url: footprint.app.url, size: 32)
+            VStack(alignment: .leading) {
+                Text(verbatim: footprint.app.name)
+                    .font(.headline)
+                Text(footprint.app.origin.title)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
             }
         }
     }

@@ -342,3 +342,30 @@ Rodado em 2026-12-16 sobre o build Release, com uma imagem de disco ExFAT (`hdiu
 | E10-12 | Build sem avisos, `scripts/test.sh` passando, frases traduzidas | script | ✅ |
 
 Para rodar o caso real de disco: criar e montar uma imagem ExFAT e executar os testes com `MACCLEAN_TEST_VOLUME=/Volumes/<nome>`.
+
+## Etapa 11 — Canal 08 · Arquivos Duplicados e Fotos parecidas
+
+Rodado em 2026-12-16 sobre o build Release.
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| E11-01 | Mesmo conteúdo forma um grupo, sem olhar nome e data; fica a cópia mais antiga, que não pode ser marcada | auto + manual | ✅ `identical`; no app, com 3 cópias de teste, 2 vieram marcadas |
+| E11-02 | Arquivos com o mesmo começo e final diferente não são duplicados | auto | ✅ `differentTail` |
+| E11-03 | Ficam de fora: menores que 1 MB, ocultos, apps e pacotes; dependências só com a chave | auto | ✅ `exclusions` |
+| E11-04 | Hard links e pastas sobrepostas contam o arquivo uma vez | auto | ✅ `countedOnce` |
+| E11-05 | Clones APFS aparecem com aviso | auto | ✅ `clones` |
+| E11-06 | Arquivo alterado depois da varredura não é removido | auto + código | ✅ `changed`; o canal confere a cópia que fica e as marcadas antes de abrir a confirmação |
+| E11-07 | Remover manda as cópias marcadas para a Lixeira | manual | ✅ 2 cópias de teste foram para a Lixeira e a que fica continuou |
+| E11-08 | Fotos parecidas: versões da mesma foto em um grupo, a maior fica, foto diferente fora | auto | ✅ `similarPhotos`. ⏳ com você: conferir grupos com fotos reais |
+| E11-09 | 10 mil arquivos sem passar de 200 MB de pico | script (`walker-bench duplicates`) | ✅ 17,3 MB, 0,6 s, 1.000 grupos (arquivos esparsos de 1,2 MB) |
+| E11-10 | Fotos parecidas com 1.000 imagens grandes | script (`walker-bench photos`) | ⚠️ 45 s e 143 MB de pico; a maior parte do tempo é a decodificação das imagens |
+| E11-11 | Filtro por tipo, pastas adicionais, modo Fotos parecidas, VoiceOver e teclado na interface | você | ⏳ com você |
+| E11-12 | Memória com o canal aberto | script | ✅ 74 MB, 0,0% de CPU, 0 vazamentos |
+| E11-13 | Build sem avisos, `scripts/test.sh` passando, frases traduzidas | script | ✅ |
+
+Decisões:
+
+1. As fotos parecidas vêm desmarcadas, porque não são arquivos idênticos.
+2. O limiar de distância do Vision é 0,3, calibrado com poucas imagens.
+3. Fotos parecidas olham arquivos a partir de 100 KB, e não 1 MB.
+4. A "pasta de origem" da especificação não tem critério: fica a cópia mais antiga.

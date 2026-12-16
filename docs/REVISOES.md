@@ -386,3 +386,22 @@ Revisão por um subagente só de leitura, nos eixos de segurança, especificaç�
 | D12 | menor | O medidor do disco não tinha nome para o VoiceOver | Corrigido |
 
 A ejeção usa `FileManager.unmountVolume`, que usa o `DiskArbitration` por baixo.
+
+## Etapa 11 — Canal 08 · Arquivos Duplicados e Fotos parecidas
+
+Revisão por um subagente só de leitura, com prioridade para perda de dados.
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| C1 | bloqueante | Uma nova varredura marcava de novo as cópias que o usuário tinha desmarcado | Corrigido. A marcação é guardada por modo e sobrevive à nova varredura |
+| C2 | importante | A cópia que fica era conferida antes da confirmação, e não na hora de remover | Corrigido. O plano confere cada item quando a limpeza começa, com teste |
+| C3 | importante | Arquivos dentro de pacotes fora da lista fixa (como `.dSYM`) eram oferecidos | Corrigido. As pastas acima são consultadas pelo sistema, com teste |
+| C4 | importante | Fotos parecidas sem pré-visualização | Corrigido. Quick Look por duplo clique e menu |
+| C5 | menor | A miniatura podia aparecer ao lado da marcação de outra foto | Corrigido |
+| C6 | menor | O filtro por tipo olhava só a cópia que fica, e `zip` contava como instalador | Corrigido |
+| C7 | menor | O piso de tamanho era aplicado depois de coletar todos os arquivos | Corrigido |
+| C8 | menor | "Sem mudança" não compara o `ctime` | Mantido: etiquetas e o Spotlight mudam o `ctime` sem mudar o conteúdo |
+| C9 | menor | A "pasta de origem" da especificação não tem regra | Anotado como decisão em aberto |
+| C10 | menor | Fotos parecidas comparam com um representante por grupo, em O(n·g), sem medição com 10 mil fotos | Anotado para a Fase QA-C |
+| C11 | menor | Leitura e decodificação bloqueiam threads do pool cooperativo | Anotado para a Fase QA-C |
+| C12 | menor | `.venv` nunca entra, mesmo com as dependências ligadas | Anotado |

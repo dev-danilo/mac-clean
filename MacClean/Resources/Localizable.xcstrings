@@ -315,6 +315,26 @@
         }
       }
     },
+    "%lld files changed after the scan, so nothing was removed. Check the new list." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld arquivos mudaram depois da varredura, então nada foi removido. Confira a lista nova."
+          }
+        }
+      }
+    },
+    "%lld copies" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld cópias"
+          }
+        }
+      }
+    },
     "A click on the main buttons and a sound when a cleanup finishes." : {
       "localizations" : {
         "pt-BR" : {
@@ -351,6 +371,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar um caminho"
+          }
+        }
+      }
+    },
+    "Add Folder…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar pasta…"
           }
         }
       }
@@ -775,6 +805,16 @@
         }
       }
     },
+    "Clone: removing it frees almost no space." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clone: remover quase não libera espaço."
+          }
+        }
+      }
+    },
     "Close" : {
       "localizations" : {
         "pt-BR" : {
@@ -1075,6 +1115,16 @@
         }
       }
     },
+    "Downloads, Documents and Desktop" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads, Documentos e Mesa"
+          }
+        }
+      }
+    },
     "Duplicates" : {
       "localizations" : {
         "pt-BR" : {
@@ -1161,6 +1211,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pasta"
+          }
+        }
+      }
+    },
+    "Folders" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pastas"
           }
         }
       }
@@ -1325,6 +1385,16 @@
         }
       }
     },
+    "Identical Files" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivos idênticos"
+          }
+        }
+      }
+    },
     "Images" : {
       "localizations" : {
         "pt-BR" : {
@@ -1341,6 +1411,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "em uso"
+          }
+        }
+      }
+    },
+    "Include Project Dependencies" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir dependências de projetos"
           }
         }
       }
@@ -1696,6 +1776,16 @@
         }
       }
     },
+    "Mode" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo"
+          }
+        }
+      }
+    },
     "Most Forgotten First" : {
       "localizations" : {
         "pt-BR" : {
@@ -1826,6 +1916,16 @@
         }
       }
     },
+    "No Duplicates Found" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum duplicado encontrado"
+          }
+        }
+      }
+    },
     "No Example Items" : {
       "localizations" : {
         "pt-BR" : {
@@ -1852,6 +1952,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum resto encontrado"
+          }
+        }
+      }
+    },
+    "No Similar Photos Found" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma foto parecida encontrada"
           }
         }
       }
@@ -1932,6 +2042,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versões antigas de CLIs de IA"
+          }
+        }
+      }
+    },
+    "One copy always stays. The others come checked." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma cópia sempre fica. As outras vêm marcadas."
+          }
+        }
+      }
+    },
+    "One photo of each group always stays. Check the ones to remove." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma foto de cada grupo sempre fica. Marque as que quer remover."
           }
         }
       }
@@ -2032,6 +2162,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caminho"
+          }
+        }
+      }
+    },
+    "Photos" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos"
           }
         }
       }
@@ -2222,6 +2362,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remover"
+          }
+        }
+      }
+    },
+    "Remove %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover %@"
           }
         }
       }
@@ -2448,6 +2598,16 @@
         }
       }
     },
+    "Similar Photos" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos parecidas"
+          }
+        }
+      }
+    },
     "Size" : {
       "localizations" : {
         "pt-BR" : {
@@ -2534,6 +2694,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disco de inicialização. O lixo dele é tratado pelos outros canais."
+          }
+        }
+      }
+    },
+    "Stays" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fica"
           }
         }
       }
@@ -2734,6 +2904,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Finder pode pedir a sua senha para remover este app."
+          }
+        }
+      }
+    },
+    "The Folders Could Not Be Scanned" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível escanear as pastas"
           }
         }
       }
@@ -3004,6 +3184,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vídeo"
+          }
+        }
+      }
+    },
+    "Videos" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vídeos"
           }
         }
       }

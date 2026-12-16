@@ -9,8 +9,15 @@ public struct CleanupPlan: Sendable {
     public let steps: [CleanupStep]
     public let channel: Channel?
     public let exceptions: [LocalizedStringResource]
+    let stillApplies: @Sendable (RemovalRequest) -> Bool
 
-    public init(steps: [CleanupStep], channel: Channel?, exceptions: [LocalizedStringResource] = []) {
+    public init(
+        steps: [CleanupStep],
+        channel: Channel?,
+        exceptions: [LocalizedStringResource] = [],
+        stillApplies: @escaping @Sendable (RemovalRequest) -> Bool = { _ in true }
+    ) {
+        self.stillApplies = stillApplies
         self.steps = steps.filter { !$0.requests.isEmpty }
         self.channel = channel
         self.exceptions = exceptions
@@ -20,13 +27,14 @@ public struct CleanupPlan: Sendable {
         requests: [RemovalRequest],
         destination: Destination,
         channel: Channel?,
-        exceptions: [LocalizedStringResource] = []
+        exceptions: [LocalizedStringResource] = [],
+        stillApplies: @escaping @Sendable (RemovalRequest) -> Bool = { _ in true }
     ) {
         let route: CleanupStep.Route = switch destination {
         case .trash: .trash
         case .permanent(let kind): .permanent(kind)
         }
-        self.init(steps: [CleanupStep(route: route, requests: requests)], channel: channel, exceptions: exceptions)
+        self.init(steps: [CleanupStep(route: route, requests: requests)], channel: channel, exceptions: exceptions, stillApplies: stillApplies)
     }
 
     public var requests: [RemovalRequest] {

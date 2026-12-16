@@ -1,0 +1,198 @@
+import AppKit
+import CleanCore
+import QuickLook
+import Scanners
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct DuplicatesChannelView: View {
+    @Bindable var model: DuplicatesModel
+
+    @Environment(AppServices.self) private var services
+    @Environment(ChannelFindings.self) private var findings
+    @SceneStorage("inspectorShown") private var showsInspector = true
+    @State private var choosesFolder = false
+    @State private var previewURL: URL?
+
+    var body: some View {
+        content
+            .safeAreaInset(edge: .top, spacing: 0) {
+                options
+            }
+            .overlay {
+                overlay
+            }
+            .windowTitle("Duplicates", subtitle: model.isScanning ? "Scanning…" : nil)
+            .toolbar {
+                ToolbarItem {
+                    Button("Scan Again", systemImage: "arrow.clockwise") {
+                        model.scan()
+                    }
+                    .keyboardShortcut("r")
+                    .disabled(model.isScanning)
+                }
+                ToolbarItem {
+                    Button("Show or Hide Selected", systemImage: "sidebar.trailing") {
+                        showsInspector.toggle()
+                    }
+                }
+            }
+            .channelInspector(isPresented: $showsInspector) {
+                SelectionInspector(
+                    summary: model.selection,
+                    foundBytes: model.foundBytes,
+                    destination: .trash,
+                    actionTitle: "Remove",
+                    unavailableReason: services.startupError
+                ) {
+                    model.startCleanup(with: services.cleanup)
+                }
+            }
+            .fileImporter(isPresented: $choosesFolder, allowedContentTypes: [.folder]) { result in
+                if case .success(let folder) = result {
+                    model.add(folder)
+                }
+            }
+            .sheet(item: $model.session) { session in
+                CleanupSheet(session: session, actionTitle: "Remove")
+            }
+            .alert("The List Could Not Be Updated", isPresented: $model.showsError) {
+            } message: {
+                Text(verbatim: model.errorMessage ?? "")
+            }
+            .onChange(of: model.session?.phase) { _, phase in
+                guard case .finished = phase, let session = model.session else { return }
+                model.finishCleanup(session)
+            }
+            .onChange(of: model.foundBytes, initial: true) { _, total in
+                findings.set(total, for: .channel(.duplicates))
+            }
+            .onAppear {
+                model.policy = services.policy
+                model.scanIfNeeded()
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch model.mode {
+        case .copies:
+            CheckableTreeView(tree: $model.tree, selection: $model.rowSelection, onProtect: protect) { row in
+                DuplicateRowLabel(row: row)
+            }
+        case .photos:
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 20) {
+                    ForEach(model.tree.roots.map(model.tree.key(of:)), id: \.self) { group in
+                        ScrollView(.horizontal) {
+                            LazyHStack(alignment: .top, spacing: 16) {
+                                ForEach(keys(in: group), id: \.self) { key in
+                                    if let node = model.tree.id(forKey: key) {
+                                        tile(node)
+                                    }
+                                }
+                            }
+                        }
+                        Divider()
+                    }
+                }
+                .padding()
+            }
+            .quickLookPreview($previewURL)
+        }
+    }
+
+    private func keys(in group: String) -> [String] {
+        model.tree.id(forKey: group).map { model.tree.children(of: $0).map(model.tree.key(of:)) } ?? []
+    }
+
+    @ViewBuilder
+    private func tile(_ node: SelectionTree<DuplicateRow>.NodeID) -> some View {
+        if case .photo(let photo, let isKept) = model.tree.payload(of: node) {
+            PhotoTile(photo: photo, isKept: isKept, state: model.tree.state(of: node)) { checked in
+                model.tree.setChecked(checked, for: node)
+            }
+            .onTapGesture(count: 2) {
+                previewURL = photo.file.url
+            }
+            .accessibilityAction(named: Text("Quick Look")) {
+                previewURL = photo.file.url
+            }
+            .contextMenu {
+                Button("Quick Look", systemImage: "eye") {
+                    previewURL = photo.file.url
+                }
+                Button("Show in Finder", systemImage: "folder") {
+                    NSWorkspace.shared.activateFileViewerSelecting([photo.file.url])
+                }
+                Button("Protect", systemImage: "lock.shield") {
+                    protect([model.tree.key(of: node)])
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var overlay: some View {
+        if model.isScanning && model.tree.nodeCount == 0 {
+            ProgressView("Scanning…")
+        } else if model.scanFailed {
+            ContentUnavailableView {
+                Label("The Folders Could Not Be Scanned", systemImage: "exclamationmark.triangle")
+            }
+        } else if model.hasScanned && model.tree.nodeCount == 0 {
+            ContentUnavailableView {
+                Label(model.mode == .copies ? "No Duplicates Found" : "No Similar Photos Found", systemImage: "doc.on.doc")
+            }
+        }
+    }
+
+    private var options: some View {
+        VStack(alignment: .leading) {
+            HStack {
+                Picker("Mode", selection: $model.mode) {
+                    Text("Identical Files").tag(DuplicateMode.copies)
+                    Text("Similar Photos").tag(DuplicateMode.photos)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+                if model.mode == .copies {
+                    Picker("Type", selection: $model.filter) {
+                        Text("All Types").tag(DuplicateFilter.all)
+                        Text("Videos").tag(DuplicateFilter.videos)
+                        Text("Photos").tag(DuplicateFilter.photos)
+                        Text("Installers").tag(DuplicateFilter.installers)
+                        Text("Documents").tag(DuplicateFilter.documents)
+                    }
+                    .fixedSize()
+                }
+                Spacer()
+                Menu("Folders") {
+                    Text("Downloads, Documents and Desktop")
+                    ForEach(model.addedFolders, id: \.self) { folder in
+                        Button("Remove \(folder.lastPathComponent)", systemImage: "minus.circle") {
+                            model.remove(folder)
+                        }
+                    }
+                    Divider()
+                    Button("Add Folder…", systemImage: "plus") {
+                        choosesFolder = true
+                    }
+                    Toggle("Include Project Dependencies", isOn: $model.includesDependencies)
+                }
+                .fixedSize()
+            }
+            Text(model.mode == .copies ? "One copy always stays. The others come checked." : "One photo of each group always stays. Check the ones to remove.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+        .background(.bar)
+    }
+
+    private func protect(_ keys: Set<String>) {
+        model.protect(keys, in: services.protectedItems)
+    }
+}

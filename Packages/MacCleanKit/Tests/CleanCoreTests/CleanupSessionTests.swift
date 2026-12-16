@@ -124,4 +124,26 @@ struct CleanupSessionTests {
         let result = try #require(session.finishedResult)
         #expect(result.milestones == [.tenGigabytes])
     }
+
+    @Test("An item that no longer applies when the cleanup starts stays in place")
+    func stillApplies() async throws {
+        let sandbox = try Sandbox()
+        let item = try sandbox.makeFile(sandbox.home("Downloads/copy.bin"))
+        let services = try sandbox.cleanupServices()
+        let session = CleanupSession(
+            plan: CleanupPlan(requests: [RemovalRequest(url: item, allocatedSize: 1)], destination: .trash, channel: nil) { _ in false },
+            services: services
+        )
+
+        session.start()
+        await session.waitUntilDone()
+
+        guard case .finished(let result) = session.phase else {
+            Issue.record("Expected a finished cleanup")
+            return
+        }
+        #expect(result.report.entries.map(\.outcome) == [.changedSinceScan])
+        #expect(sandbox.exists(item))
+    }
+
 }

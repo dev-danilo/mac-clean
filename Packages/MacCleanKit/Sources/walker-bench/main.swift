@@ -1,10 +1,11 @@
 import Darwin
 import FileWalker
 import Foundation
+import Scanners
 
-let usage = "uso: walker-bench measure|tree|files|junk <pasta> [--packages] [--all-volumes] [--threads N] [--min-size bytes] [--repeat N] [--hold]"
+let usage = "uso: walker-bench measure|tree|files|junk|duplicates|photos <pasta> [--packages] [--all-volumes] [--threads N] [--min-size bytes] [--repeat N] [--hold]"
 let arguments = Array(CommandLine.arguments.dropFirst())
-guard arguments.count >= 2, ["measure", "tree", "files", "junk"].contains(arguments[0]) else {
+guard arguments.count >= 2, ["measure", "tree", "files", "junk", "duplicates", "photos"].contains(arguments[0]) else {
     print(usage)
     exit(2)
 }
@@ -55,6 +56,14 @@ case "files":
     }
     report(search.summary, elapsed: clock.now - start)
     print("arquivos ≥ \(minimumSize) bytes: \(search.files.count), pacotes entre eles: \(search.files.count { $0.isPackage })")
+case "duplicates":
+    let groups = try await DuplicateScanner(roots: [root]).scan()
+    print("tempo: \((clock.now - start).formatted(.units(allowed: [.seconds, .milliseconds], width: .abbreviated)))")
+    print("grupos: \(groups.count)  cópias: \(groups.reduce(0) { $0 + $1.files.count - 1 })  clones: \(groups.reduce(0) { $0 + $1.clones.count })")
+case "photos":
+    let groups = try await SimilarPhotoScanner(roots: [root]).scan()
+    print("tempo: \((clock.now - start).formatted(.units(allowed: [.seconds, .milliseconds], width: .abbreviated)))")
+    print("grupos: \(groups.count)  fotos neles: \(groups.reduce(0) { $0 + $1.photos.count })")
 case "junk":
     try await JunkBench.run(home: root, clock: clock, start: start)
 default:

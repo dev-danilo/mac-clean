@@ -113,7 +113,7 @@ final class UpdaterModel {
         let others = await SpotlightApps.onOtherVolumes()
         let apps = AppInventory(folders: AppInventory.standardFolders(home: URL.homeDirectory), extraApps: others).scan()
         let checker = UpdateChecker(
-            cacheFolder: URL.cachesDirectory.appending(path: AppServices.bundleIdentifier, directoryHint: .isDirectory),
+            cache: FolderCache(folder: URL.cachesDirectory.appending(path: AppServices.bundleIdentifier, directoryHint: .isDirectory)),
             ownIdentifier: AppServices.bundleIdentifier
         )
         return await checker.updates(for: apps)

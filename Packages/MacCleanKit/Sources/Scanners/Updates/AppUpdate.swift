@@ -17,6 +17,7 @@ public struct AppUpdate: Hashable, Identifiable, Sendable {
     public let source: UpdateSource
     public let package: UpdatePackage?
     public let notes: URL?
+    public let summary: String?
     public let page: URL?
 
     public var id: URL {
@@ -29,6 +30,7 @@ struct Release: Equatable, Sendable {
     var build: String?
     var package: UpdatePackage?
     var notes: URL?
+    var summary: String?
     var page: URL?
 }
 

@@ -39,7 +39,7 @@ struct HomebrewSource: Sendable {
         let homepage: String?
     }
 
-    let cacheFolder: URL
+    let cache: any CacheStoring
     let fetcher: any UpdateFetching
     var caskrooms = ["/opt/homebrew/Caskroom", "/usr/local/Caskroom"].map { URL(filePath: $0, directoryHint: .isDirectory) }
 
@@ -78,33 +78,35 @@ struct HomebrewSource: Sendable {
     }
 
     private func index(now: Date) async -> [String: Entry]? {
-        let file = cacheFolder.appending(path: "cask-index.json")
-        let stateFile = cacheFolder.appending(path: "cask-state.json")
-        let cached = (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode([String: Entry].self, from: $0) }
-        let state = (try? Data(contentsOf: stateFile)).flatMap { try? JSONDecoder().decode(State.self, from: $0) }
+        let cached = cache.data(named: "cask-index.json").flatMap { try? JSONDecoder().decode([String: Entry].self, from: $0) }
+        let state = cache.data(named: "cask-state.json").flatMap { try? JSONDecoder().decode(State.self, from: $0) }
         if let cached, let state, now.timeIntervalSince(state.checked) < Self.freshness {
             return cached
         }
         guard let feed = Self.feed, let fetched = try? await fetcher.fetch(feed, etag: cached == nil ? nil : state?.etag) else {
             if cached != nil {
-                save(State(checked: now, etag: state?.etag), to: stateFile)
+                save(State(checked: now, etag: state?.etag))
             }
             return cached
         }
-        var index = cached
-        if let data = fetched.data {
-            guard let entries = Self.entries(of: data) else { return cached }
-            index = entries
+        guard let data = fetched.data else {
+            save(State(checked: now, etag: fetched.etag))
+            return cached
         }
-        try? FileManager.default.createDirectory(at: cacheFolder, withIntermediateDirectories: true)
-        if fetched.data != nil {
-            try? JSONEncoder().encode(index).write(to: file, options: .atomic)
+        guard let index = Self.entries(of: data), let encoded = try? JSONEncoder().encode(index) else {
+            if cached != nil {
+                save(State(checked: now, etag: state?.etag))
+            }
+            return cached
         }
-        save(State(checked: now, etag: fetched.etag), to: stateFile)
+        cache.store(encoded, named: "cask-index.json")
+        save(State(checked: now, etag: fetched.etag))
         return index
     }
 
-    private func save(_ state: State, to file: URL) {
-        try? JSONEncoder().encode(state).write(to: file, options: .atomic)
+    private func save(_ state: State) {
+        if let data = try? JSONEncoder().encode(state) {
+            cache.store(data, named: "cask-state.json")
+        }
     }
 }

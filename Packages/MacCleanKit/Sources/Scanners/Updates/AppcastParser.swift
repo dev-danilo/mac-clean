@@ -8,6 +8,7 @@ struct AppcastParser {
         var minimumSystem: String?
         var channel: String?
         var notes: String?
+        var summary: String?
         var link: String?
         var enclosure: [String: String] = [:]
     }
@@ -44,7 +45,21 @@ struct AppcastParser {
                 package = UpdatePackage(url: url)
             }
         }
-        return Release(version: version, build: build, package: package, notes: URL.web(item.notes), page: URL.web(item.link))
+        return Release(
+            version: version, build: build, package: package, notes: URL.web(item.notes),
+            summary: item.summary.flatMap(plainText), page: URL.web(item.link)
+        )
+    }
+
+    private static func plainText(_ html: String) -> String? {
+        var text = html.replacing(/<li[^>]*>/, with: "\n• ").replacing(/<br[^>]*>|<\/(p|h[1-6]|ul|ol|div)>/, with: "\n")
+            .replacing(/<style[^>]*>[\s\S]*?<\/style>|<[^>]*>/, with: "")
+        for (entity, character) in [("&nbsp;", " "), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'"), ("&amp;", "&")] {
+            text = text.replacing(entity, with: character)
+        }
+        let lines = text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
+        let result = lines.filter { !$0.isEmpty }.joined(separator: "\n")
+        return result.isEmpty ? nil : String(result.prefix(4_000))
     }
 
     private final class Delegate: NSObject, XMLParserDelegate {
@@ -52,18 +67,24 @@ struct AppcastParser {
         private var item: Item?
         private var text = ""
         private var deltaDepth = 0
+        private var isLocalized = false
 
         func parser(
             _ parser: XMLParser, didStartElement element: String, namespaceURI: String?, qualifiedName: String?,
             attributes: [String: String]
         ) {
             text = ""
+            isLocalized = attributes["xml:lang"] != nil
             switch element {
             case "item": item = Item()
             case "sparkle:deltas": deltaDepth += 1
             case "enclosure" where deltaDepth == 0: item?.enclosure = attributes
             default: break
             }
+        }
+
+        func parser(_ parser: XMLParser, foundCDATA block: Data) {
+            text += String(decoding: block, as: UTF8.self)
         }
 
         func parser(_ parser: XMLParser, foundCharacters string: String) {
@@ -84,7 +105,8 @@ struct AppcastParser {
             case "sparkle:shortVersionString": item?.shortVersion = value
             case "sparkle:minimumSystemVersion": item?.minimumSystem = value
             case "sparkle:channel": item?.channel = value
-            case "sparkle:releaseNotesLink": item?.notes = value
+            case "sparkle:releaseNotesLink" where !isLocalized || item?.notes == nil: item?.notes = value
+            case "description" where !isLocalized || item?.summary == nil: item?.summary = value
             case "link": item?.link = value
             default: break
             }

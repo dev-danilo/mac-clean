@@ -433,7 +433,7 @@ Rodada em 2026-12-16 sobre o build Release, só a parte que não depende de voc�
 | QAC-06 | Itens de Início: desligar e religar um agente de teste | Etapa 12 | ✅ |
 | QAC-07 | Revisão do Mac em lote com um só pedido de senha, e cancelar a senha | auto + você | ✅ testes. ⏳ com você: com a senha de verdade |
 | QAC-08 | Atualizador com appcast local e pacote de outra assinatura | auto | ✅ |
-| QAC-09 | Fotos parecidas com 10 mil fotos (C10) e leitura fora do pool cooperativo (C11) | `walker-bench photos` | ✅ 10 mil fotos sintéticas: 23 s e pico de 158 MB. C11 aceito: no máximo 3 leituras por vez |
+| QAC-09 | Fotos parecidas com 10 mil fotos (C10) e leitura fora do pool cooperativo (C11) | `walker-bench photos` | ✅ 10 mil fotos sintéticas: 23 s quando quase todas se agrupam, 32 s no pior caso (limiar 0, um grupo por foto), pico de 158 MB. C11 aceito: no máximo 3 leituras por vez |
 | QAC-10 | Revisão de código com simplificação do marco inteiro, e `security-review` | subagentes | ✅ ver REVISOES.md; Q8 a Q12 em aberto |
 | QAC-11 | Acessibilidade e idiomas nas telas do marco | você | ⏳ com você |
 

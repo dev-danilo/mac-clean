@@ -334,9 +334,9 @@ Revisão com a skill `code-review` (Padrões e Spec em paralelo), com o eixo de 
 
 | # | Gravidade | Achado | Decisão |
 |---|---|---|---|
-| L1 | bloqueante | Em outro disco (backup de um Mac antigo), `System` e Mail, Mensagens e Chaves de `Users/*` podiam ir para a Lixeira | Corrigido na guarda, com testes |
+| L1 | bloqueante | Em outro disco (backup de um Mac antigo), `System` e Mail, Mensagens e Chaves de `Users/*` podiam ir para a Lixeira | Corrigido na guarda, com testes. A primeira correção deixava passar `Containers` e `Group Containers`; agora a regra de outro disco usa a mesma lista da pasta pessoal |
 | L2 | importante | `~/Library/Messages` ou `Mail` como link simbólico: o destino não era protegido | Corrigido na guarda, com teste |
-| L3 | importante | Item trocado por outro de mesmo nome (ou outro cartão com o mesmo nome) era removido | Corrigido. A identidade do item é guardada ao marcar e conferida no Remover |
+| L3 | importante | Item trocado por outro de mesmo nome (ou outro cartão com o mesmo nome) era removido | Corrigido em parte. A identidade é guardada ao marcar e conferida no Remover, e item de outro volume não é marcado. Fica a troca no mesmo volume entre a varredura e a marcação (vai para a Lixeira, recuperável) |
 | L4 | importante | Clicar no arco de um pacote abria um mapa vazio | Corrigido, com teste |
 | L5 | importante | Proteger com P não atualizava o cadeado, e a guarda rodava `realpath` no corpo da view | Corrigido. Os bloqueados são calculados quando o mapa muda |
 | L6 | menor | Pasta sem permissão e de tamanho zero sumia do mapa | Corrigido |
@@ -346,3 +346,4 @@ Revisão com a skill `code-review` (Padrões e Spec em paralelo), com o eixo de 
 | L10 | menor | `map(at:)` ordena todos os filhos na thread principal | Anotado para a Fase QA-B |
 | L11 | menor | Duplicação com Grandes (barra de ferramentas, subtítulo, nome do disco) e o caminho como `[String]` | Anotado junto com T5 |
 | L12 | menor | T2 da Etapa 8 (estado de erro): o Space Lens tem; Lixeira e Grandes continuam sem | Anotado para a Fase QA-B |
+| L13 | segurança | `security-review` de `main..HEAD`, depois das correções na guarda | Nenhum achado alto ou médio |

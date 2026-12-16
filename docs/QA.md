@@ -285,13 +285,16 @@ Roteiro escrito em 2026-12-16, antes do código.
 | E9-07 | Passar o mouse mostra nome e tamanho; clicar entra na pasta; a trilha volta a qualquer nível | manual | ⏳ pendente com você |
 | E9-08 | Lista do nível com pasta, tamanho, % e cor, navegável pelas setas e lida pelo VoiceOver | manual | ⏳ pendente com você (setas e VoiceOver) |
 | E9-09 | Mostra o total mapeado, os itens e o tempo | manual | ✅ app: total, 210 mil itens e tempo visíveis |
-| E9-10 | Pastas protegidas não podem ser marcadas | auto + manual | ✅ cadeados no app (Library, Pictures, Downloads, www do próprio app); guarda testada no pacote. Pasta que só contém item protegido pode ser marcada e é recusada no Remover |
+| E9-10 | Pastas protegidas não podem ser marcadas | auto + manual | ✅ cadeados no app (Library, Pictures, Downloads, www do próprio app; `.local` livre); guarda testada no pacote. Pasta que só contém item protegido pode ser marcada e é recusada no Remover |
 | E9-11 | Marcar uma pasta e um item dentro dela conta o espaço uma vez só | auto | ✅ auto |
 | E9-12 | Remover manda para a Lixeira pela guarda; os tamanhos da árvore descontam o removido sem varrer de novo | auto + manual | ✅ auto (desconto na árvore e identidade do item); Remover de verdade pendente com você |
 | E9-13 | Remover fica desligado durante a varredura | manual | ⏳ pendente com você |
 | E9-14 | Sair do canal libera a árvore depois de um tempo; voltar antes cancela a liberação; sair no meio não cancela a varredura | manual | ⚠️ árvore liberada (sem blocos vivos no heap); cancelar ao voltar pendente com você |
 | E9-15 | Pasta sem permissão ou que sumiu mostra um erro, e não um mapa vazio | manual | ⏳ pendente com você |
-| E9-16 | ~2,3 milhões de itens mapeados em ≤ 12 s, com a visão parcial ligada | script (`walker-bench`) | ✅ `walker-bench` com visão parcial: 571 mil itens em 2,0 s; 4,95 milhões em 29,8 s (224,6 MB) |
+| E9-16 | ~2,3 milhões de itens mapeados em ≤ 12 s, com a visão parcial ligada | script (`walker-bench`) | ⚠️ visão parcial sem regressão contra a Etapa 3 (`walker-bench`: 571 mil itens em 2,0 s; 4,95 milhões em 29,8 s e 224,6 MB). Nenhuma rodada com ~2,3 milhões; a meta de 12 s segue ligada ao E3-13 |
 | E9-17 | 60 fps ao passar o mouse sobre os arcos | manual (Instruments) | ⏳ pendente com você (Instruments) |
-| E9-18 | Memória volta à linha de base depois de liberar a árvore | script (`footprint`) | ⚠️ 70 MB antes, 97 a 104 MB no canal, 98 MB 90 s depois: a árvore sai, sobra memória retida pelo malloc (heap vivo de 42 MB) |
+| E9-18 | Memória volta à linha de base depois de liberar a árvore | script (`footprint`) | ⚠️ árvore liberada: nenhum `MappedChunk`/`MappedStore` no heap depois de sair. A comparação com a linha de base está pendente: varrer, sair, esperar mais de 60 s, medir M1; repetir, medir M2; passa se M2 ≈ M1 |
 | E9-19 | Build sem avisos, `scripts/test.sh` passando, frases novas traduzidas | script | ✅ Release sem avisos, testes do pacote passam, frases traduzidas |
+| E9-20 | Atribuir o pico de 234 MB do processo: Início sozinho contra depois do ⌘2 | script (`footprint`) | ⏳ pendente |
+
+Nota: em disco que não é o de inicialização, o que está direto em `Users/<nome>/` passa a ser recusado como pasta de outro usuário, também no Grandes e Antigos (ex.: `/Volumes/Ext/Users/bob/filme.mov`).

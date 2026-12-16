@@ -4,6 +4,7 @@ import Foundation
 public enum TrashListing: Sendable {
     case items([TrashItem])
     case needsFullDiskAccess
+    case unreadable
 }
 
 public struct TrashScanner: Sendable {
@@ -22,8 +23,10 @@ public struct TrashScanner: Sendable {
             return .needsFullDiskAccess
         } catch let error as NSError where error.domain == NSPOSIXErrorDomain && (error.code == Int(EPERM) || error.code == Int(EACCES)) {
             return .needsFullDiskAccess
-        } catch {
+        } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
             return .items([])
+        } catch {
+            return .unreadable
         }
         let walker = FileWalker()
         var items: [TrashItem] = []

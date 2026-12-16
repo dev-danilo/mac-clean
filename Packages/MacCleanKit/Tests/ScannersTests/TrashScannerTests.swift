@@ -50,6 +50,17 @@ struct TrashScannerTests {
         }
     }
 
+    @Test("A Trash that fails to list is reported instead of looking empty")
+    func unreadable() async throws {
+        let trash = sandbox.home(".Trash")
+        try sandbox.file(trash)
+
+        guard case .unreadable = await TrashScanner(trash: trash).scan() else {
+            Issue.record("Expected a failure")
+            return
+        }
+    }
+
     @Test("Scanning does not change the Trash")
     func readsOnly() async throws {
         let trash = sandbox.home(".Trash")

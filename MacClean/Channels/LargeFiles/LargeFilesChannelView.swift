@@ -19,6 +19,12 @@ struct LargeFilesChannelView: View {
         .overlay {
             if model.isScanning && model.tree.nodeCount == 0 {
                 ProgressView("Scanning…")
+            } else if model.scanFailed {
+                ContentUnavailableView {
+                    Label("This Disk Could Not Be Scanned", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text("Check that it is still connected, then scan again.")
+                }
             } else if model.hasScanned && model.tree.nodeCount == 0 {
                 ContentUnavailableView {
                     Label("No Large Files Found", systemImage: "doc.badge.clock")
@@ -75,6 +81,7 @@ struct LargeFilesChannelView: View {
             findings.set(total, for: .channel(.largeAndOld))
         }
         .onAppear {
+            model.policy = services.policy
             model.refreshVolumes()
             model.scanIfNeeded()
         }

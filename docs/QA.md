@@ -298,3 +298,26 @@ Roteiro escrito em 2026-12-16, antes do código.
 | E9-20 | Atribuir o pico de 234 MB do processo: Início sozinho contra depois do ⌘2 | script (`footprint`) | ⏳ pendente |
 
 Nota: em disco que não é o de inicialização, o que está direto em `Users/<nome>/` passa a ser recusado como pasta de outro usuário, também no Grandes e Antigos (ex.: `/Volumes/Ext/Users/bob/filme.mov`).
+
+## Fase QA-B — Validação da limpeza
+
+Roteiro escrito e rodado em 2026-12-16 sobre o build Release.
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| QA-B-01 | Regressão automática das Etapas 1 a 9 | auto | ✅ `scripts/test.sh`: 8 + 53 + 6 + 30 + 144 testes e nenhuma API de remoção fora do `CleanCore` |
+| QA-B-02 | Build Debug e Release sem avisos | script | ✅ |
+| QA-B-03 | Lixo do Sistema na pasta pessoal real, só leitura | script (`walker-bench junk ~`) | ✅ 258 ms; 72 de 81 caches, 8 pastas do Xcode, 9 logs e 2 caches de desenvolvimento marcados; `~/.cache` e ferramentas de IA em uso desmarcados |
+| QA-B-04 | Total da pasta pessoal contra o `du` | script | ✅ 14.222.984 KiB nos dois; 129.827 itens em 1,2 s; 458 pastas sem permissão no Terminal |
+| QA-B-05 | Arquivos grandes e árvore do Space Lens na pasta pessoal | script (`walker-bench files`, `tree`) | ✅ 13 arquivos ≥ 100 MB em 0,9 s; árvore em 1,0 s, 12,8 MB de pico |
+| QA-B-06 | Canais 00 a 06 abertos no app: CPU parada e vazamentos | script | ✅ 0,0% e 0 vazamentos em todos |
+| QA-B-07 | Memória com a janela aberta, meta de 80 MB | script | ⚠️ 79 MB no Início na 2ª abertura; 92 a 108 MB depois de passar pelos canais. Ver `docs/MEDICOES.md` |
+| QA-B-08 | Memória depois de fechar o Space Lens (fecha E9-18) | script | ✅ M1 96 MB e M2 98 MB, sem crescimento entre as rodadas |
+| QA-B-09 | Pico do processo (fecha E9-20) | script (`footprint`) | ✅ 89 MB só com o Início; 245 MB depois de duas varreduras do Space Lens, então o pico vem do Space Lens |
+| QA-B-10 | `map(at:)` na thread principal (achado L10) | script (`walker-bench tree`) | ✅ 3,6 ms numa pasta com 100 mil arquivos |
+| QA-B-11 | Lixeira e Grandes mostram erro em vez de "vazio" (achado L12) | auto + manual | ✅ `unreadable`. ⏳ com você: ejetar um disco no meio da varredura de Grandes |
+| QA-B-12 | Remoções reais só em itens de teste: desinstalar um app de teste (E6-16), esvaziar a Lixeira (E8-14), Remover no Space Lens (E9-12) | você | ⏳ com você |
+| QA-B-13 | VoiceOver, teclado, pt-BR e en nas telas do marco | você | ⏳ com você |
+| QA-B-14 | Exploratório: cancelar no meio, disco cheio, sem permissão, itens que somem durante a varredura | você | ⏳ com você |
+
+Os demais casos ⏳ das Etapas 5 a 9 continuam pendentes com você. O Marco C começa com eles em aberto.

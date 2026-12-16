@@ -347,3 +347,20 @@ Revisão com a skill `code-review` (Padrões e Spec em paralelo), com o eixo de 
 | L11 | menor | Duplicação com Grandes (barra de ferramentas, subtítulo, nome do disco) e o caminho como `[String]` | Anotado junto com T5 |
 | L12 | menor | T2 da Etapa 8 (estado de erro): o Space Lens tem; Lixeira e Grandes continuam sem | Anotado para a Fase QA-B |
 | L13 | segurança | `security-review` de `main..HEAD`, depois das correções na guarda | Nenhum achado alto ou médio |
+
+## Fase QA-B — Validação da limpeza
+
+Revisão do marco inteiro (`git diff 5dc14d3..main`), feita por um subagente só de leitura, mais os achados deixados para esta fase.
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| B1 | importante | Grandes e Antigos não aplicava a guarda nem os itens protegidos na varredura: o item protegido com P voltava | Corrigido. A varredura filtra por `RemovalPolicy.screen` |
+| B2 | importante | Proteger o `.app` no Desinstalador só tirava a linha; os restos marcados ainda podiam ir para a Lixeira | Corrigido. O app protegido sai da lista com os restos, e item protegido não volta ao reselecionar |
+| B3 | menor | Grandes tirava da lista itens cuja proteção não foi salva | Corrigido |
+| L10 | menor | `map(at:)` ordena os filhos na thread principal | Fechado sem mudança: 3,6 ms com 100 mil filhos |
+| L12 | menor | Lixeira e Grandes sem estado de erro | Corrigido |
+| B4 | menor | O primeiro acesso ao Início depois do canal 01 varre de novo e perde a marcação | Anotado |
+| B5 | menor | "Pode já estar na Lixeira" também aparece para `simctl` e `git worktree`, que apagam de vez | Anotado |
+| B6 | menor | Falha ao listar simuladores aparece como "mudou depois da varredura" | Anotado |
+| B7 | menor | API pública sem uso fora do `CleanCore` (`FinderTrash`, `PrivilegedRunner`, `TrashService`, `PermanentDeleteService`) | Anotado |
+| B8 | menor | Duplicação: tela do Lixo no Início, subtítulo com a duração, soma saturada e `realpath` | Anotado junto com T5 e L11 |

@@ -83,6 +83,17 @@ final class UninstallerModel {
             errorMessage = failure
         }
         rowSelection.subtract(keys)
+        footprints = footprints.compactMap { footprint in
+            guard !store.isProtected(footprint.app.url) else { return nil }
+            return AppFootprint(
+                app: footprint.app,
+                appSize: footprint.appSize,
+                leftovers: footprint.leftovers.filter { !store.isProtected($0.url) }
+            )
+        }
+        if selectedApp != nil, selectedFootprint == nil {
+            selectedApp = nil
+        }
     }
 
     func uninstall(with services: CleanupServices?) {

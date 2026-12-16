@@ -49,6 +49,12 @@ struct TrashChannelView: View {
                 }
             } else if model.isScanning && model.items.isEmpty {
                 ProgressView("Scanning…")
+            } else if model.scanFailed {
+                ContentUnavailableView {
+                    Label("The Trash Could Not Be Read", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text("Scan again. If it keeps failing, open the Trash in Finder.")
+                }
             } else if model.hasScanned && model.items.isEmpty {
                 ContentUnavailableView {
                     Label("The Trash Is Empty", systemImage: "trash")

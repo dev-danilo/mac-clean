@@ -30,11 +30,13 @@ final class LargeFilesModel {
     private(set) var foundBytes: UInt64 = 0
     private(set) var isScanning = false
     private(set) var hasScanned = false
+    private(set) var scanFailed = false
     private(set) var lastScan: (date: Date, duration: Duration)?
     var showsError = false
     private(set) var errorMessage: String? {
         didSet { showsError = errorMessage != nil }
     }
+    @ObservationIgnored var policy: RemovalPolicy?
     @ObservationIgnored private var scanned: [LargeFile] = []
     @ObservationIgnored private var scanTask: Task<Void, Never>?
 
@@ -64,12 +66,15 @@ final class LargeFilesModel {
         isScanning = true
         tree = SelectionTree([])
         rowSelection = []
+        scanFailed = false
         let volume = volume
+        let policy = policy
         scanTask = Task {
             let started = ContinuousClock.now
-            let files = await Self.files(in: volume)
+            let files = await Self.files(in: volume, policy: policy)
             guard !Task.isCancelled else { return }
-            scanned = files
+            scanned = files ?? []
+            scanFailed = files == nil
             applyFilter(keeping: [])
             lastScan = (.now, .now - started)
             isScanning = false
@@ -84,8 +89,7 @@ final class LargeFilesModel {
         if let failure = tree.protect(keys, in: store) {
             errorMessage = failure
         }
-        let protected = keys
-        scanned.removeAll { protected.contains($0.url.path(percentEncoded: false)) }
+        scanned.removeAll { store.isProtected($0.url) }
         rowSelection.subtract(keys)
     }
 
@@ -119,10 +123,10 @@ final class LargeFilesModel {
     }
 
     @concurrent
-    private nonisolated static func files(in volume: ScanVolume) async -> [LargeFile] {
+    private nonisolated static func files(in volume: ScanVolume, policy: RemovalPolicy?) async -> [LargeFile]? {
         let scanner = volume.isHome
             ? LargeFileScanner.homeScanner(home: volume.url)
             : LargeFileScanner(root: volume.url)
-        return (try? await scanner.scan().files) ?? []
+        return try? await scanner.scan().files.filter { policy?.screen($0.url) == nil }
     }
 }

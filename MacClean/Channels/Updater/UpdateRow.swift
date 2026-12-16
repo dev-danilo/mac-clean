@@ -9,6 +9,7 @@ struct UpdateRow: View {
     let onUpdate: () -> Void
 
     @Environment(\.openURL) private var openURL
+    @State private var showsSummary = false
 
     var body: some View {
         HStack {
@@ -38,6 +39,20 @@ struct UpdateRow: View {
                     openURL(notes)
                 }
                 .buttonStyle(.link)
+            } else if let summary = update.summary {
+                Button("Release Notes") {
+                    showsSummary = true
+                }
+                .buttonStyle(.link)
+                .popover(isPresented: $showsSummary) {
+                    ScrollView {
+                        Text(verbatim: summary)
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding()
+                    }
+                    .frame(width: 360, height: 260)
+                }
             }
             action
         }

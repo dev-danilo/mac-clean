@@ -5,19 +5,19 @@ public struct UpdateChecker: Sendable {
     private static let concurrency = 6
 
     private let fetcher: any UpdateFetching
-    private let cacheFolder: URL
+    private let cache: any CacheStoring
     private let ownIdentifier: String
     private let country: String
     private let system: String
 
     public init(
-        cacheFolder: URL,
+        cache: any CacheStoring,
         ownIdentifier: String,
         fetcher: any UpdateFetching = HTTPSFetcher(),
         country: String = Locale.current.region?.identifier ?? "US",
         system: OperatingSystemVersion = ProcessInfo.processInfo.operatingSystemVersion
     ) {
-        self.cacheFolder = cacheFolder
+        self.cache = cache
         self.ownIdentifier = ownIdentifier
         self.fetcher = fetcher
         self.country = country
@@ -48,7 +48,7 @@ public struct UpdateChecker: Sendable {
             }
         }
         let others = candidates.filter { found[$0.url] == nil && !$0.isFromAppStore }
-        let casks = await HomebrewSource(cacheFolder: cacheFolder, fetcher: fetcher)
+        let casks = await HomebrewSource(cache: cache, fetcher: fetcher)
             .releases(forAppNames: Set(others.map(\.url.lastPathComponent)))
         for candidate in others {
             found[candidate.url] = casks[candidate.url.lastPathComponent].map { ($0, .homebrew) }
@@ -58,7 +58,7 @@ public struct UpdateChecker: Sendable {
             return AppUpdate(
                 app: candidate.url, bundleIdentifier: candidate.bundleIdentifier, name: candidate.name,
                 installedVersion: candidate.version, newVersion: release.version, source: source,
-                package: candidate.isFromAppStore || (source != .sparkle && candidate.publicKey != nil) ? nil : release.package, notes: release.notes, page: release.page
+                package: candidate.isFromAppStore || (source != .sparkle && candidate.publicKey != nil) ? nil : release.package, notes: release.notes, summary: release.summary, page: release.page
             )
         }
         .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }

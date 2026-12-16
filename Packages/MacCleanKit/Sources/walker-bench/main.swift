@@ -61,7 +61,7 @@ case "duplicates":
     print("tempo: \((clock.now - start).formatted(.units(allowed: [.seconds, .milliseconds], width: .abbreviated)))")
     print("grupos: \(groups.count)  cópias: \(groups.reduce(0) { $0 + $1.files.count - 1 })  clones: \(groups.reduce(0) { $0 + $1.clones.count })")
 case "photos":
-    let groups = try await SimilarPhotoScanner(roots: [root]).scan()
+    let groups = try await SimilarPhotoScanner(roots: [root], threshold: value(after: "--threshold").flatMap { Double($0) } ?? 0.3).scan()
     print("tempo: \((clock.now - start).formatted(.units(allowed: [.seconds, .milliseconds], width: .abbreviated)))")
     print("grupos: \(groups.count)  fotos neles: \(groups.reduce(0) { $0 + $1.photos.count })")
 case "junk":

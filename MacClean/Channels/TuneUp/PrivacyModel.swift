@@ -14,6 +14,12 @@ final class PrivacyModel {
     private(set) var isCleaning = false
     private(set) var safariIsUnreadable = false
     var asksConfirmation = false
+    var showsCompletion = false
+    private(set) var cleanedBytes: UInt64 = 0
+
+    var chosenBytes: UInt64 {
+        chosen.reduce(0) { $0 &+ $1.size }
+    }
 
     var chosen: [PrivacyItem] {
         items.filter { selected.contains($0.id) }
@@ -56,6 +62,7 @@ final class PrivacyModel {
         })
         let inPlace = requests.keys.filter(\.erasesInPlace).flatMap(\.urls)
         let confirmation = gesture.map { DeletionConfirmation(items: inPlace, gesture: $0) }
+        let sizes = Dictionary(uniqueKeysWithValues: chosen.map { ($0.id, $0.size) })
         isCleaning = true
         Task {
             let results = await PrivacyCleaner(policy: policy).clean(
@@ -68,6 +75,11 @@ final class PrivacyModel {
             selected = []
             await reload(policy: policy)
             isCleaning = false
+            let cleaned = outcomes.filter { $0.value == .cleaned }.keys
+            guard !cleaned.isEmpty else { return }
+            cleanedBytes = cleaned.reduce(0) { $0 &+ (sizes[$1] ?? 0) }
+            showsCompletion = true
+            SoundEffect.completion.play()
         }
     }
 

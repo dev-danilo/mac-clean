@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import SystemTools
 import Testing
 @testable import CleanCore
@@ -7,6 +8,18 @@ import Testing
 @Suite("Update sources")
 struct UpdateCheckerTests {
     let root = FileManager.default.temporaryDirectory.appending(path: "Updates-\(UUID().uuidString)", directoryHint: .isDirectory)
+
+    private final class MemoryCache: CacheStoring {
+        private let files = Mutex<[String: Data]>([:])
+
+        func data(named name: String) -> Data? {
+            files.withLock { $0[name] }
+        }
+
+        func store(_ data: Data, named name: String) {
+            files.withLock { $0[name] = data }
+        }
+    }
 
     private struct Responses: UpdateFetching {
         let bodies: [String: String]
@@ -47,7 +60,7 @@ struct UpdateCheckerTests {
             "https://example.com/appcast.xml": """
             <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel>
             <item><sparkle:channel>beta</sparkle:channel><enclosure url="https://example.com/beta.zip" sparkle:version="30" sparkle:shortVersionString="3.0"/></item>
-            <item><sparkle:releaseNotesLink>https://example.com/notes</sparkle:releaseNotesLink>
+            <item><description><![CDATA[<ul><li>Faster &amp; safer</li></ul>]]></description>
             <enclosure url="https://example.com/sparkle.zip" sparkle:version="20" sparkle:shortVersionString="2.0"/>
             <sparkle:deltas><enclosure url="https://example.com/delta" sparkle:version="20"/></sparkle:deltas></item>
             </channel></rss>
@@ -63,12 +76,13 @@ struct UpdateCheckerTests {
             """
         ])
         let checker = UpdateChecker(
-            cacheFolder: root.appending(path: "cache"), ownIdentifier: "local.macclean", fetcher: fetcher, country: "US"
+            cache: MemoryCache(), ownIdentifier: "local.macclean", fetcher: fetcher, country: "US"
         )
 
         let updates = await checker.updates(for: apps)
 
         #expect(updates.map(\.name) == ["brewed", "generic", "github", "sparkle", "store"])
+        #expect(updates.first { $0.source == .sparkle }?.summary == "• Faster & safer")
         #expect(updates.map(\.newVersion) == ["2.0", "2.0", "2.0", "2.0", "2.0"])
         #expect(updates.map(\.source) == [.homebrew, .electron, .electron, .sparkle, .appStore])
         #expect(updates.map { $0.package?.url.lastPathComponent } == ["brewed.dmg", "App-arm64.zip", "arm64.dmg", "sparkle.zip", nil])
@@ -133,7 +147,7 @@ struct UpdateCheckerTests {
         <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><item>
         <enclosure url="https://example.com/sample.zip" sparkle:version="2.0"/></item></channel></rss>
         """])
-        let checker = UpdateChecker(cacheFolder: root, ownIdentifier: "local.macclean", fetcher: fetcher, country: "US")
+        let checker = UpdateChecker(cache: MemoryCache(), ownIdentifier: "local.macclean", fetcher: fetcher, country: "US")
         let found = await checker.updates(for: [InstalledApp(url: target, bundleIdentifier: "com.example.sample", name: "sample", version: "1.0")])
         let update = try #require(found.first)
         let server = LocalServer(package: package, trashFolder: base.appending(path: "Trash"))
@@ -163,7 +177,7 @@ struct UpdateCheckerTests {
         [{"token":"tool","version":"2.0","url":"https://example.com/tool.dmg","sha256":"ab","homepage":"https://example.com",
           "artifacts":[{"app":["tool.app"]}]}]
         """])
-        var source = HomebrewSource(cacheFolder: root.appending(path: "cache"), fetcher: fetcher)
+        var source = HomebrewSource(cache: MemoryCache(), fetcher: fetcher)
         source.caskrooms = [root.appending(path: "Caskroom")]
         let release = await source.releases(forAppNames: ["tool.app"])["tool.app"]
         #expect(release?.package == nil)
@@ -174,7 +188,7 @@ struct UpdateCheckerTests {
     func excluded() async throws {
         defer { try? FileManager.default.removeItem(at: root) }
         let checker = UpdateChecker(
-            cacheFolder: root, ownIdentifier: "com.example.own", fetcher: Responses(bodies: [:]), country: "US"
+            cache: MemoryCache(), ownIdentifier: "com.example.own", fetcher: Responses(bodies: [:]), country: "US"
         )
         let apps = [
             try app("own", version: "1.0"),

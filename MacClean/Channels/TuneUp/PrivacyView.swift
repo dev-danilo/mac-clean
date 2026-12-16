@@ -52,12 +52,37 @@ struct PrivacyView: View {
         .sheet(isPresented: $model.asksConfirmation) {
             confirmation
         }
+        .sheet(isPresented: $model.showsCompletion) {
+            completion
+        }
+    }
+
+    private var completion: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.largeTitle)
+                .foregroundStyle(.green)
+                .accessibilityHidden(true)
+            Text("Cleanup Complete")
+                .font(.headline)
+            Text(bytes: model.cleanedBytes)
+                .font(.title2)
+                .monospacedDigit()
+            Button("Done") {
+                model.showsCompletion = false
+            }
+            .keyboardShortcut(.defaultAction)
+        }
+        .padding(24)
+        .frame(width: 320)
     }
 
     private var confirmation: some View {
         VStack(spacing: 16) {
             Text("Clean \(model.chosen.count) items of browsing data?")
                 .font(.headline)
+            Text(bytes: model.chosenBytes)
+                .monospacedDigit()
             Text(model.needsHold
                 ? "Files go to the Trash. Firefox history is erased for good."
                 : "Files go to the Trash. They are gone for good when you empty it.")

@@ -494,9 +494,10 @@ Decisões:
 | Q4 | Cask instalado pelo Homebrew seria trocado por fora | Corrigido: só oferece o site |
 | Q5 | Falha na consulta do Homebrew repetia a cada vez | Corrigido |
 | Q6 | Sem tecla P nas Fotos parecidas | Corrigido. ⏳ com você: conferir no teclado |
-| Q7 | O cache do Homebrew é gravado dentro de Scanners | Aceito: é só o cache do próprio app |
-| Q8 | Atualizador e Revisão não têm o inspetor com o botão principal (§4.2) | Aberto |
-| Q9 | A limpeza de privacidade não mostra tamanho nem tela de conclusão (§4.3) | Aberto |
-| Q10 | Notas de versão embutidas no appcast e as do Homebrew não aparecem | Aberto |
-| Q11 | O seletor de disco não lista todos os volumes do canal Discos (§11) | Aberto |
+| Q7 | O cache do Homebrew era gravado dentro de Scanners | Corrigido: a gravação foi para CleanCore |
+| Q8 | Atualizador e Revisão não têm o inspetor com o botão principal (§4.2) | Aberto: depende da decisão de janela da Etapa 15 |
+| Q9 | A limpeza de privacidade não mostra tamanho nem tela de conclusão (§4.3) | Corrigido |
+| Q10 | Notas de versão embutidas no appcast e as do Homebrew não aparecem | Corrigido no appcast. O catálogo do Homebrew não traz notas |
+| Q11 | O seletor de disco não lista todos os volumes do canal Discos (§11) | Corrigido |
 | Q12 | Repetições apontadas: visibilidade pela política, fila com limite, `lstat`, miniaturas, `zip` dos tipos de privacidade | Aberto, para o ajuste antes da auditoria |
+| Q13 | Dois testes do verificador de assinatura leem `/Applications` e `/System/Applications` | Aceito: só leitura, e não há outra assinatura real para comparar |

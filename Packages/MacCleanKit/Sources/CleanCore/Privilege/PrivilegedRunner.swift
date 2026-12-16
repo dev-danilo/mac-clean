@@ -25,7 +25,7 @@ public struct PrivilegedRunner: Sendable {
     }
 
     @concurrent
-    public func run(_ commands: [PrivilegedCommand], prompt: String) async throws(AppleScriptError) -> [PrivilegedResult] {
+    func run(_ commands: [PrivilegedCommand], prompt: String) async throws(AppleScriptError) -> [PrivilegedResult] {
         var reservedNames = Set<String>()
         let plans = commands.map { plan(for: $0, reservedNames: &reservedNames) }
         let lines = plans.enumerated().compactMap { index, plan -> String? in
@@ -82,6 +82,9 @@ public struct PrivilegedRunner: Sendable {
                 let destination = TrashDestination.unique(for: source, in: userTrash, reservedNames: &reservedNames)
                 return .shell(Self.moveCommand(source: source, destination: destination, trash: userTrash))
             }
+        case .tuneUp(let task):
+            guard let command = TuneUpCommand.privileged(task) else { return .refused(.invalidPath) }
+            return .shell(command)
         case .trashStartup(let target):
             guard let startup, !target.isApple else { return .refused(.invalidPath) }
             return screened(target.plist, in: startup.locations.folder(target.folder)) { source in

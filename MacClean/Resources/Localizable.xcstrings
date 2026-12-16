@@ -365,6 +365,26 @@
         }
       }
     },
+    "A few minutes" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguns minutos"
+          }
+        }
+      }
+    },
+    "A few seconds" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguns segundos"
+          }
+        }
+      }
+    },
     "Accent color" : {
       "localizations" : {
         "pt-BR" : {
@@ -685,6 +705,16 @@
         }
       }
     },
+    "Cache" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache"
+          }
+        }
+      }
+    },
     "Caches" : {
       "localizations" : {
         "pt-BR" : {
@@ -701,6 +731,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancelar"
+          }
+        }
+      }
+    },
+    "Cancelled" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelada"
           }
         }
       }
@@ -751,6 +791,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpar"
+          }
+        }
+      }
+    },
+    "Clean %lld items of browsing data?" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Clean %lld item of browsing data?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Clean %lld items of browsing data?"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Limpar %lld item de navegação?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Limpar %lld itens de navegação?"
+                }
+              }
+            }
           }
         }
       }
@@ -861,6 +941,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fechar"
+          }
+        }
+      }
+    },
+    "Close your browsers first. They hold the fonts open." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feche os navegadores antes. Eles mantêm as fontes abertas."
           }
         }
       }
@@ -981,6 +1071,26 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Delete local Time Machine snapshots" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar snapshots locais do Time Machine"
+          }
+        }
+      }
+    },
+    "Delete local Time Machine snapshots?" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar os snapshots locais do Time Machine?"
           }
         }
       }
@@ -1215,6 +1325,16 @@
         }
       }
     },
+    "Failed" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falhou"
+          }
+        }
+      }
+    },
     "Failed: %@" : {
       "localizations" : {
         "pt-BR" : {
@@ -1241,6 +1361,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arquivo"
+          }
+        }
+      }
+    },
+    "Files go to the Trash. Firefox history is erased for good." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os arquivos vão para a Lixeira. O histórico do Firefox é apagado de vez."
+          }
+        }
+      }
+    },
+    "Files go to the Trash. They are gone for good when you empty it." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os arquivos vão para a Lixeira. Eles saem de vez quando você esvaziá-la."
+          }
+        }
+      }
+    },
+    "Flush the DNS cache" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar o cache de DNS"
           }
         }
       }
@@ -1281,6 +1431,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Achados pelo nome, então nada vem marcado. Revise e escolha."
+          }
+        }
+      }
+    },
+    "Free inactive memory" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liberar memória inativa"
+          }
+        }
+      }
+    },
+    "Frees purgeable space. Can't be undone. The backup disk is not touched." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libera o espaço purgável. Não dá para desfazer. O disco de backup não é tocado."
           }
         }
       }
@@ -1371,6 +1541,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "tem submódulos"
+          }
+        }
+      }
+    },
+    "History" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Histórico"
           }
         }
       }
@@ -1746,6 +1926,16 @@
         }
       }
     },
+    "MacClean needs your password to run the tune-up." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O MacClean precisa da sua senha para rodar a revisão."
+          }
+        }
+      }
+    },
     "MacClean wants to move items of “%@” to the Trash." : {
       "localizations" : {
         "pt-BR" : {
@@ -1762,6 +1952,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Macintosh HD"
+          }
+        }
+      }
+    },
+    "macOS asks for the password only once per run." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS pede a senha uma vez só por rodada."
           }
         }
       }
@@ -2016,6 +2216,16 @@
         }
       }
     },
+    "No Browsing Data Found" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum Dado de Navegação"
+          }
+        }
+      }
+    },
     "No Duplicates Found" : {
       "localizations" : {
         "pt-BR" : {
@@ -2086,6 +2296,16 @@
         }
       }
     },
+    "Not confirmed" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não confirmada"
+          }
+        }
+      }
+    },
     "Not Opened in 3 Months" : {
       "localizations" : {
         "pt-BR" : {
@@ -2112,6 +2332,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem abrir há 1 ano"
+          }
+        }
+      }
+    },
+    "Nothing comes checked. Bookmarks and passwords are never touched." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada vem marcado. Favoritos e senhas nunca são tocados."
           }
         }
       }
@@ -2286,6 +2516,16 @@
         }
       }
     },
+    "Password" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senha"
+          }
+        }
+      }
+    },
     "Path" : {
       "localizations" : {
         "pt-BR" : {
@@ -2352,6 +2592,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preferences"
+          }
+        }
+      }
+    },
+    "Privacy" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacidade"
           }
         }
       }
@@ -2456,6 +2706,16 @@
         }
       }
     },
+    "Read only." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só leitura."
+          }
+        }
+      }
+    },
     "Read-only disk" : {
       "localizations" : {
         "pt-BR" : {
@@ -2476,12 +2736,62 @@
         }
       }
     },
+    "Rebuild “Open With”" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refazer o “Abrir com”"
+          }
+        }
+      }
+    },
+    "Rebuild Quick Look previews" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refazer as pré-visualizações do Quick Look"
+          }
+        }
+      }
+    },
+    "Rebuild the font database" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refazer o banco de fontes"
+          }
+        }
+      }
+    },
     "Red" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vermelho"
+          }
+        }
+      }
+    },
+    "Refused while a browser is open. Fonts added outside the standard folders may leave the list. Takes effect after you log out." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recusado com navegador aberto. Fontes adicionadas fora das pastas padrão podem sair da lista. Vale depois de encerrar a sessão."
+          }
+        }
+      }
+    },
+    "Reindex Spotlight" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reindexar o Spotlight"
           }
         }
       }
@@ -2562,12 +2872,42 @@
         }
       }
     },
+    "Run Again" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rodar de Novo"
+          }
+        }
+      }
+    },
+    "Run Tune-Up" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rodar a Revisão"
+          }
+        }
+      }
+    },
     "Running now" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Em execução agora"
+          }
+        }
+      }
+    },
+    "Safari needs Full Disk Access." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Safari precisa de Acesso Total ao Disco."
           }
         }
       }
@@ -2668,6 +3008,16 @@
         }
       }
     },
+    "Search stays incomplete for a while." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A busca fica incompleta por um tempo."
+          }
+        }
+      }
+    },
     "Security Software" : {
       "localizations" : {
         "pt-BR" : {
@@ -2744,6 +3094,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tamanho"
+          }
+        }
+      }
+    },
+    "Skipped: the browser is open." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulado: o navegador está aberto."
           }
         }
       }
@@ -3268,6 +3628,16 @@
         }
       }
     },
+    "Tune-Up" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisão"
+          }
+        }
+      }
+    },
     "Turning off is reversible: you can turn it on again later." : {
       "localizations" : {
         "pt-BR" : {
@@ -3328,6 +3698,16 @@
         }
       }
     },
+    "Under a minute" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos de um minuto"
+          }
+        }
+      }
+    },
     "Uninstall" : {
       "localizations" : {
         "pt-BR" : {
@@ -3348,6 +3728,16 @@
         }
       }
     },
+    "Use First Aid in Disk Utility." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use os Primeiros Socorros do Utilitário de Disco."
+          }
+        }
+      }
+    },
     "Used" : {
       "localizations" : {
         "pt-BR" : {
@@ -3364,6 +3754,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "usado recentemente"
+          }
+        }
+      }
+    },
+    "Verify the disk" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificar o disco"
           }
         }
       }

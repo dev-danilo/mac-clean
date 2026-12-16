@@ -431,3 +431,27 @@ Revisão por um subagente só de leitura, com prioridade para segurança e perda
 Não há API pública para listar os Itens de Início do `SMAppService`, e o `sfltool dumpbtm` pede administrador. Fica só o botão que abre os Ajustes do Sistema, e o tipo "Item de Início" não aparece na lista.
 
 A skill `security-review` não foi usada: a segurança foi a prioridade desta revisão.
+
+## Etapa 13 — Canal 10 · Revisão do Mac e Privacidade
+
+Revisão por um subagente só de leitura, com prioridade para perda de dados e comandos como root.
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| R1 | importante | Histórico do Firefox sobrava nas tabelas de metadados, buscas, downloads e ícones | Corrigido. Tabelas apagadas e `favicons.sqlite` vai para a Lixeira |
+| R2 | importante | Firefox Developer Edition ou Nightly aberto não era percebido | Corrigido |
+| R3 | importante | O teste dos favoritos usava um esquema de brinquedo | Corrigido com colunas, palavras-chave e anotações. O banco de um Firefox de verdade fica com você |
+| R4 | menor | Um arquivo que sumiu depois da varredura fazia a limpeza falhar no meio | Corrigido |
+| R5 | menor | Páginas de palavra-chave dependiam só do `foreign_count` | Corrigido |
+| R6 | menor | Falha no `VACUUM` aparecia como falha da limpeza | Corrigido |
+| R7 | importante | O botão de segurar dos snapshots era conferido fora do executor com senha | Corrigido. O executor deixou de ser público |
+| R8 | importante | Apagar por data atingia snapshots de outros discos, e a falha da listagem virava sucesso | Corrigido com `deletelocalsnapshots /` |
+| R9 | importante | O aviso de Acesso Total ao Disco do Safari não aparecia | Corrigido |
+| R10 | importante | Refazer o banco de fontes não avisava o efeito | Corrigido na nota da tarefa |
+| R11 | menor | As tarefas com senha ficam em andamento juntas e terminam juntas | Aceito: é um pedido de senha só |
+| R12 | menor | Rodar de novo os snapshots desmarcava as outras tarefas | Corrigido |
+| R13 | menor | "Nada vem marcado" continuava na tela depois de marcar | Corrigido o texto |
+
+Os perfis do Safari não são separados: só o padrão é limpo. O "Abrir com" usa `lsregister -gc -f -r`, porque o macOS 27 não tem mais o `-kill`.
+
+A skill `security-review` não foi usada: a segurança foi prioridade desta revisão.

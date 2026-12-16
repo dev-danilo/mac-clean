@@ -38,6 +38,7 @@ Metas da especificação (seção 2.1):
 | 2026-12-16 | Etapa 10 · Discos com um disco de teste | 72 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
 | 2026-12-16 | Etapa 11 · Duplicados, pastas reais sem duplicados | 74 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
 | 2026-12-16 | Etapa 12 · Itens de Início com dois agentes de teste | 75 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
+| 2026-12-16 | Etapa 13 · Revisão do Mac, aba Privacidade | 65 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
 
 Notas:
 

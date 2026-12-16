@@ -386,3 +386,20 @@ Decisões:
 | E12-10 | VoiceOver e teclado na lista | você | ⏳ com você |
 | E12-11 | Memória com o canal aberto, sem vazamentos | script | ✅ 75 MB, 0,0% de CPU, 0 vazamentos |
 | E12-12 | Build sem avisos, `scripts/test.sh` passando, frases traduzidas | script | ✅ |
+
+## Etapa 13 — Canal 10 · Revisão do Mac e Privacidade
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| E13-01 | Oito tarefas, com duração, aviso de senha e DNS e Verificar o disco marcados | auto + manual | ✅ no app |
+| E13-02 | As tarefas com senha vão num só pedido; cancelar a senha marca todas como canceladas | auto | ✅ `TuneUpRunnerTests` |
+| E13-03 | Cada tarefa mostra o resultado, e a que falha pode rodar sozinha de novo | auto + manual | ✅ no app e nos testes. ⏳ com você: rodar de novo uma que falhe |
+| E13-04 | Fontes é recusada com navegador aberto | auto | ✅ `fontsWithBrowser` |
+| E13-05 | Apagar snapshots exige o botão de segurar | auto | ✅ `snapshots` |
+| E13-06 | "Abrir com", Quick Look e Verificar o disco rodam neste Mac | manual | ✅ as três rodaram no app com "Feito" |
+| E13-07 | DNS, Spotlight, memória e snapshots com a senha de verdade | você | ⏳ com você |
+| E13-08 | Privacidade lista navegador, perfil e item; nada marcado; navegador aberto é pulado | auto + manual | ✅ no app: Safari e Brave, nada marcado; `openBrowser` |
+| E13-09 | Favoritos e senhas nunca são tocados; os favoritos do Firefox sobrevivem | auto | ✅ `PrivacyCleanerTests` |
+| E13-10 | Limpeza de um navegador de verdade, e o Safari com Acesso Total ao Disco | você | ⏳ com você. Nenhum dado de navegador real foi apagado |
+| E13-11 | VoiceOver e teclado nas duas abas | você | ⏳ com você |
+| E13-12 | Memória com o canal aberto, sem vazamentos; build sem avisos, testes e traduções | script | ✅ 65 MB, 0,0% de CPU, 0 vazamentos |

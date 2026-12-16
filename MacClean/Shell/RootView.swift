@@ -16,6 +16,8 @@ struct RootView: View {
     @State private var disks = DisksModel()
     @State private var duplicates = DuplicatesModel()
     @State private var startup = StartupModel()
+    @State private var tuneUp = TuneUpModel()
+    @State private var privacy = PrivacyModel()
     @State private var isCompactWindow = false
 
     init() {
@@ -53,6 +55,8 @@ struct RootView: View {
                 DisksChannelView(model: disks)
             case .channel(.loginItems):
                 StartupChannelView(model: startup) { selection = .channel(.leftovers) }
+            case .channel(.tuneUp):
+                TuneUpChannelView(tuneUp: tuneUp, privacy: privacy)
             case .channel(let channel):
                 ChannelPlaceholderView(channel: channel)
             }
@@ -86,6 +90,8 @@ struct RootView: View {
             duplicates.release()
         case .channel(.loginItems):
             startup.release()
+        case .channel(.tuneUp):
+            privacy.release()
         default:
             break
         }

@@ -1,13 +1,12 @@
 import Foundation
 import Synchronization
+import SystemTools
 
 final class SystemFileInspector: FileSystemInspecting {
     private static let volumeKeys: Set<URLResourceKey> = [
         .volumeURLKey, .volumeIsReadOnlyKey, .volumeIsLocalKey, .volumeIsRootFileSystemKey, .volumeIsBrowsableKey,
         .volumeUUIDStringKey
     ]
-
-    private static let timeMachineSuffixes = [".backup", ".previous", ".inprogress"]
 
     private let timeMachineVolumes = Mutex<[String: Bool]>([:])
 
@@ -47,11 +46,7 @@ final class SystemFileInspector: FileSystemInspecting {
         if let known = timeMachineVolumes.withLock({ $0[key] }) {
             return known
         }
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: path)) ?? []
-        let result = names.contains { name in
-            let folded = name.lowercased()
-            return folded == "backups.backupdb" || Self.timeMachineSuffixes.contains { folded.hasSuffix($0) }
-        }
+        let result = TimeMachineVolume.isBackup(root: root)
         timeMachineVolumes.withLock { $0[key] = result }
         return result
     }

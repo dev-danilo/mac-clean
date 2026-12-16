@@ -62,6 +62,8 @@ public struct PermanentDeleteService: Sendable {
             do {
                 try remover.removePermanently(location)
                 return .removed
+            } catch let error as CocoaError where error.code == .fileNoSuchFile && kind == .externalVolumeJunk {
+                return .removed
             } catch {
                 return .failed(error.localizedDescription)
             }
@@ -84,7 +86,7 @@ public struct PermanentDeleteService: Sendable {
                 return true
             }
             let name = item.nameKeys.last ?? ""
-            let isDirectory = (try? location.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory ?? true
+            let isDirectory = (try? location.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory ?? false
             return !isDirectory && (name == ".ds_store" || name.hasPrefix("._"))
         }
     }

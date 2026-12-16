@@ -77,6 +77,17 @@ struct PermanentDeleteServiceTests {
         #expect(sandbox.exists(item) == false)
     }
 
+    @Test("A metadata file that the system already removed does not stop the rest")
+    func vanishedMetadata() async throws {
+        let gone = externalRoot.appending(path: "Junk/._gone")
+        let item = try sandbox.makeFile(externalRoot.appending(path: "Junk/._kept"))
+        let report = try await service().delete(
+            [gone, item].map { RemovalRequest(url: $0, allocatedSize: 8) }, kind: .externalVolumeJunk, confirmation: held([gone, item])
+        )
+        #expect(report.entries.map(\.outcome) == [.removed, .removed])
+        #expect(sandbox.exists(item) == false)
+    }
+
     @Test("A short hold deletes nothing")
     func shortHold() async throws {
         let item = try sandbox.makeFile(sandbox.userTrash.appending(path: "old.zip"))

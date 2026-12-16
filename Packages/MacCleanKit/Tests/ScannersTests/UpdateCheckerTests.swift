@@ -111,7 +111,11 @@ struct UpdateCheckerTests {
 
     @Test("A test app is updated from a local appcast")
     func appcastToInstall() async throws {
-        let base = URL.cachesDirectory.appending(path: "MacCleanTests-\(UUID().uuidString)", directoryHint: .isDirectory)
+        let temporary = FileManager.default.temporaryDirectory.appending(path: "UpdateInstall-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: true)
+        let resolved = try #require(realpath(temporary.path(percentEncoded: false), nil))
+        defer { free(resolved) }
+        let base = URL(filePath: String(cString: resolved), directoryHint: .isDirectory)
         defer { try? FileManager.default.removeItem(at: base) }
         defer { try? FileManager.default.removeItem(at: root) }
         let installed = try app("sample", version: "1.0", info: ["SUFeedURL": "https://example.com/appcast.xml"])
@@ -134,7 +138,11 @@ struct UpdateCheckerTests {
         let update = try #require(found.first)
         let server = LocalServer(package: package, trashFolder: base.appending(path: "Trash"))
         let policy = RemovalPolicy(
-            pathGuard: PathGuard(environment: .current(appBundle: base.appending(path: "MacClean.app"), bundleIdentifier: "local.macclean")),
+            pathGuard: PathGuard(environment: GuardEnvironment(
+                homeDirectory: base.appending(path: "Users/me", directoryHint: .isDirectory),
+                usersDirectory: base.appending(path: "Users", directoryHint: .isDirectory),
+                appBundle: base.appending(path: "MacClean.app"), bundleIdentifier: "local.macclean", temporaryDirectories: [base]
+            )),
             protectedItems: try ProtectedItemsStore(fileURL: base.appending(path: "protected.json"))
         )
         let installer = UpdateInstaller(policy: policy, downloader: server, verifier: server, runner: server, remover: server)
@@ -145,6 +153,21 @@ struct UpdateCheckerTests {
         let values = try PropertyListSerialization.propertyList(from: info, format: nil) as? [String: Any]
         #expect(values?["CFBundleShortVersionString"] as? String == "2.0")
         #expect(FileManager.default.fileExists(atPath: base.appending(path: "Trash/sample.app").path(percentEncoded: false)))
+    }
+
+    @Test("A cask that Homebrew installed only points to the website")
+    func brewManaged() async throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root.appending(path: "Caskroom/tool"), withIntermediateDirectories: true)
+        let fetcher = Responses(bodies: ["https://formulae.brew.sh/api/cask.json": """
+        [{"token":"tool","version":"2.0","url":"https://example.com/tool.dmg","sha256":"ab","homepage":"https://example.com",
+          "artifacts":[{"app":["tool.app"]}]}]
+        """])
+        var source = HomebrewSource(cacheFolder: root.appending(path: "cache"), fetcher: fetcher)
+        source.caskrooms = [root.appending(path: "Caskroom")]
+        let release = await source.releases(forAppNames: ["tool.app"])["tool.app"]
+        #expect(release?.package == nil)
+        #expect(release?.page?.host() == "example.com")
     }
 
     @Test("Apple apps and MacClean itself are not checked")

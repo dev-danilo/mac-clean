@@ -22,8 +22,6 @@ enum GuardRuleBook {
     static func rules(for environment: GuardEnvironment) -> [GuardRule] {
         let home = environment.homeDirectory
         let library = home.appending(path: "Library")
-        let containers = library.appending(path: "Containers")
-        let mailContainer = containers.appending(path: "com.apple.mail")
         let identifier = environment.bundleIdentifier
 
         let ownApp = [
@@ -37,6 +35,34 @@ enum GuardRuleBook {
             rule(library.appending(path: "Containers/\(identifier)"), .ownApp),
             rule(library.appending(path: "Logs/\(identifier)"), .ownApp)
         ]
+
+        let homeFolders = [rule(home, .userFolder, .folder)]
+            + userFolders.map { rule(home.appending(path: $0), .userFolder, .folder) }
+            + [rule(library, .userFolder, .folderAndChildren)]
+
+        let timeMachine = timeMachineMounts.map { rule(URL(filePath: $0), .timeMachine) }
+
+        let system = [
+            rule(URL(filePath: "/Library"), .system, .folderAndChildren),
+            rule(URL(filePath: "/Applications"), .system, .folder),
+            rule(URL(filePath: "/Applications/Utilities"), .system, .folder),
+            rule(URL(filePath: "/Volumes"), .system, .folder)
+        ] + systemLibraryTrees.map { rule(URL(filePath: "/Library/\($0)"), .system) }
+
+        let otherUsers = [rule(environment.usersDirectory, .otherUser, tree(except: [home]))]
+
+        let rootExceptions = [
+            URL(filePath: "/Applications"), URL(filePath: "/Library"), URL(filePath: "/Volumes"), environment.usersDirectory
+        ] + environment.temporaryDirectories
+        let root = [rule(URL(filePath: "/"), .system, tree(except: rootExceptions))]
+
+        return ownApp + dataRules(home: home, temporaryDirectories: environment.temporaryDirectories) + homeFolders + timeMachine + system + otherUsers + root
+    }
+
+    static func dataRules(home: URL, temporaryDirectories: [URL] = []) -> [GuardRule] {
+        let library = home.appending(path: "Library")
+        let containers = library.appending(path: "Containers")
+        let mailContainer = containers.appending(path: "com.apple.mail")
 
         let personalData = [
             rule(library.appending(path: "Keychains"), .keychains),
@@ -67,31 +93,11 @@ enum GuardRuleBook {
         }
 
         let serviceRoots = ["Caches", "Containers", "Group Containers", "Application Support"].map { library.appending(path: $0) }
-            + environment.temporaryDirectories
+            + temporaryDirectories
         let caches = [rule(library.appending(path: "HomeKit"), .appleCache)]
             + serviceRoots.map { rule($0, .appleCache, .childrenNamed(appleServiceData)) }
 
-        let homeFolders = [rule(home, .userFolder, .folder)]
-            + userFolders.map { rule(home.appending(path: $0), .userFolder, .folder) }
-            + [rule(library, .userFolder, .folderAndChildren)]
-
-        let timeMachine = timeMachineMounts.map { rule(URL(filePath: $0), .timeMachine) }
-
-        let system = [
-            rule(URL(filePath: "/Library"), .system, .folderAndChildren),
-            rule(URL(filePath: "/Applications"), .system, .folder),
-            rule(URL(filePath: "/Applications/Utilities"), .system, .folder),
-            rule(URL(filePath: "/Volumes"), .system, .folder)
-        ] + systemLibraryTrees.map { rule(URL(filePath: "/Library/\($0)"), .system) }
-
-        let otherUsers = [rule(environment.usersDirectory, .otherUser, tree(except: [home]))]
-
-        let rootExceptions = [
-            URL(filePath: "/Applications"), URL(filePath: "/Library"), URL(filePath: "/Volumes"), environment.usersDirectory
-        ] + environment.temporaryDirectories
-        let root = [rule(URL(filePath: "/"), .system, tree(except: rootExceptions))]
-
-        return ownApp + personalData + linkedData + caches + homeFolders + timeMachine + system + otherUsers + root
+        return personalData + linkedData + caches
     }
 
     private static func rule(_ url: URL, _ reason: GuardReason, _ scope: GuardRule.Scope = .tree(except: [])) -> GuardRule {

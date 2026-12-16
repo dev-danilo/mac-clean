@@ -31,6 +31,7 @@ final class SpaceLensModel {
     private(set) var locked: Set<String> = []
     @ObservationIgnored private var policy: RemovalPolicy?
     @ObservationIgnored private var identities: [[String]: ItemIdentity] = [:]
+    @ObservationIgnored private var rootIdentity: ItemIdentity?
     private(set) var isScanning = false
     private(set) var lastScan: (date: Date, duration: Duration)?
     private(set) var failedRoot: URL?
@@ -91,6 +92,7 @@ final class SpaceLensModel {
         isScanning = true
         let root = volume.url
         let focus = focus
+        rootIdentity = ItemIdentity(of: root)
         scanTask = Task {
             let started = ContinuousClock.now
             let (partials, continuation) = AsyncStream.makeStream(of: SpaceMap.self, bufferingPolicy: .bufferingNewest(1))
@@ -127,7 +129,9 @@ final class SpaceLensModel {
             marks.unmark(trail)
             return
         }
-        guard let policy, policy.screen(url(of: trail)) == nil, let identity = ItemIdentity(of: url(of: trail)) else { return }
+        guard let policy, policy.screen(url(of: trail)) == nil, let identity = ItemIdentity(of: url(of: trail)),
+              rootIdentity.map(identity.isOnSameVolume) == true
+        else { return }
         identities[trail] = identity
         marks.mark(trail, size: size)
     }

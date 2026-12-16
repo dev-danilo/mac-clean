@@ -121,15 +121,13 @@ public struct PathGuard: Sendable {
         case "system":
             return .system
         case "users":
-            guard parts.count > 3, parts[2] == "library" else { return parts.count > 3 ? nil : .otherUser }
-            return Self.otherDiskLibraryFolders[parts[3]]
+            guard parts.count > 3 else { return .otherUser }
+            let name = NormalizedPath.components(of: path.path).dropFirst(root.nameKeys.count + 1).first ?? parts[1]
+            let rules = GuardRuleBook.dataRules(home: root.url.appending(path: "Users/\(name)"))
+            let rule = rules.first { $0.covers(path) } ?? rules.first { $0.isTakenAlong(byRemoving: path) }
+            return rule?.reason
         default:
             return nil
         }
     }
-
-    private static let otherDiskLibraryFolders: [String: GuardReason] = [
-        "keychains": .keychains, "mail": .mail, "messages": .messages, "photos": .photos,
-        "mobile documents": .iCloudDrive, "cloudstorage": .cloudStorage
-    ]
 }

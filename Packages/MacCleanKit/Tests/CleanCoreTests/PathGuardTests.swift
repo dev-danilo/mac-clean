@@ -317,7 +317,11 @@ struct PathGuardTests {
         ("/Volumes/Ext/Users/bob/Library", .otherUser),
         ("/Volumes/Ext/Users/bob/Library/Messages/chat.db", .messages),
         ("/Volumes/Ext/Users/bob/Library/Mail", .mail),
-        ("/Volumes/Ext/Users/bob/Library/Keychains", .keychains)
+        ("/Volumes/Ext/Users/bob/Library/Keychains", .keychains),
+        ("/Volumes/Ext/Users/bob/Library/Containers", .mail),
+        ("/Volumes/Ext/Users/bob/Library/Containers/com.apple.MobileSMS/Data", .messages),
+        ("/Volumes/Ext/Users/bob/Library/Group Containers/group.com.apple.messages", .messages),
+        ("/Volumes/Ext/Users/bob/Library/Caches/CloudKit", .appleCache)
     ])
     func refusesDataOnOtherDisks(path: String, reason: GuardReason) {
         let inspector = FakeInspector(volumes: [FakeInspector.volume("/Volumes/Ext")])

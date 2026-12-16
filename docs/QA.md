@@ -403,3 +403,18 @@ Decisões:
 | E13-10 | Limpeza de um navegador de verdade, e o Safari com Acesso Total ao Disco | você | ⏳ com você. Nenhum dado de navegador real foi apagado |
 | E13-11 | VoiceOver e teclado nas duas abas | você | ⏳ com você |
 | E13-12 | Memória com o canal aberto, sem vazamentos; build sem avisos, testes e traduções | script | ✅ 65 MB, 0,0% de CPU, 0 vazamentos |
+
+## Etapa 14 — Canal 07 · Atualizador de apps
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| E14-01 | Cada fonte (Sparkle, App Store, Homebrew, Electron) é lida de respostas de exemplo | auto | ✅ `UpdateCheckerTests` |
+| E14-02 | Só versão mais nova aparece; versão ignorada some para sempre | auto | ✅ versão: `sources` e `versions`. ⏳ com você: ignorar uma versão no app |
+| E14-03 | Um app de teste com appcast local é atualizado e a versão antiga vai para a Lixeira | auto | ✅ `appcastToInstall`, com Gatekeeper e assinatura substituídos |
+| E14-04 | Pacote com outra assinatura, outro bundle ID, soma errada ou recusado pelo Gatekeeper não é instalado | auto | ✅ `UpdateInstallerTests`, com um pacote de outra assinatura no verificador real |
+| E14-05 | App aberto não é trocado; só HTTPS; app da Apple e o próprio app ficam de fora | auto | ✅ `openAndPlainHTTP` e `excluded` |
+| E14-06 | Lista real deste Mac, com pico de memória do JSON do Homebrew | manual + script | ⚠️ 5 atualizações achadas; 120 MB depois da consulta e 184 MB de pico, pelo catálogo de 20 MB do Homebrew |
+| E14-07 | Atualizar um app de verdade | você | ⏳ com você. Nenhum app real foi atualizado |
+| E14-08 | App da App Store abre a página certa | você | ⏳ com você |
+| E14-09 | VoiceOver e teclado | você | ⏳ com você |
+| E14-10 | Memória com o canal aberto, sem vazamentos; build sem avisos, testes e traduções | script | ⚠️ 0,0% de CPU e 0 vazamentos; memória acima da meta de 80 MB |

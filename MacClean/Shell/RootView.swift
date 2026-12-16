@@ -18,6 +18,7 @@ struct RootView: View {
     @State private var startup = StartupModel()
     @State private var tuneUp = TuneUpModel()
     @State private var privacy = PrivacyModel()
+    @State private var updater = UpdaterModel()
     @State private var isCompactWindow = false
 
     init() {
@@ -57,8 +58,8 @@ struct RootView: View {
                 StartupChannelView(model: startup) { selection = .channel(.leftovers) }
             case .channel(.tuneUp):
                 TuneUpChannelView(tuneUp: tuneUp, privacy: privacy)
-            case .channel(let channel):
-                ChannelPlaceholderView(channel: channel)
+            case .channel(.appUpdater):
+                UpdaterChannelView(model: updater)
             }
         }
         .frame(minWidth: 640, minHeight: 480)
@@ -92,6 +93,8 @@ struct RootView: View {
             startup.release()
         case .channel(.tuneUp):
             privacy.release()
+        case .channel(.appUpdater):
+            updater.release()
         default:
             break
         }

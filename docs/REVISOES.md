@@ -479,3 +479,24 @@ Decisões:
 1. O app de teste não é notarizado, então o Gatekeeper é substituído nos testes. No app ele roda com `spctl --assess`.
 2. App sem equipe de desenvolvedor (assinatura própria ou ad hoc) não é atualizado por aqui.
 3. O alerta de atualizações na barra de menus fica para a Etapa 16.
+
+## Fase QA-C — Marco C inteiro
+
+`security-review` sobre o diff `688972d..main`: nenhuma vulnerabilidade de alta confiança. Observação não confirmada: `ditto` e `hdiutil` abrem o download antes da conferência de assinatura, e alguns pacotes não têm soma.
+
+`code-review` nos eixos de padrões e de spec, com a passada de simplificação junto.
+
+| # | Achado | Decisão |
+|---|---|---|
+| Q1 | A segurança da remoção de duplicados vivia no app, sem teste | Corrigido: `DuplicateRemoval` em Scanners, com teste |
+| Q2 | Itens de Início reconheciam a Apple só pelo prefixo | Corrigido: a mesma regra dos apps |
+| Q3 | Conferência de itens alterados era quadrática | Corrigido |
+| Q4 | Cask instalado pelo Homebrew seria trocado por fora | Corrigido: só oferece o site |
+| Q5 | Falha na consulta do Homebrew repetia a cada vez | Corrigido |
+| Q6 | Sem tecla P nas Fotos parecidas | Corrigido. ⏳ com você: conferir no teclado |
+| Q7 | O cache do Homebrew é gravado dentro de Scanners | Aceito: é só o cache do próprio app |
+| Q8 | Atualizador e Revisão não têm o inspetor com o botão principal (§4.2) | Aberto |
+| Q9 | A limpeza de privacidade não mostra tamanho nem tela de conclusão (§4.3) | Aberto |
+| Q10 | Notas de versão embutidas no appcast e as do Homebrew não aparecem | Aberto |
+| Q11 | O seletor de disco não lista todos os volumes do canal Discos (§11) | Aberto |
+| Q12 | Repetições apontadas: visibilidade pela política, fila com limite, `lstat`, miniaturas, `zip` dos tipos de privacidade | Aberto, para o ajuste antes da auditoria |

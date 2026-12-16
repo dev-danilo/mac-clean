@@ -116,7 +116,7 @@ struct UpdateInstallerTests {
         #expect(trashed.isEmpty)
     }
 
-    @Test("A package signed by another identity is refused by the real verifier")
+    @Test("An app without a developer team is not updated by the real verifier")
     func realVerifier() async throws {
         try await sign(installed)
         try await pack(version: "2.0", signing: true)
@@ -164,11 +164,24 @@ struct UpdateInstallerTests {
         #expect(try version(of: installed) == "1.0")
     }
 
-    @Test("The real verifier accepts the same signed code and refuses another")
-    func verifier() throws {
+    private static let signedApps = ["Obsidian", "Bitwarden", "Discord", "Brave Browser"]
+        .map { URL(filePath: "/Applications/\($0).app") }
+        .filter { FileManager.default.fileExists(atPath: $0.path(percentEncoded: false)) }
+
+    @Test("The real verifier tells two developers apart", .enabled(if: signedApps.count >= 2))
+    func developers() throws {
         let verifier = CodeSignatureVerifier()
-        let safari = URL(filePath: "/System/Applications/Calculator.app")
-        #expect(verifier.isSameSigner(safari, as: safari))
-        #expect(!verifier.isSameSigner(URL(filePath: "/System/Applications/Chess.app"), as: safari))
+        let first = try #require(Self.signedApps.first)
+        let second = try #require(Self.signedApps.dropFirst().first)
+        #expect(verifier.isSameSigner(first, as: first))
+        #expect(!verifier.isSameSigner(second, as: first))
+    }
+
+    @Test("The real verifier accepts Apple code against itself only")
+    func apple() {
+        let verifier = CodeSignatureVerifier()
+        let calculator = URL(filePath: "/System/Applications/Calculator.app")
+        #expect(verifier.isSameSigner(calculator, as: calculator))
+        #expect(!verifier.isSameSigner(URL(filePath: "/System/Applications/Chess.app"), as: calculator))
     }
 }

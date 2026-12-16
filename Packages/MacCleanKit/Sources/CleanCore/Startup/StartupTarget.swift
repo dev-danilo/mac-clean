@@ -15,7 +15,7 @@ public struct StartupTarget: Hashable, Sendable {
     }
 
     var isApple: Bool {
-        [label, plist.lastPathComponent].compactMap(\.self).contains { $0.lowercased().hasPrefix("com.apple.") }
+        [label, plist.lastPathComponent].compactMap(\.self).contains(where: AppleIdentifier.matches)
     }
 
     var serviceLabel: String? {

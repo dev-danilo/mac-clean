@@ -1,4 +1,5 @@
 import Foundation
+import SystemTools
 
 public struct InstalledApp: Hashable, Identifiable, Sendable {
     public enum Origin: Sendable {

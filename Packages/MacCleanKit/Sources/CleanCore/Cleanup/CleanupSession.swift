@@ -91,8 +91,16 @@ public final class CleanupSession: Identifiable {
             let progress: @Sendable (RemovalProgress) -> Void = { value in
                 continuation.yield(RemovalProgress(completed: offset + value.completed, total: total, current: value.current))
             }
-            let applicable = step.requests.filter(plan.stillApplies)
-            entries += step.requests.filter { !applicable.contains($0) }.entries(with: .changedSinceScan)
+            var applicable: [RemovalRequest] = []
+            var changed: [RemovalRequest] = []
+            for request in step.requests {
+                if plan.stillApplies(request) {
+                    applicable.append(request)
+                } else {
+                    changed.append(request)
+                }
+            }
+            entries += changed.entries(with: .changedSinceScan)
             guard !applicable.isEmpty else {
                 isBlocked = step.isPrerequisite
                 continue

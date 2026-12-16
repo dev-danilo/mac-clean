@@ -115,6 +115,11 @@ struct DuplicatesChannelView: View {
             .onTapGesture(count: 2) {
                 previewURL = photo.file.url
             }
+            .focusable()
+            .onKeyPress("p") {
+                protect([model.tree.key(of: node)])
+                return .handled
+            }
             .accessibilityAction(named: Text("Quick Look")) {
                 previewURL = photo.file.url
             }

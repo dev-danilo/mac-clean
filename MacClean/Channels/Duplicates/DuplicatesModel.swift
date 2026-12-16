@@ -134,35 +134,15 @@ final class DuplicatesModel {
     func startCleanup(with services: CleanupServices?) {
         guard let services else { return }
         let chosen = Dictionary(tree.removalRequests.map { ($0.url, $0) }, uniquingKeysWith: { first, _ in first })
-        var requests: [RemovalRequest] = []
-        var changed = 0
-        for group in groups {
-            let victims = group.dropFirst().filter { chosen[$0.file.url] != nil }
-            guard !victims.isEmpty else { continue }
-            guard let kept = group.first, kept.file.isUnchanged else {
-                changed += victims.count
-                continue
-            }
-            for victim in victims {
-                if victim.file.isUnchanged, let request = chosen[victim.file.url] {
-                    requests.append(request)
-                } else {
-                    changed += 1
-                }
-            }
-        }
-        guard changed == 0 else {
-            errorMessage = String(localized: "\(changed) files changed after the scan, so nothing was removed. Check the new list.")
+        let removal = DuplicateRemoval(groups: groups.map { $0.map(\.file) }, chosen: Set(chosen.keys))
+        guard removal.changed == 0 else {
+            errorMessage = String(localized: "\(removal.changed) files changed after the scan, so nothing was removed. Check the new list.")
             scan()
             return
         }
-        let originals = Dictionary(
-            groups.flatMap { group in group.dropFirst().map { ($0.file.url, [group[0].file, $0.file]) } },
-            uniquingKeysWith: { first, _ in first }
-        )
         session = CleanupSession(
-            plan: CleanupPlan(requests: requests, destination: .trash, channel: .duplicates) { request in
-                originals[request.url]?.allSatisfy(\.isUnchanged) == true
+            plan: CleanupPlan(requests: removal.victims.compactMap { chosen[$0] }, destination: .trash, channel: .duplicates) {
+                removal.stillApplies(to: $0.url)
             },
             services: services
         )

@@ -427,14 +427,14 @@ Rodada em 2026-12-16 sobre o build Release, só a parte que não depende de voc�
 |---|---|---|---|
 | QAC-01 | Regressão: `scripts/test.sh` e build sem avisos | script | ✅ |
 | QAC-02 | Os 12 canais abertos em sequência: CPU parada e vazamentos | script | ✅ 0,0% e 0 vazamentos em todos |
-| QAC-03 | Memória com a janela aberta, meta de 80 MB | script | ⚠️ 90 a 149 MB ao passar por todos os canais; 255 MB de pico |
+| QAC-03 | Memória com a janela aberta, meta de 80 MB | script | ⚠️ 90 a 149 MB ao passar por todos os canais; 255 MB de pico. Atualizador depois do índice de casks: 67 MB com cache, 171 MB na primeira consulta do dia |
 | QAC-04 | Disco de teste: limpar, ejetar e app segurando arquivo | Etapa 10 | ✅ sem mudança desde a Etapa 10. ⏳ com você: pendrive de verdade |
 | QAC-05 | Duplicados e Fotos parecidas com cópias conhecidas | Etapa 11 | ✅ testes. ⏳ com você: fotos reais |
 | QAC-06 | Itens de Início: desligar e religar um agente de teste | Etapa 12 | ✅ |
 | QAC-07 | Revisão do Mac em lote com um só pedido de senha, e cancelar a senha | auto + você | ✅ testes. ⏳ com você: com a senha de verdade |
 | QAC-08 | Atualizador com appcast local e pacote de outra assinatura | auto | ✅ |
-| QAC-09 | Fotos parecidas com 10 mil fotos (achado C10) e leitura fora do pool cooperativo (C11) | | ⏳ não feito |
-| QAC-10 | Revisão de código e `simplify` do marco inteiro, e `security-review` | | ⏳ não feito; houve revisão por etapa |
+| QAC-09 | Fotos parecidas com 10 mil fotos (C10) e leitura fora do pool cooperativo (C11) | `walker-bench photos` | ✅ 10 mil fotos sintéticas: 23 s e pico de 158 MB. C11 aceito: no máximo 3 leituras por vez |
+| QAC-10 | Revisão de código com simplificação do marco inteiro, e `security-review` | subagentes | ✅ ver REVISOES.md; Q8 a Q12 em aberto |
 | QAC-11 | Acessibilidade e idiomas nas telas do marco | você | ⏳ com você |
 
 A memória acima da meta precisa de uma etapa de ajuste antes da auditoria final.

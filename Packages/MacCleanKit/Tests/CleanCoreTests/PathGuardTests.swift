@@ -310,6 +310,38 @@ struct PathGuardTests {
         #expect(sandbox.pathGuard(inspector).verdict(for: URL(filePath: "/Volumes/Recovery/staging")) == .refused(.system))
     }
 
+    @Test("Refuses system and personal data on another disk", arguments: [
+        ("/Volumes/Ext/System/Library", GuardReason.system),
+        ("/Volumes/Ext/Users", .otherUser),
+        ("/Volumes/Ext/Users/bob", .otherUser),
+        ("/Volumes/Ext/Users/bob/Library", .otherUser),
+        ("/Volumes/Ext/Users/bob/Library/Messages/chat.db", .messages),
+        ("/Volumes/Ext/Users/bob/Library/Mail", .mail),
+        ("/Volumes/Ext/Users/bob/Library/Keychains", .keychains),
+        ("/Volumes/Ext/Users/bob/Library/Containers", .mail),
+        ("/Volumes/Ext/Users/bob/Library/Containers/com.apple.MobileSMS/Data", .messages),
+        ("/Volumes/Ext/Users/bob/Library/Group Containers/group.com.apple.messages", .messages),
+        ("/Volumes/Ext/Users/bob/Library/Caches/CloudKit", .appleCache)
+    ])
+    func refusesDataOnOtherDisks(path: String, reason: GuardReason) {
+        let inspector = FakeInspector(volumes: [FakeInspector.volume("/Volumes/Ext")])
+        #expect(sandbox.pathGuard(inspector).verdict(for: URL(filePath: path)) == .refused(reason))
+    }
+
+    @Test("Allows ordinary user files on another disk")
+    func allowsUserFilesOnOtherDisks() {
+        let inspector = FakeInspector(volumes: [FakeInspector.volume("/Volumes/Ext")])
+        let path = "/Volumes/Ext/Users/bob/Downloads/old.dmg"
+        #expect(sandbox.pathGuard(inspector).verdict(for: URL(filePath: path)).allowedPath == path)
+    }
+
+    @Test("Protects the destination of a linked data folder")
+    func refusesLinkedDataDestination() throws {
+        let real = try sandbox.makeFolder(sandbox.url("Elsewhere/Messages"))
+        try sandbox.makeSymlink(sandbox.home("Library/Messages"), to: real)
+        #expect(sandbox.pathGuard().verdict(for: real) == .refused(.messages))
+    }
+
     @Test("Refuses a relative path")
     func refusesRelativePaths() {
         let relative = URL(filePath: "Library/Caches/com.example.app", relativeTo: sandbox.home)

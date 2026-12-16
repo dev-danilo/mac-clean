@@ -1,10 +1,10 @@
 struct ProgressThrottle {
-    static let interval = Duration.milliseconds(100)
+    var interval = Duration.milliseconds(100)
 
     private var lastEmission: ContinuousClock.Instant?
 
     mutating func shouldEmit(at now: ContinuousClock.Instant = .now) -> Bool {
-        if let lastEmission, now - lastEmission < Self.interval {
+        if let lastEmission, now - lastEmission < interval {
             return false
         }
         lastEmission = now

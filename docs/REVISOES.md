@@ -327,3 +327,23 @@ Revisão com a skill `code-review` (Padrões e Spec em paralelo) e com a `securi
 | T5 | menor | Duplicação entre `TrashModel` e `LargeFilesModel` (varredura, limpeza, barra de ferramentas) e `ScanVolume` da pasta pessoal montado 3 vezes | Anotado para a próxima limpeza de estrutura |
 | T6 | menor | Data na Lixeira cai para a modificação quando falta `addedToDirectoryDate` | Mantido |
 | T7 | segurança | Nenhum achado. Esvaziar passa pelo `DeletionConfirmation` (URLs exatas, uso único, 120 s, 1500 ms de segurar) e pelo `isEligible(.trashContents)` (só filhos diretos da Lixeira do usuário ou `/.Trashes/<uid>`). Links simbólicos são julgados como link, não pelo alvo | Fechado |
+
+## Etapa 9 — Canal 02 · Space Lens
+
+Revisão com a skill `code-review` (Padrões e Spec em paralelo), com o eixo de segurança da remoção junto do de Spec.
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| L1 | bloqueante | Em outro disco (backup de um Mac antigo), `System` e Mail, Mensagens e Chaves de `Users/*` podiam ir para a Lixeira | Corrigido na guarda, com testes. A primeira correção deixava passar `Containers` e `Group Containers`; agora a regra de outro disco usa a mesma lista da pasta pessoal |
+| L2 | importante | `~/Library/Messages` ou `Mail` como link simbólico: o destino não era protegido | Corrigido na guarda, com teste |
+| L3 | importante | Item trocado por outro de mesmo nome (ou outro cartão com o mesmo nome) era removido | Corrigido em parte. A identidade é guardada ao marcar e conferida no Remover, e item de outro volume não é marcado. Fica a troca no mesmo volume entre a varredura e a marcação (vai para a Lixeira, recuperável) |
+| L4 | importante | Clicar no arco de um pacote abria um mapa vazio | Corrigido, com teste |
+| L5 | importante | Proteger com P não atualizava o cadeado, e a guarda rodava `realpath` no corpo da view | Corrigido. Os bloqueados são calculados quando o mapa muda |
+| L6 | menor | Pasta sem permissão e de tamanho zero sumia do mapa | Corrigido |
+| L7 | menor | Aumentar Contraste não mudava os anéis | Corrigido |
+| L8 | menor | A especificação 3.3 diz que o item protegido some das varreduras; no Space Lens ele aparece com cadeado | Mantido: o mapa mede o espaço, e tirar o item mudaria os totais |
+| L9 | menor | `SpaceTree.remove` escreve no armazenamento compartilhado de uma `struct` `@unchecked Sendable` | Anotado. Só a thread principal chama, depois da varredura |
+| L10 | menor | `map(at:)` ordena todos os filhos na thread principal | Anotado para a Fase QA-B |
+| L11 | menor | Duplicação com Grandes (barra de ferramentas, subtítulo, nome do disco) e o caminho como `[String]` | Anotado junto com T5 |
+| L12 | menor | T2 da Etapa 8 (estado de erro): o Space Lens tem; Lixeira e Grandes continuam sem | Anotado para a Fase QA-B |
+| L13 | segurança | `security-review` de `main..HEAD`, depois das correções na guarda | Nenhum achado alto ou médio |

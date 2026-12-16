@@ -5,6 +5,7 @@ struct SpaceTreeNode: Sendable {
         static let package = Flags(rawValue: 1 << 0)
         static let inaccessible = Flags(rawValue: 1 << 1)
         static let otherVolume = Flags(rawValue: 1 << 2)
+        static let removed = Flags(rawValue: 1 << 3)
     }
 
     var size: UInt64

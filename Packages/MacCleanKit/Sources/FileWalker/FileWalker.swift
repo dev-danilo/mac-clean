@@ -61,15 +61,24 @@ public struct FileWalker: Sendable {
     }
 
     @concurrent
-    public func spaceTree(of root: URL, progress: @Sendable (WalkProgress) -> Void = { _ in }) async throws -> SpaceTree {
+    public func spaceTree(
+        of root: URL,
+        progress: @Sendable (WalkProgress) -> Void = { _ in },
+        focus: @Sendable () -> [String] = { [] },
+        partial: (@Sendable (SpaceMap) -> Void)? = nil
+    ) async throws -> SpaceTree {
         let item = try RootItem(path: root.path(percentEncoded: false)).directory()
         let builder = SpaceTreeBuilder(rootName: root.lastPathComponent, rootSize: item.allocatedSize)
         var traversal = Traversal<SpaceTreeBuilder.Token>(options: options, root: item)
+        var throttle = ProgressThrottle(interval: .milliseconds(500))
         try await traversal.run(root: item.path, token: .root, progress: progress) { traversal, listing, directory in
             builder.add(listing, of: directory, traversal: &traversal)
+            if let partial, throttle.shouldEmit() {
+                partial(builder.tree(rootURL: root, summary: traversal.summary).map(at: focus()))
+            }
         } failed: { directory in
             builder.markInaccessible(directory.token)
         }
-        return builder.finish(rootURL: root, summary: traversal.summary)
+        return builder.tree(rootURL: root, summary: traversal.summary)
     }
 }

@@ -12,6 +12,7 @@ struct RootView: View {
     @State private var home: HomeModel
     @State private var trash = TrashModel()
     @State private var largeFiles = LargeFilesModel()
+    @State private var spaceLens = SpaceLensModel()
     @State private var isCompactWindow = false
 
     init() {
@@ -37,6 +38,8 @@ struct RootView: View {
                 LeftoversChannelView(model: leftovers)
             case .channel(.trash):
                 TrashChannelView(model: trash)
+            case .channel(.spaceLens):
+                SpaceLensChannelView(model: spaceLens)
             case .channel(.largeAndOld):
                 LargeFilesChannelView(model: largeFiles)
             case .channel(.uninstaller):
@@ -52,13 +55,18 @@ struct RootView: View {
         .focusedSceneValue(\.sidebarSelection, $selection)
         .onChange(of: visibleSelection) { old, _ in release(old) }
         .onAppear(perform: ActivationPolicy.showInDock)
-        .onDisappear(perform: ActivationPolicy.hideFromDock)
+        .onDisappear {
+            spaceLens.scheduleRelease()
+            ActivationPolicy.hideFromDock()
+        }
     }
 
     private func release(_ destination: SidebarDestination) {
         switch destination {
         case .channel(.largeAndOld):
             largeFiles.release()
+        case .channel(.spaceLens):
+            spaceLens.scheduleRelease()
         case .channel(.trash):
             trash.release()
         case .channel(.uninstaller):

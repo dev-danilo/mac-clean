@@ -8,6 +8,8 @@ struct CandidateCollector: Sendable {
         "sparsebundle", "theater", "xcodeproj", "xcworkspace"
     ])
 
+    private static let trashFolders: Set<String> = [".Trash", ".Trashes"]
+
     let roots: [URL]
     let includesDependencies: Bool
     let isVisible: @Sendable (URL) -> Bool
@@ -25,6 +27,7 @@ struct CandidateCollector: Sendable {
         for root in roots {
             guard (try? root.checkResourceIsReachable()) == true else { continue }
             let start = root.resolvingSymlinksInPath()
+            guard Self.trashFolders.isDisjoint(with: start.pathComponents) else { continue }
             let search = try await walker.files(under: start, scope: scope) { $0.kind == .file && $0.logicalSize >= floor }
             for file in search.files where !file.isPackage && accepts(file.url) {
                 try Task.checkCancellation()

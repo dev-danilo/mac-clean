@@ -80,6 +80,16 @@ struct DuplicateTests {
         #expect(found.isEmpty)
     }
 
+    @Test("A copy in the Trash never counts, even when the Trash is added as a folder")
+    func trash() async throws {
+        _ = try write(".Trash/a.bin", content())
+        _ = try write("Downloads/a.bin", content())
+
+        let found = try await scan(["Downloads", ".Trash"])
+
+        #expect(found.isEmpty)
+    }
+
     @Test("Hard links and overlapping folders count a file once")
     func countedOnce() async throws {
         let file = try write("Documents/sub/a.bin", content())

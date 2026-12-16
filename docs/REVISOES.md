@@ -405,3 +405,6 @@ Revisão por um subagente só de leitura, com prioridade para perda de dados.
 | C10 | menor | Fotos parecidas comparam com um representante por grupo, em O(n·g), sem medição com 10 mil fotos | Anotado para a Fase QA-C |
 | C11 | menor | Leitura e decodificação bloqueiam threads do pool cooperativo | Anotado para a Fase QA-C |
 | C12 | menor | `.venv` nunca entra, mesmo com as dependências ligadas | Anotado |
+| C13 | segurança | Com a Lixeira adicionada como pasta, a cópia que fica podia ser a que está na Lixeira | Corrigido depois do merge, com teste |
+
+Passagem de segurança feita por mim depois do merge, sobre o diff da etapa: a remoção passa pela `RemovalPolicy`, a leitura usa `O_NOFOLLOW`, o mesmo inode não vira par e arquivo não baixado do iCloud fica de fora. A skill `security-review` não foi usada. Um único achado, o C13.

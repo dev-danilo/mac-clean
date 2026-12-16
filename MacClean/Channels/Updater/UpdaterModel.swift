@@ -1,0 +1,121 @@
+import AppKit
+import CleanCore
+import Foundation
+import Observation
+import Scanners
+import SystemTools
+
+enum UpdateStatus: Equatable {
+    case installing
+    case installed
+    case failed(UpdateError)
+}
+
+@Observable
+final class UpdaterModel {
+    private(set) var updates: [AppUpdate] = []
+    private(set) var statuses: [URL: UpdateStatus] = [:]
+    private(set) var isChecking = false
+    private(set) var hasChecked = false
+    private(set) var isUpdatingAll = false
+    var showsError = false
+    private(set) var errorMessage: String? {
+        didSet { showsError = errorMessage != nil }
+    }
+    private let ignored = IgnoredUpdatesStore(fileURL: AppServices.supportFolder.appending(path: "ignored-updates.json"))
+
+    var installable: [AppUpdate] {
+        updates.filter { $0.package != nil && statuses[$0.id] != .installed && statuses[$0.id] != .installing }
+    }
+
+    var isBusy: Bool {
+        isUpdatingAll || statuses.values.contains(.installing)
+    }
+
+    func checkIfNeeded() {
+        guard !hasChecked else { return }
+        check()
+    }
+
+    func check() {
+        guard !isChecking, !isBusy else { return }
+        isChecking = true
+        Task {
+            let found = await Self.found()
+            updates = found.filter { !ignored.isIgnored($0.newVersion, of: $0.bundleIdentifier) }
+            statuses = [:]
+            isChecking = false
+            hasChecked = true
+            await MemoryRelief.trim()
+        }
+    }
+
+    func release() {
+        guard !isChecking, !isBusy else { return }
+        updates = []
+        statuses = [:]
+        hasChecked = false
+    }
+
+    func update(_ update: AppUpdate, services: AppServices) {
+        guard !isUpdatingAll, statuses[update.id] != .installing, let policy = services.policy else { return }
+        Task { await install(update, policy: policy) }
+    }
+
+    func updateAll(services: AppServices) {
+        guard !isBusy, let policy = services.policy else { return }
+        isUpdatingAll = true
+        let pending = installable
+        Task {
+            for update in pending where updates.contains(where: { $0.id == update.id }) {
+                await install(update, policy: policy)
+            }
+            isUpdatingAll = false
+        }
+    }
+
+    func ignore(_ update: AppUpdate) {
+        do {
+            try ignored.ignore(update.newVersion, of: update.bundleIdentifier)
+            updates.removeAll { $0.id == update.id }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func install(_ update: AppUpdate, policy: RemovalPolicy) async {
+        guard let package = update.package else { return }
+        statuses[update.id] = .installing
+        let identifier = update.bundleIdentifier
+        let app = update.app
+        do throws(UpdateError) {
+            try await UpdateInstaller(policy: policy).install(package, over: update.app) {
+                await Self.isOpen(identifier, at: app)
+            }
+            statuses[update.id] = .installed
+            SoundEffect.completion.play()
+        } catch {
+            statuses[update.id] = .failed(error)
+        }
+    }
+
+    private static func isOpen(_ bundleIdentifier: String, at app: URL) -> Bool {
+        let folder = app.standardizedFileURL.path(percentEncoded: false)
+        let prefix = folder.hasSuffix("/") ? folder : folder + "/"
+        return NSWorkspace.shared.runningApplications.contains { running in
+            running.bundleIdentifier == bundleIdentifier
+                || running.bundleURL?.standardizedFileURL.path(percentEncoded: false).hasPrefix(prefix) == true
+        }
+    }
+
+    @concurrent
+    private nonisolated static func found() async -> [AppUpdate] {
+        let others = await SpotlightApps.onOtherVolumes()
+        let apps = AppInventory(folders: AppInventory.standardFolders(home: URL.homeDirectory), extraApps: others).scan()
+        let checker = UpdateChecker(
+            cacheFolder: URL.cachesDirectory.appending(path: AppServices.bundleIdentifier, directoryHint: .isDirectory),
+            ownIdentifier: AppServices.bundleIdentifier
+        )
+        return await checker.updates(for: apps)
+    }
+}

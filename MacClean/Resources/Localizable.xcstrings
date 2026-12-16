@@ -133,6 +133,22 @@
         }
       }
     },
+    "%@ to %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ to %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ para %2$@"
+          }
+        }
+      }
+    },
     "%@ used, %@ junk, %@ available" : {
       "localizations" : {
         "en" : {
@@ -565,6 +581,16 @@
         }
       }
     },
+    "App Store" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store"
+          }
+        }
+      }
+    },
     "App Updater" : {
       "localizations" : {
         "pt-BR" : {
@@ -761,6 +787,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confira se ele ainda está conectado e escaneie de novo."
+          }
+        }
+      }
+    },
+    "Checking for updates…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procurando atualizações…"
           }
         }
       }
@@ -1175,6 +1211,26 @@
         }
       }
     },
+    "Developer feed" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Site do fabricante"
+          }
+        }
+      }
+    },
+    "Developer releases" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versões do fabricante"
+          }
+        }
+      }
+    },
     "Device Backups" : {
       "localizations" : {
         "pt-BR" : {
@@ -1465,6 +1521,16 @@
         }
       }
     },
+    "Gatekeeper rejected the new version. Nothing was changed." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Gatekeeper recusou a versão nova. Nada foi alterado."
+          }
+        }
+      }
+    },
     "General" : {
       "localizations" : {
         "pt-BR" : {
@@ -1585,6 +1651,16 @@
         }
       }
     },
+    "Homebrew" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew"
+          }
+        }
+      }
+    },
     "HTTP Storages" : {
       "localizations" : {
         "pt-BR" : {
@@ -1611,6 +1687,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arquivos idênticos"
+          }
+        }
+      }
+    },
+    "Ignore This Version" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar Esta Versão"
           }
         }
       }
@@ -2296,6 +2382,16 @@
         }
       }
     },
+    "No Updates Found" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma Atualização"
+          }
+        }
+      }
+    },
     "Not confirmed" : {
       "localizations" : {
         "pt-BR" : {
@@ -2416,6 +2512,16 @@
         }
       }
     },
+    "Open App Store" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir a App Store"
+          }
+        }
+      }
+    },
     "Open Login Items Settings" : {
       "localizations" : {
         "pt-BR" : {
@@ -2452,6 +2558,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir desinstalador"
+          }
+        }
+      }
+    },
+    "Open Website" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir o Site"
           }
         }
       }
@@ -2706,6 +2822,16 @@
         }
       }
     },
+    "Quit the app and try again." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feche o app e tente de novo."
+          }
+        }
+      }
+    },
     "Read only." : {
       "localizations" : {
         "pt-BR" : {
@@ -2792,6 +2918,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reindexar o Spotlight"
+          }
+        }
+      }
+    },
+    "Release Notes" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas da Versão"
           }
         }
       }
@@ -3308,6 +3444,16 @@
         }
       }
     },
+    "The app could not be replaced. If it is missing, take it back from the Trash." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível substituir o app. Se ele sumiu, recupere na Lixeira."
+          }
+        }
+      }
+    },
     "The App Could Not Be Uninstalled" : {
       "localizations" : {
         "pt-BR" : {
@@ -3388,6 +3534,26 @@
         }
       }
     },
+    "The download does not match what the developer published." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O arquivo baixado não confere com o que o fabricante publicou."
+          }
+        }
+      }
+    },
+    "The download failed." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O download falhou."
+          }
+        }
+      }
+    },
     "The Example Could Not Be Updated" : {
       "localizations" : {
         "pt-BR" : {
@@ -3434,6 +3600,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível atualizar a lista"
+          }
+        }
+      }
+    },
+    "The new version is signed by someone else. Nothing was changed." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A versão nova é assinada por outra pessoa. Nada foi alterado."
           }
         }
       }
@@ -3508,22 +3684,32 @@
         }
       }
     },
+    "This app is protected." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este app é protegido."
+          }
+        }
+      }
+    },
+    "This app needs its own installer." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este app precisa do instalador dele."
+          }
+        }
+      }
+    },
     "This can't be undone." : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não dá para desfazer."
-          }
-        }
-      }
-    },
-    "This channel will be built in a later stage." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este canal será construído numa próxima etapa."
           }
         }
       }
@@ -3578,6 +3764,16 @@
         }
       }
     },
+    "This package can't be installed from here." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este pacote não pode ser instalado por aqui."
+          }
+        }
+      }
+    },
     "Time Machine disk" : {
       "localizations" : {
         "pt-BR" : {
@@ -3624,6 +3820,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tente um tamanho mínimo menor ou outra idade."
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentar de Novo"
           }
         }
       }
@@ -3724,6 +3930,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desinstalador"
+          }
+        }
+      }
+    },
+    "Update" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizar"
+          }
+        }
+      }
+    },
+    "Update All" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizar Tudo"
+          }
+        }
+      }
+    },
+    "Updated" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizado"
           }
         }
       }

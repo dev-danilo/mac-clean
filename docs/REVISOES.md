@@ -455,3 +455,27 @@ Revisão por um subagente só de leitura, com prioridade para perda de dados e c
 Os perfis do Safari não são separados: só o padrão é limpo. O "Abrir com" usa `lsregister -gc -f -r`, porque o macOS 27 não tem mais o `-kill`.
 
 A skill `security-review` não foi usada: a segurança foi prioridade desta revisão.
+
+## Etapa 14 — Canal 07 · Atualizador de apps
+
+Revisão por um subagente só de leitura, com prioridade para a segurança da instalação.
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| U1 | importante | Um pacote antigo passava se só um dos dois números de versão fosse maior | Corrigido. Nenhum pode ser menor |
+| U2 | importante | "Atualizar Tudo" instalava uma versão ignorada no meio da rodada | Corrigido |
+| U3 | importante | Nenhum teste ligava o appcast ao instalador nem usava o verificador real | Corrigido com dois testes. DMG e a volta atrás da troca seguem sem teste |
+| U4 | menor | Sem equipe dos dois lados, a comparação passava | Corrigido. Sem equipe, só app da Apple |
+| U5 | menor | Download sem limite de tempo nem de tamanho | Corrigido |
+| U6 | menor | App com chave do Sparkle podia ser atualizado pelo Homebrew, sem EdDSA | Corrigido |
+| U7 | menor | O cask é casado pelo nome do `.app` | Aceito. O bundle ID é conferido antes de instalar |
+| U8 | menor | Podia instalar uma versão só para Intel | Corrigido |
+| U9 | menor | DMG com licença falhava sem saída | Corrigido com "Abrir o Site" |
+| U10 | menor | A troca não é atômica | A mensagem agora aponta a Lixeira |
+| U11 | menor | Um auxiliar aberto dentro do app não era percebido | Corrigido |
+
+Decisões:
+
+1. O app de teste não é notarizado, então o Gatekeeper é substituído nos testes. No app ele roda com `spctl --assess`.
+2. App sem equipe de desenvolvedor (assinatura própria ou ad hoc) não é atualizado por aqui.
+3. O alerta de atualizações na barra de menus fica para a Etapa 16.

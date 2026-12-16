@@ -14,6 +14,7 @@ struct RootView: View {
     @State private var largeFiles = LargeFilesModel()
     @State private var spaceLens = SpaceLensModel()
     @State private var disks = DisksModel()
+    @State private var duplicates = DuplicatesModel()
     @State private var isCompactWindow = false
 
     init() {
@@ -45,6 +46,8 @@ struct RootView: View {
                 LargeFilesChannelView(model: largeFiles)
             case .channel(.uninstaller):
                 UninstallerChannelView(model: uninstaller)
+            case .channel(.duplicates):
+                DuplicatesChannelView(model: duplicates)
             case .channel(.disks):
                 DisksChannelView(model: disks)
             case .channel(let channel):
@@ -76,6 +79,8 @@ struct RootView: View {
             uninstaller.release()
         case .channel(.disks):
             disks.release()
+        case .channel(.duplicates):
+            duplicates.release()
         default:
             break
         }

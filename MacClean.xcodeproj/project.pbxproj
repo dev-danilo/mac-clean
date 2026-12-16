@@ -9,6 +9,7 @@
 		A10000000000000000000014 = {isa = PBXBuildFile; productRef = A10000000000000000000016; };
 		A10000000000000000000017 = {isa = PBXBuildFile; productRef = A10000000000000000000018; };
 		A10000000000000000000026 = {isa = PBXBuildFile; productRef = A10000000000000000000027; };
+		A10000000000000000000028 = {isa = PBXBuildFile; productRef = A10000000000000000000029; };
 
 		A10000000000000000000004 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MacClean.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
@@ -27,6 +28,7 @@
 				A10000000000000000000014,
 				A10000000000000000000017,
 				A10000000000000000000026,
+				A10000000000000000000028,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +80,7 @@
 				A10000000000000000000016,
 				A10000000000000000000018,
 				A10000000000000000000027,
+				A10000000000000000000029,
 			);
 			productName = MacClean;
 			productReference = A10000000000000000000004;
@@ -270,6 +273,11 @@
 		A10000000000000000000027 = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SystemMonitor;
+		};
+
+		A10000000000000000000029 = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SystemTools;
 		};
 	};
 	rootObject = A1000000000000000000000A;

@@ -1,4 +1,4 @@
-public enum PermanentDeletionKind: Sendable {
+public enum PermanentDeletionKind: Equatable, Sendable {
     case trashContents
-    case externalVolumeJunk
+    case externalVolumeJunk(volume: String)
 }

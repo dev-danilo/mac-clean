@@ -12,7 +12,7 @@ struct PermanentDeleteServiceTests {
         sandbox = try Sandbox()
         externalRoot = sandbox.url("Ext")
         try FileManager.default.createDirectory(at: externalRoot, withIntermediateDirectories: true)
-        inspector = FakeInspector(volumes: [FakeInspector.volume(FakeInspector.trimmed(externalRoot))])
+        inspector = FakeInspector(volumes: [FakeInspector.volume(FakeInspector.trimmed(externalRoot), identity: "ext")])
     }
 
     private func service() throws -> PermanentDeleteService {
@@ -71,10 +71,35 @@ struct PermanentDeleteServiceTests {
     func deletesExternalJunk() async throws {
         let item = try sandbox.makeFile(externalRoot.appending(path: "Junk/.DS_Store"))
         let report = try await service().delete(
-            [RemovalRequest(url: item, allocatedSize: 8)], kind: .externalVolumeJunk, confirmation: held([item])
+            [RemovalRequest(url: item, allocatedSize: 8)], kind: .externalVolumeJunk(volume: "ext"), confirmation: held([item])
         )
         #expect(report.entries.map(\.outcome) == [.removed])
         #expect(sandbox.exists(item) == false)
+    }
+
+    @Test("A metadata file that the system already removed does not stop the rest")
+    func vanishedMetadata() async throws {
+        let gone = externalRoot.appending(path: "Junk/._gone")
+        let item = try sandbox.makeFile(externalRoot.appending(path: "Junk/._kept"))
+        let report = try await service().delete(
+            [gone, item].map { RemovalRequest(url: $0, allocatedSize: 8) }, kind: .externalVolumeJunk(volume: "ext"), confirmation: held([gone, item])
+        )
+        #expect(report.entries.map(\.outcome) == [.removed, .removed])
+        #expect(sandbox.exists(item) == false)
+    }
+
+    @Test("Another disk at the same place, or another user's Trash of the disk, is refused")
+    func wrongDiskOrUser() async throws {
+        let metadata = try sandbox.makeFile(externalRoot.appending(path: "Junk/._a"))
+        let foreign = try sandbox.makeFile(externalRoot.appending(path: ".Trashes/502/old.mov"))
+        for (url, volume) in [(metadata, "other"), (foreign, "ext")] {
+            await #expect(throws: PermanentDeletionError.self) {
+                _ = try await service().delete(
+                    [RemovalRequest(url: url, allocatedSize: 1)], kind: .externalVolumeJunk(volume: volume), confirmation: held([url])
+                )
+            }
+            #expect(sandbox.exists(url))
+        }
     }
 
     @Test("A short hold deletes nothing")
@@ -139,10 +164,10 @@ struct PermanentDeleteServiceTests {
     @Test("Refuses the whole batch when one item is outside the allowed kind", arguments: [
         ("Users/me/Downloads/file.zip", PermanentDeletionKind.trashContents),
         ("Users/me/.Trash/folder/nested.zip", .trashContents),
-        ("Users/me/Library/Caches/com.example.app/a.cache", .externalVolumeJunk),
+        ("Users/me/Library/Caches/com.example.app/a.cache", .externalVolumeJunk(volume: "ext")),
         ("Ext/Movies/.Trashes/501/film.mov", .trashContents),
-        ("Ext/Movies/film.mov", .externalVolumeJunk),
-        ("Ext/._Backup/", .externalVolumeJunk)
+        ("Ext/Movies/film.mov", .externalVolumeJunk(volume: "ext")),
+        ("Ext/._Backup/", .externalVolumeJunk(volume: "ext"))
     ])
     func refusesIneligibleItems(path: String, kind: PermanentDeletionKind) async throws {
         let item = path.hasSuffix("/")
@@ -167,7 +192,7 @@ struct PermanentDeleteServiceTests {
     func externalJunkKinds(path: String) async throws {
         let item = try sandbox.makeFile(externalRoot.appending(path: path))
         let report = try await service().delete(
-            [RemovalRequest(url: item, allocatedSize: 1)], kind: .externalVolumeJunk, confirmation: held([item])
+            [RemovalRequest(url: item, allocatedSize: 1)], kind: .externalVolumeJunk(volume: "ext"), confirmation: held([item])
         )
         #expect(report.entries.map(\.outcome) == [.removed])
     }
@@ -175,7 +200,7 @@ struct PermanentDeleteServiceTests {
     @Test("The guard still applies to permanent deletion")
     func guardApplies() async throws {
         let report = try await service().delete(
-            [RemovalRequest(url: externalRoot, allocatedSize: 1)], kind: .externalVolumeJunk, confirmation: held([externalRoot])
+            [RemovalRequest(url: externalRoot, allocatedSize: 1)], kind: .externalVolumeJunk(volume: "ext"), confirmation: held([externalRoot])
         )
         #expect(report.entries.map(\.outcome) == [.refused(.volumeRoot)])
         #expect(sandbox.exists(externalRoot))

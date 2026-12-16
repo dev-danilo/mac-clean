@@ -51,7 +51,7 @@ public struct FileWalker: Sendable {
                     _ = traversal.descend(into: entry, at: path, token: package)
                     continue
                 }
-                if predicate(entry.attributes) {
+                if predicate(entry.attributes), scope.keeps(named: name) {
                     collector.add(path: path, attributes: entry.attributes)
                 }
                 _ = traversal.descend(into: entry, at: path, token: nil)

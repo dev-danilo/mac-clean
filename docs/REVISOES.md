@@ -364,3 +364,25 @@ Revisão do marco inteiro (`git diff 5dc14d3..main`), feita por um subagente só
 | B6 | menor | Falha ao listar simuladores aparece como "mudou depois da varredura" | Anotado |
 | B7 | menor | API pública sem uso fora do `CleanCore` (`FinderTrash`, `PrivilegedRunner`, `TrashService`, `PermanentDeleteService`) | Anotado |
 | B8 | menor | Duplicação: tela do Lixo no Início, subtítulo com a duração, soma saturada e `realpath` | Anotado junto com T5 e L11 |
+
+## Etapa 10 — Canal 11 · Discos
+
+Revisão por um subagente só de leitura, nos eixos de segurança, especificação e padrões.
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| D0 | bloqueante | Achado pelo teste com imagem real: um `._` já removido pelo macOS derrubava a limpeza inteira | Corrigido, com teste |
+| D1 | importante | Falha ao consultar um item o tratava como arquivo, e a remoção é recursiva | Corrigido. `lstat`; só "não existe" ou arquivo passam |
+| D2 | importante | Outro disco montado no mesmo caminho podia ter o lixo apagado | Corrigido. A identidade do volume vai no tipo da exclusão e é conferida item a item |
+| D3 | importante | Aceitava a Lixeira de outros usuários e seguia um `.Trashes` que é link | Corrigido, com testes |
+| D4 | importante | Uma atualização durante a ejeção varria o disco de novo e o segurava | Corrigido |
+| D5 | importante | O próprio MacClean podia aparecer como quem segura o disco | Corrigido |
+| D6 | importante | Um `.Trashes/<uid>` estranho derrubava a varredura do disco | Corrigido |
+| D7 | importante | A lista de discos era lida na thread principal | Corrigido no canal Discos. O seletor de disco não lê mais a raiz dos discos |
+| D8 | menor | Ejetar leva as outras partições do mesmo disco, sem avisar | Anotado |
+| D9 | menor | A espera de 10 s pode vencer com o app ainda perguntando se salva | Anotado |
+| D10 | menor | Item já removido conta no espaço liberado | Anotado |
+| D11 | menor | Falha na limpeza não atualizava a lista | Corrigido |
+| D12 | menor | O medidor do disco não tinha nome para o VoiceOver | Corrigido |
+
+A ejeção usa `FileManager.unmountVolume`, que usa o `DiskArbitration` por baixo.

@@ -321,3 +321,24 @@ Roteiro escrito e rodado em 2026-12-16 sobre o build Release.
 | QA-B-14 | Exploratório: cancelar no meio, disco cheio, sem permissão, itens que somem durante a varredura | você | ⏳ com você |
 
 Os demais casos ⏳ das Etapas 5 a 9 continuam pendentes com você. O Marco C começa com eles em aberto.
+
+## Etapa 10 — Canal 11 · Discos
+
+Rodado em 2026-12-16 sobre o build Release, com uma imagem de disco ExFAT (`hdiutil`) no lugar do pendrive.
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| E10-01 | Um cartão por disco montado, com nome, sistema de arquivos, capacidade e espaço livre | manual | ✅ disco de inicialização e imagem ExFAT |
+| E10-02 | Lixo do disco: itens da Lixeira do disco do usuário, `._*` e `.DS_Store`; outras pastas do sistema de arquivos ficam de fora | auto | ✅ `DiskJunkTests` |
+| E10-03 | Só disco local, gravável e que não é o de inicialização nem do Time Machine pode ser limpo ou ejetado | auto | ✅ `DiskJunkTests`. ⏳ com você: disco do Time Machine e de rede de verdade |
+| E10-04 | Limpar apaga de vez, pede o botão de segurar e avisa; arquivos comuns ficam | auto + manual | ✅ `MACCLEAN_TEST_VOLUME` e, no app, 3 itens apagados com o Return segurado |
+| E10-05 | Um `._` que o macOS já removeu não interrompe a limpeza | auto | ✅ `vanishedMetadata` |
+| E10-06 | Um app segurando um arquivo no disco é nomeado; nada é forçado | auto + manual | ✅ o `tail` é nomeado na tela e o disco continua montado. Sem botão de encerrar, porque não é um app |
+| E10-07 | "Encerrar e ejetar" pede a um app aberto para fechar, e avisa se ele não fechar | você | ⏳ com você: abrir um arquivo do disco no Pré-visualização ou no Editor de Texto |
+| E10-08 | Ejetar um disco livre desmonta e tira o cartão | auto + manual | ✅ |
+| E10-09 | Um pendrive de verdade é limpo e ejetado | você | ⏳ com você |
+| E10-10 | A lista de discos alimenta o seletor das Etapas 8 e 9 | código + você | ✅ `ScanVolume` usa `DiskVolume.mounted()`. ⏳ com você: ver o seletor com o pendrive |
+| E10-11 | Memória com o canal aberto | script | ✅ 72 MB, 0,0% de CPU, 0 vazamentos |
+| E10-12 | Build sem avisos, `scripts/test.sh` passando, frases traduzidas | script | ✅ |
+
+Para rodar o caso real de disco: criar e montar uma imagem ExFAT e executar os testes com `MACCLEAN_TEST_VOLUME=/Volumes/<nome>`.

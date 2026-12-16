@@ -369,3 +369,20 @@ Decisões:
 2. O limiar de distância do Vision é 0,3, calibrado com poucas imagens.
 3. Fotos parecidas olham arquivos a partir de 100 KB, e não 1 MB.
 4. A "pasta de origem" da especificação não tem critério: fica a cópia mais antiga.
+
+## Etapa 12 — Canal 09 · Itens de Início
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| E12-01 | Lista os agentes do usuário, os de `/Library` e os daemons, sem os da Apple e sem os protegidos | auto | ✅ `StartupScanner` |
+| E12-02 | Cada item mostra nome, app dono, tipo e o selo Órfão só quando o programa não existe | auto | ✅ `StartupScanner` |
+| E12-03 | Desligar descarrega o item e guarda o `.plist`; religar devolve o mesmo arquivo, com os mesmos bytes e permissões | auto + script | ✅ testes; no app, mesmo SHA-1 e `-rw-r--r--` depois de desligar e religar um agente de teste |
+| E12-04 | Um item que não estava carregado não é carregado ao religar | auto | ✅ `idleStaysIdle` |
+| E12-05 | Itens de `/Library` usam um só pedido de senha e uma pasta que só o root escreve | auto | ✅ script rodado sem root nos testes. ⏳ com você: com root de verdade |
+| E12-06 | Religar é recusado se já houver um arquivo no lugar | auto | ✅ `occupied` |
+| E12-07 | Agente órfão vai para a Lixeira | auto + manual | ✅ no app, com um agente de teste |
+| E12-08 | Itens do `SMAppService` abrem o painel Itens de Início dos Ajustes | manual | ⏳ com você: conferir o painel que abre |
+| E12-09 | Desligar e religar um daemon de `/Library` com senha, e cancelar a senha | você | ⏳ com você |
+| E12-10 | VoiceOver e teclado na lista | você | ⏳ com você |
+| E12-11 | Memória com o canal aberto, sem vazamentos | script | ✅ 75 MB, 0,0% de CPU, 0 vazamentos |
+| E12-12 | Build sem avisos, `scripts/test.sh` passando, frases traduzidas | script | ✅ |

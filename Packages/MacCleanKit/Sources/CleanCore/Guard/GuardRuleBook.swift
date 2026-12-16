@@ -26,6 +26,7 @@ enum GuardRuleBook {
 
         let ownApp = [
             rule(environment.appBundle, .ownApp),
+            rule(URL(filePath: "/Library/Application Support/MacClean"), .ownApp),
             rule(library.appending(path: "Application Support/\(identifier)"), .ownApp),
             rule(library.appending(path: "Caches/\(identifier)"), .ownApp),
             rule(library.appending(path: "Preferences/\(identifier).plist"), .ownApp, .folder),

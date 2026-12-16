@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "._ and .DS_Store files (%lld)" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivos ._ e .DS_Store (%lld)"
+          }
+        }
+      }
+    },
     "“%@” can't be deleted permanently. Only items in the Trash or on an external disk can." : {
       "localizations" : {
         "pt-BR" : {
@@ -21,12 +31,32 @@
         }
       }
     },
+    "“%@” is being used by %@. Close it to eject the disk." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” está sendo usado por %@. Feche para ejetar o disco."
+          }
+        }
+      }
+    },
     "“%@” is open" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” está aberto"
+          }
+        }
+      }
+    },
+    "“%@” stays mounted: %@ didn't close." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” continua montado: %@ não fechou."
           }
         }
       }
@@ -131,6 +161,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, parado há %2$lld dias"
+          }
+        }
+      }
+    },
+    "%lld copies" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld cópias"
+          }
+        }
+      }
+    },
+    "%lld files changed after the scan, so nothing was removed. Check the new list." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld arquivos mudaram depois da varredura, então nada foi removido. Confira a lista nova."
           }
         }
       }
@@ -305,36 +355,6 @@
         }
       }
     },
-    "._ and .DS_Store files (%lld)" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arquivos ._ e .DS_Store (%lld)"
-          }
-        }
-      }
-    },
-    "%lld files changed after the scan, so nothing was removed. Check the new list." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld arquivos mudaram depois da varredura, então nada foi removido. Confira a lista nova."
-          }
-        }
-      }
-    },
-    "%lld copies" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld cópias"
-          }
-        }
-      }
-    },
     "A click on the main buttons and a sound when a cleanup finishes." : {
       "localizations" : {
         "pt-BR" : {
@@ -421,6 +441,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Idade"
+          }
+        }
+      }
+    },
+    "Agent" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agente"
+          }
+        }
+      }
+    },
+    "Agent for all users" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agente de todos os usuários"
           }
         }
       }
@@ -755,6 +795,16 @@
         }
       }
     },
+    "Clean…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar…"
+          }
+        }
+      }
+    },
     "Cleaning…" : {
       "localizations" : {
         "pt-BR" : {
@@ -791,16 +841,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpeza concluída em parte"
-          }
-        }
-      }
-    },
-    "Clean…" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limpar…"
           }
         }
       }
@@ -955,22 +995,22 @@
         }
       }
     },
-    "Deleted for good. It doesn't go to the Trash." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apagado de vez. Não passa pela Lixeira."
-          }
-        }
-      }
-    },
     "Deleted for good: in the Trash of the same disk, nothing would be freed." : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sai de vez: na Lixeira do mesmo disco, nada seria liberado."
+          }
+        }
+      }
+    },
+    "Deleted for good. It doesn't go to the Trash." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagado de vez. Não passa pela Lixeira."
           }
         }
       }
@@ -1625,6 +1665,16 @@
         }
       }
     },
+    "Login items added by apps appear in System Settings." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os itens de início adicionados pelos apps aparecem nos Ajustes do Sistema."
+          }
+        }
+      }
+    },
     "Logs" : {
       "localizations" : {
         "pt-BR" : {
@@ -1686,6 +1736,16 @@
         }
       }
     },
+    "MacClean needs your password to change a system startup item." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O MacClean precisa da sua senha para alterar um item de início do sistema."
+          }
+        }
+      }
+    },
     "MacClean wants to move items of “%@” to the Trash." : {
       "localizations" : {
         "pt-BR" : {
@@ -1712,6 +1772,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cache do macOS do iCloud, das Chaves ou da Casa"
+          }
+        }
+      }
+    },
+    "macOS did not report a result. Scan again." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS não informou o resultado. Escaneie de novo."
           }
         }
       }
@@ -1832,6 +1902,36 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Move this orphan item to the Trash?" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover este item órfão para a Lixeira?"
+          }
+        }
+      }
+    },
+    "Move to Trash" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover para a Lixeira"
+          }
+        }
+      }
+    },
+    "Move to Trash…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover para a Lixeira…"
           }
         }
       }
@@ -1966,6 +2066,16 @@
         }
       }
     },
+    "No Startup Items" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum Item de Início"
+          }
+        }
+      }
+    },
     "No System Junk Found" : {
       "localizations" : {
         "pt-BR" : {
@@ -2076,6 +2186,16 @@
         }
       }
     },
+    "Open Login Items Settings" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes de Itens de Início"
+          }
+        }
+      }
+    },
     "Open MacClean" : {
       "localizations" : {
         "pt-BR" : {
@@ -2122,6 +2242,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laranja"
+          }
+        }
+      }
+    },
+    "Orphan" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Órfão"
           }
         }
       }
@@ -2286,22 +2416,22 @@
         }
       }
     },
-    "Quit and Eject" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encerrar e ejetar"
-          }
-        }
-      }
-    },
     "Quit “%@” to Uninstall It?" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encerrar “%@” para desinstalar?"
+          }
+        }
+      }
+    },
+    "Quit and Eject" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar e ejetar"
           }
         }
       }
@@ -2798,6 +2928,16 @@
         }
       }
     },
+    "System service" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serviço do sistema"
+          }
+        }
+      }
+    },
     "The accent color also tints the app icon in the Dock while MacClean is open." : {
       "localizations" : {
         "pt-BR" : {
@@ -2918,6 +3058,16 @@
         }
       }
     },
+    "The Item Could Not Be Changed" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível alterar o item"
+          }
+        }
+      }
+    },
     "The List Could Not Be Updated" : {
       "localizations" : {
         "pt-BR" : {
@@ -2948,6 +3098,16 @@
         }
       }
     },
+    "The program is gone. Open App Leftovers." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O programa não existe mais. Abrir Restos de Apps."
+          }
+        }
+      }
+    },
     "The Trash Could Not Be Read" : {
       "localizations" : {
         "pt-BR" : {
@@ -2974,6 +3134,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A janela muda de idioma na hora. Os menus mudam ao abrir o app de novo."
+          }
+        }
+      }
+    },
+    "There is already a file with this name. Scan again." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já existe um arquivo com esse nome. Escaneie de novo."
           }
         }
       }
@@ -3028,6 +3198,26 @@
         }
       }
     },
+    "This item changed since the scan. Scan again." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este item mudou desde a varredura. Escaneie de novo."
+          }
+        }
+      }
+    },
+    "This item is protected and was not changed." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este item é protegido e não foi alterado."
+          }
+        }
+      }
+    },
     "Time Machine disk" : {
       "localizations" : {
         "pt-BR" : {
@@ -3074,6 +3264,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tente um tamanho mínimo menor ou outra idade."
+          }
+        }
+      }
+    },
+    "Turning off is reversible: you can turn it on again later." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desligar é reversível: dá para religar depois."
           }
         }
       }
@@ -3244,26 +3444,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Você já liberou %@ com o MacClean."
-          }
-        }
-      }
-    },
-    "“%@” stays mounted: %@ didn't close." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” continua montado: %@ não fechou."
-          }
-        }
-      }
-    },
-    "“%@” is being used by %@. Close it to eject the disk." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” está sendo usado por %@. Feche para ejetar o disco."
           }
         }
       }

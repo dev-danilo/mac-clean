@@ -408,3 +408,26 @@ Revisão por um subagente só de leitura, com prioridade para perda de dados.
 | C13 | segurança | Com a Lixeira adicionada como pasta, a cópia que fica podia ser a que está na Lixeira | Corrigido depois do merge, com teste |
 
 Passagem de segurança feita por mim depois do merge, sobre o diff da etapa: a remoção passa pela `RemovalPolicy`, a leitura usa `O_NOFOLLOW`, o mesmo inode não vira par e arquivo não baixado do iCloud fica de fora. A skill `security-review` não foi usada. Um único achado, o C13.
+
+## Etapa 12 — Canal 09 · Itens de Início
+
+Revisão por um subagente só de leitura, com prioridade para segurança e perda de dados.
+
+| # | Gravidade | Achado | Decisão |
+|---|---|---|---|
+| I1 | bloqueante | Proteger um item desligado o deixava desligado sem volta | Corrigido. Só dá para proteger item ligado |
+| I2 | importante | Falha no `bootstrap` perdia o registro de que o item estava carregado | Corrigido. O arquivo volta para a pasta guardada, com teste |
+| I3 | importante | O mesmo `Label` em duas pastas descarregava o serviço do outro | Corrigido. Só conta como carregado se o `path` do `launchctl print` for o arquivo, com teste |
+| I4 | importante | Lixeira com senha descarregava e movia em passos independentes | Corrigido. Um comando encadeado, que recarrega se a movida falhar |
+| I5 | menor | `.plist` ilegível desligava sem descarregar | Corrigido. A chave fica desativada |
+| I6 | menor | A pasta dos itens desligados em `/Library` não estava na guarda | Corrigido |
+| I7 | menor | O script não conferia `/Library/Application Support` | Corrigido |
+| I8 | menor | O lado com senha não recusava rótulos da Apple | Corrigido |
+| I9 | menor | Uma varredura antiga podia sobrescrever a lista nova | Corrigido |
+| I10 | menor | Alerta vazio quando o script não respondia | Corrigido |
+| I11 | menor | Lixeira oferecida para daemon órfão; órfão desligado precisa ser religado antes | Daemon tirado. O órfão desligado fica anotado |
+| I12 | menor | Sem registro sobre o `SMAppService` | Anotado abaixo |
+
+Não há API pública para listar os Itens de Início do `SMAppService`, e o `sfltool dumpbtm` pede administrador. Fica só o botão que abre os Ajustes do Sistema, e o tipo "Item de Início" não aparece na lista.
+
+A skill `security-review` não foi usada: a segurança foi a prioridade desta revisão.

@@ -15,6 +15,7 @@ struct RootView: View {
     @State private var spaceLens = SpaceLensModel()
     @State private var disks = DisksModel()
     @State private var duplicates = DuplicatesModel()
+    @State private var startup = StartupModel()
     @State private var isCompactWindow = false
 
     init() {
@@ -50,6 +51,8 @@ struct RootView: View {
                 DuplicatesChannelView(model: duplicates)
             case .channel(.disks):
                 DisksChannelView(model: disks)
+            case .channel(.loginItems):
+                StartupChannelView(model: startup) { selection = .channel(.leftovers) }
             case .channel(let channel):
                 ChannelPlaceholderView(channel: channel)
             }
@@ -81,6 +84,8 @@ struct RootView: View {
             disks.release()
         case .channel(.duplicates):
             duplicates.release()
+        case .channel(.loginItems):
+            startup.release()
         default:
             break
         }

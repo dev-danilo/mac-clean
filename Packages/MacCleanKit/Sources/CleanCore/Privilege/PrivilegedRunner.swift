@@ -1,4 +1,5 @@
 import Foundation
+import SystemTools
 
 public struct PrivilegedRunner: Sendable {
     private enum Plan {
@@ -10,11 +11,14 @@ public struct PrivilegedRunner: Sendable {
     private let userTrash: URL
     private let scriptRunner: any AppleScriptRunning
 
-    public init(policy: RemovalPolicy, userTrash: URL) {
-        self.init(policy: policy, userTrash: userTrash, scriptRunner: OSAScriptRunner())
+    private let startup: StartupScript?
+
+    public init(policy: RemovalPolicy, userTrash: URL, startup: StartupLocations? = nil) {
+        self.init(policy: policy, userTrash: userTrash, startup: startup, scriptRunner: OSAScriptRunner())
     }
 
-    init(policy: RemovalPolicy, userTrash: URL, scriptRunner: any AppleScriptRunning) {
+    init(policy: RemovalPolicy, userTrash: URL, startup: StartupLocations? = nil, scriptRunner: any AppleScriptRunning) {
+        self.startup = startup.map { StartupScript(locations: $0) }
         self.policy = policy
         self.userTrash = NormalizedPath(resolving: userTrash)?.url ?? userTrash
         self.scriptRunner = scriptRunner
@@ -78,7 +82,44 @@ public struct PrivilegedRunner: Sendable {
                 let destination = TrashDestination.unique(for: source, in: userTrash, reservedNames: &reservedNames)
                 return .shell(Self.moveCommand(source: source, destination: destination, trash: userTrash))
             }
+        case .trashStartup(let target):
+            guard let startup, !target.isApple else { return .refused(.invalidPath) }
+            return screened(target.plist, in: startup.locations.folder(target.folder)) { source in
+                let destination = TrashDestination.unique(for: source, in: userTrash, reservedNames: &reservedNames)
+                let move = Self.moveCommand(source: source, destination: destination, trash: userTrash)
+                guard target.wasLoaded, let label = target.serviceLabel else { return move }
+                return startup.unloading(label, source: source, folder: target.folder, then: move)
+            }
+        case .parkStartup(let target):
+            guard let startup, !target.isApple else { return .refused(.invalidPath) }
+            return screened(target.plist, in: startup.locations.folder(target.folder)) { source in
+                startup.park(source: source, label: target.serviceLabel, folder: target.folder, wasLoaded: target.wasLoaded)
+            }
+        case .restoreStartup(let target):
+            guard let startup, !target.isApple else { return .refused(.invalidPath) }
+            let destination = startup.locations.folder(target.folder).appending(path: target.plist.lastPathComponent)
+            let parking = startup.locations.parkingFolder(target.folder, wasLoaded: target.wasLoaded)
+            guard Self.isPlist(target.plist, directlyIn: parking) else { return .refused(.invalidPath) }
+            if case .refused(let reason) = policy.verdict(for: destination) {
+                return .refused(reason)
+            }
+            let parked = (NormalizedPath(resolving: parking)?.url ?? parking).appending(path: target.plist.lastPathComponent)
+            return .shell(startup.restore(parked: parked, folder: target.folder, wasLoaded: target.wasLoaded))
         }
+    }
+
+    private func screened(_ plist: URL, in folder: URL, _ command: (URL) -> String) -> Plan {
+        guard Self.isPlist(plist, directlyIn: folder) else { return .refused(.invalidPath) }
+        switch policy.verdict(for: plist) {
+        case .refused(let reason):
+            return .refused(reason)
+        case .allowed(let source):
+            return .shell(command(source))
+        }
+    }
+
+    static func isPlist(_ url: URL, directlyIn folder: URL) -> Bool {
+        url.pathExtension == "plist" && url.deletingLastPathComponent().plainPath == folder.plainPath
     }
 
     private static func moveCommand(source: URL, destination: URL, trash: URL) -> String {

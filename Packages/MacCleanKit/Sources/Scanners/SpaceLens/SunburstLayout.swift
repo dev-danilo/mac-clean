@@ -77,7 +77,7 @@ public struct SunburstLayout: Sendable {
             last = branch ?? index
             rings[ring].append(Arc(
                 ring: ring, start: cursor, end: cursor + sweep, trail: childTrail, size: child.size,
-                branch: last, isDirectory: child.isDirectory, isOther: false
+                branch: last, isDirectory: child.isDirectory && !child.isPackage, isOther: false
             ))
             place(child, ring: ring + 1, start: cursor, trail: childTrail, branch: last, total: total, smallest: smallest, into: &rings)
             cursor += sweep

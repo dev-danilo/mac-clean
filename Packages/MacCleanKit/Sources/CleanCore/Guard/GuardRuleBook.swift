@@ -57,6 +57,14 @@ enum GuardRuleBook {
             rule(library.appending(path: "Application Support/CloudDocs"), .iCloudDrive),
             rule(library.appending(path: "CloudStorage"), .cloudStorage)
         ]
+        let linkedData = [
+            ("Keychains", GuardReason.keychains), ("Mail", .mail), ("Messages", .messages), ("Photos", .photos),
+            ("Mobile Documents", .iCloudDrive), ("CloudStorage", .cloudStorage)
+        ].compactMap { name, reason in
+            PathNormalizer.normalize(library.appending(path: name))?.linkTarget.map {
+                GuardRule(target: $0, scope: .tree(except: []), reason: reason)
+            }
+        }
 
         let serviceRoots = ["Caches", "Containers", "Group Containers", "Application Support"].map { library.appending(path: $0) }
             + environment.temporaryDirectories
@@ -83,7 +91,7 @@ enum GuardRuleBook {
         ] + environment.temporaryDirectories
         let root = [rule(URL(filePath: "/"), .system, tree(except: rootExceptions))]
 
-        return ownApp + personalData + caches + homeFolders + timeMachine + system + otherUsers + root
+        return ownApp + personalData + linkedData + caches + homeFolders + timeMachine + system + otherUsers + root
     }
 
     private static func rule(_ url: URL, _ reason: GuardReason, _ scope: GuardRule.Scope = .tree(except: [])) -> GuardRule {

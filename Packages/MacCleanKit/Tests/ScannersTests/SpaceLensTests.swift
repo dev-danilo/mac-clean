@@ -1,4 +1,5 @@
 import FileWalker
+import Foundation
 import Testing
 @testable import Scanners
 
@@ -50,6 +51,33 @@ struct SpaceLensTests {
         #expect(layout.arc(x: 40, y: -40, radius: 100)?.name == "inside")
         #expect(layout.arc(x: 0, y: 0, radius: 100) == nil)
         #expect(layout.arc(x: 200, y: 0, radius: 100) == nil)
+    }
+
+    @Test("A package arc is not a folder to open")
+    func packages() {
+        let layout = SunburstLayout(map: SpaceMap(
+            trail: [],
+            focus: SpaceMap.Entry(name: "a", size: 10, isDirectory: true, children: [
+                SpaceMap.Entry(name: "X.app", size: 10, isDirectory: true, isPackage: true)
+            ]),
+            items: 1,
+            totalBytes: 10
+        ))
+        #expect(layout.rings[0].map(\.isDirectory) == [false])
+    }
+
+    @Test("An item replaced by another of the same name is not the same item")
+    func identity() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "SpaceLens-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let item = folder.appending(path: "item")
+        try Data([1]).write(to: item)
+        let first = try #require(ItemIdentity(of: item))
+        #expect(ItemIdentity(of: item) == first)
+        try FileManager.default.moveItem(at: item, to: folder.appending(path: "old"))
+        try Data([1]).write(to: item)
+        #expect(ItemIdentity(of: item) != first)
     }
 
     @Test("A mark covers what is inside it, so nothing counts twice")

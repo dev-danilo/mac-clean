@@ -2368,6 +2368,16 @@
         }
       }
     },
+    "Some marked items changed since the scan. Scan again before removing." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguns itens marcados mudaram desde a varredura. Escaneie de novo antes de remover."
+          }
+        }
+      }
+    },
     "Sort by" : {
       "localizations" : {
         "pt-BR" : {

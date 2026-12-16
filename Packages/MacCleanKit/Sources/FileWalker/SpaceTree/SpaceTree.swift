@@ -106,10 +106,10 @@ public struct SpaceTree: @unchecked Sendable {
         var omittedCount = 0
         var omittedSize: UInt64 = 0
         if depth < limits.depth {
-            let present = children(of: id).filter { !nodes[$0].flags.contains(.removed) && nodes[$0].size > 0 }
+            let present = children(of: id).filter { !nodes[$0].flags.contains(.removed) && (nodes[$0].size > 0 || isInaccessible($0)) }
             let limit = depth == 0 ? limits.listed : limits.nested
             for child in present.sorted(by: { nodes[$0].size > nodes[$1].size }) {
-                if kept.count < limit && (depth == 0 || nodes[child].size >= smallest) {
+                if kept.count < limit && (depth == 0 || (nodes[child].size >= smallest || isInaccessible(child))) {
                     kept.append(child)
                 } else {
                     omittedCount += 1

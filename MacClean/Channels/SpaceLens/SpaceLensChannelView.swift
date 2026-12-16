@@ -81,7 +81,9 @@ struct SpaceLensChannelView: View {
                 guard case .finished = phase, let session = model.session else { return }
                 model.finishCleanup(session)
             }
-            .onAppear(perform: model.appear)
+            .onAppear {
+                model.appear(policy: services.policy)
+            }
     }
 
     @ViewBuilder

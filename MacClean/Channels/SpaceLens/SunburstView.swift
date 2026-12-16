@@ -65,12 +65,14 @@ struct SunburstView: View {
 struct SunburstRings: View {
     let layout: SunburstLayout
 
+    @Environment(\.colorSchemeContrast) private var contrast
+
     var body: some View {
         Canvas { context, size in
             for (ring, arcs) in layout.rings.enumerated() {
                 for arc in arcs {
                     let path = Self.path(for: arc, ringCount: layout.rings.count, in: size)
-                    let color = arc.isOther ? Color.secondary.opacity(0.4) : Self.color(branch: arc.branch, ring: ring)
+                    let color = arc.isOther ? Color.secondary.opacity(0.4) : Self.color(branch: arc.branch, ring: contrast == .increased ? 0 : ring)
                     context.fill(path, with: .color(color))
                     context.stroke(path, with: .color(Color(nsColor: .windowBackgroundColor)), lineWidth: 1)
                 }

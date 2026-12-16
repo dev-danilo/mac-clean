@@ -38,7 +38,8 @@ struct SpaceMapTests {
         let first = try #require(received.first)
         #expect(first.totalBytes <= space.size(of: space.rootID))
         #expect(first.totalBytes > tree.allocatedSize(""))
-        #expect(space.map(at: ["docs"]).focus.name == "docs")
+        #expect(first.trail == ["docs"])
+        #expect(first.focus.name == "docs")
     }
 
     @Test("A trail that no longer exists stops at the last folder found")

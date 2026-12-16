@@ -28,6 +28,9 @@ final class SpaceLensModel {
     private(set) var map: SpaceMap?
     private(set) var layout: SunburstLayout?
     private(set) var marks = SpaceMarks()
+    private(set) var locked: Set<String> = []
+    @ObservationIgnored private var policy: RemovalPolicy?
+    @ObservationIgnored private var identities: [[String]: ItemIdentity] = [:]
     private(set) var isScanning = false
     private(set) var lastScan: (date: Date, duration: Duration)?
     private(set) var failedRoot: URL?
@@ -53,7 +56,8 @@ final class SpaceLensModel {
         trail.reduce(rootURL) { $0.appending(path: $1) }
     }
 
-    func appear() {
+    func appear(policy: RemovalPolicy?) {
+        self.policy = policy
         releaseTask?.cancel()
         releaseTask = nil
         refreshVolumes()
@@ -118,17 +122,14 @@ final class SpaceLensModel {
         }
     }
 
-    func isLocked(_ trail: [String], policy: RemovalPolicy?) -> Bool {
-        guard let policy else { return true }
-        return policy.screen(url(of: trail)) != nil
-    }
-
-    func setMarked(_ marked: Bool, _ trail: [String], size: UInt64, policy: RemovalPolicy?) {
-        if !marked {
+    func setMarked(_ marked: Bool, _ trail: [String], size: UInt64) {
+        guard marked else {
             marks.unmark(trail)
-        } else if !isLocked(trail, policy: policy) {
-            marks.mark(trail, size: size)
+            return
         }
+        guard let policy, policy.screen(url(of: trail)) == nil, let identity = ItemIdentity(of: url(of: trail)) else { return }
+        identities[trail] = identity
+        marks.mark(trail, size: size)
     }
 
     func protect(_ trail: [String], in store: ProtectedItemsStore?) {
@@ -138,6 +139,7 @@ final class SpaceLensModel {
             for marked in marks.trails where marked.starts(with: trail) || trail.starts(with: marked) {
                 marks.unmark(marked)
             }
+            refreshLocked()
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -145,6 +147,14 @@ final class SpaceLensModel {
 
     func startCleanup(with services: CleanupServices?) {
         guard let services, !isScanning else { return }
+        let replaced = marks.trails.filter { ItemIdentity(of: url(of: $0)) != identities[$0] }
+        guard replaced.isEmpty else {
+            for trail in replaced {
+                marks.unmark(trail)
+            }
+            errorMessage = String(localized: "Some marked items changed since the scan. Scan again before removing.")
+            return
+        }
         let requests = marks.trails.map { RemovalRequest(url: url(of: $0), allocatedSize: marks.size(of: $0) ?? 0) }
         session = CleanupSession(
             plan: CleanupPlan(requests: requests, destination: .trash, channel: .spaceLens),
@@ -176,6 +186,8 @@ final class SpaceLensModel {
         map = nil
         layout = nil
         marks = SpaceMarks()
+        identities = [:]
+        locked = []
         focus = SpaceFocus()
         lastScan = nil
         failedRoot = nil
@@ -185,6 +197,14 @@ final class SpaceLensModel {
         self.map = map
         layout = SunburstLayout(map: map)
         focus.current = map.trail
+        refreshLocked()
+    }
+
+    private func refreshLocked() {
+        guard let map else { return }
+        locked = Set(map.focus.children.map(\.name).filter { name in
+            policy.map { $0.screen(url(of: map.trail + [name])) != nil } ?? true
+        })
     }
 
     @concurrent

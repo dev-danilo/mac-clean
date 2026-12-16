@@ -49,7 +49,7 @@ struct SpaceListView: View {
         .onKeyPress(.space) {
             guard let selection, let entry = entry(named: selection), !model.isScanning else { return .ignored }
             let trail = map.trail + [selection]
-            model.setMarked(!model.marks.contains(trail), trail, size: entry.size, policy: services.policy)
+            model.setMarked(!model.marks.contains(trail), trail, size: entry.size)
             return .handled
         }
         .onKeyPress(characters: CharacterSet(charactersIn: "pP"), phases: .down) { _ in
@@ -63,14 +63,14 @@ struct SpaceListView: View {
     private func row(_ entry: SpaceMap.Entry, branch: Int) -> some View {
         let trail = map.trail + [entry.name]
         let covered = model.marks.isInsideMarked(trail)
-        let locked = model.isLocked(trail, policy: services.policy)
+        let locked = model.locked.contains(entry.name)
         let share = Double(entry.size) / Double(max(1, map.focus.size))
         return HStack {
             CheckBox(
                 state: covered || model.marks.contains(trail) ? .checked : .unchecked,
                 isLocked: locked || covered || model.isScanning
             ) {
-                model.setMarked($0, trail, size: entry.size, policy: services.policy)
+                model.setMarked($0, trail, size: entry.size)
             }
             Circle()
                 .fill(SunburstRings.color(branch: branch, ring: 0))

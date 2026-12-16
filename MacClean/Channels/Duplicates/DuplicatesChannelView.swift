@@ -1,5 +1,6 @@
 import AppKit
 import CleanCore
+import QuickLook
 import Scanners
 import SwiftUI
 import UniformTypeIdentifiers
@@ -11,6 +12,7 @@ struct DuplicatesChannelView: View {
     @Environment(ChannelFindings.self) private var findings
     @SceneStorage("inspectorShown") private var showsInspector = true
     @State private var choosesFolder = false
+    @State private var previewURL: URL?
 
     var body: some View {
         content
@@ -81,11 +83,13 @@ struct DuplicatesChannelView: View {
         case .photos:
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 20) {
-                    ForEach(Array(model.tree.roots), id: \.self) { group in
+                    ForEach(model.tree.roots.map(model.tree.key(of:)), id: \.self) { group in
                         ScrollView(.horizontal) {
                             LazyHStack(alignment: .top, spacing: 16) {
-                                ForEach(Array(model.tree.children(of: group)), id: \.self) { node in
-                                    tile(node)
+                                ForEach(keys(in: group), id: \.self) { key in
+                                    if let node = model.tree.id(forKey: key) {
+                                        tile(node)
+                                    }
                                 }
                             }
                         }
@@ -94,7 +98,12 @@ struct DuplicatesChannelView: View {
                 }
                 .padding()
             }
+            .quickLookPreview($previewURL)
         }
+    }
+
+    private func keys(in group: String) -> [String] {
+        model.tree.id(forKey: group).map { model.tree.children(of: $0).map(model.tree.key(of:)) } ?? []
     }
 
     @ViewBuilder
@@ -103,7 +112,16 @@ struct DuplicatesChannelView: View {
             PhotoTile(photo: photo, isKept: isKept, state: model.tree.state(of: node)) { checked in
                 model.tree.setChecked(checked, for: node)
             }
+            .onTapGesture(count: 2) {
+                previewURL = photo.file.url
+            }
+            .accessibilityAction(named: Text("Quick Look")) {
+                previewURL = photo.file.url
+            }
             .contextMenu {
+                Button("Quick Look", systemImage: "eye") {
+                    previewURL = photo.file.url
+                }
                 Button("Show in Finder", systemImage: "folder") {
                     NSWorkspace.shared.activateFileViewerSelecting([photo.file.url])
                 }

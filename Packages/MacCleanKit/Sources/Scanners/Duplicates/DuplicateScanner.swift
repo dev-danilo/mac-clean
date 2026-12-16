@@ -34,7 +34,7 @@ public struct DuplicateScanner: Sendable {
     @concurrent
     public func scan() async throws -> [DuplicateGroup] {
         let floor = minimum
-        let files = try await collector.files { _, size in size >= floor }
+        let files = try await collector.files(atLeast: floor)
         let sameSize = Dictionary(grouping: files, by: \.size).values.filter { $0.count > 1 }
         let sameHead = try await Self.split(Array(sameSize), readingAtMost: Self.headBytes)
         let identical = try await Self.split(sameHead, readingAtMost: nil)

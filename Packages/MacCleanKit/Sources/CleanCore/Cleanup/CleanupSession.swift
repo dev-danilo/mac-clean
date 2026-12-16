@@ -91,10 +91,17 @@ public final class CleanupSession: Identifiable {
             let progress: @Sendable (RemovalProgress) -> Void = { value in
                 continuation.yield(RemovalProgress(completed: offset + value.completed, total: total, current: value.current))
             }
+            let applicable = step.requests.filter(plan.stillApplies)
+            entries += step.requests.filter { !applicable.contains($0) }.entries(with: .changedSinceScan)
+            guard !applicable.isEmpty else {
+                isBlocked = step.isPrerequisite
+                continue
+            }
+            let current = CleanupStep(route: step.route, requests: applicable, isPrerequisite: step.isPrerequisite)
             do {
-                let stepEntries = try await run(step, with: services, confirmation: confirmation, progress: progress)
+                let stepEntries = try await run(current, with: services, confirmation: confirmation, progress: progress)
                 entries += stepEntries
-                isBlocked = step.isPrerequisite && stepEntries.contains { $0.outcome != .removed }
+                isBlocked = step.isPrerequisite && (applicable.count < step.requests.count || stepEntries.contains { $0.outcome != .removed })
             } catch {
                 return .failure(error)
             }

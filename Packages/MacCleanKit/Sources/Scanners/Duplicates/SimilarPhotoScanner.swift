@@ -40,8 +40,8 @@ public struct SimilarPhotoScanner: Sendable {
     @concurrent
     public func scan() async throws -> [SimilarGroup] {
         let floor = minimum
-        let files = try await collector.files { url, size in
-            size >= floor && UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) == true
+        let files = try await collector.files(atLeast: floor) { url in
+            UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) == true
         }
         let prints = try await Self.prints(of: files)
         var groups: [(print: FeaturePrintObservation, photos: [SimilarPhoto])] = []

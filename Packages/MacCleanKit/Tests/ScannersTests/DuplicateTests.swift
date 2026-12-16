@@ -70,6 +70,16 @@ struct DuplicateTests {
         #expect(names(included) == [["a.bin", "plain.bin"]])
     }
 
+    @Test("Files inside a document package of the system stay out")
+    func systemPackages() async throws {
+        _ = try write("App.dSYM/Contents/a.bin", content())
+        _ = try write("plain.bin", content())
+
+        let found = try await scan()
+
+        #expect(found.isEmpty)
+    }
+
     @Test("Hard links and overlapping folders count a file once")
     func countedOnce() async throws {
         let file = try write("Documents/sub/a.bin", content())

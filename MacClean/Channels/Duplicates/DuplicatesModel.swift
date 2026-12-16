@@ -51,7 +51,8 @@ final class DuplicatesModel {
     @ObservationIgnored var policy: RemovalPolicy?
     @ObservationIgnored private var groups: [[GroupItem]] = []
     @ObservationIgnored private var scanTask: Task<Void, Never>?
-    @ObservationIgnored private var marks: [String: Bool] = [:]
+    @ObservationIgnored private var marks: [DuplicateMode: [String: Bool]] = [:]
+    @ObservationIgnored private var treeMode = DuplicateMode.copies
 
     init() {
         addedFolders = (UserDefaults.standard.stringArray(forKey: Self.foldersKey) ?? [])
@@ -73,9 +74,7 @@ final class DuplicatesModel {
         isScanning = true
         scanFailed = false
         groups = []
-        tree = SelectionTree([])
-        marks = [:]
-        rowSelection = []
+        rebuild()
         let mode = mode
         let roots = roots
         let includesDependencies = includesDependencies
@@ -157,8 +156,14 @@ final class DuplicatesModel {
             scan()
             return
         }
+        let originals = Dictionary(
+            groups.flatMap { group in group.dropFirst().map { ($0.file.url, [group[0].file, $0.file]) } },
+            uniquingKeysWith: { first, _ in first }
+        )
         session = CleanupSession(
-            plan: CleanupPlan(requests: requests, destination: .trash, channel: .duplicates),
+            plan: CleanupPlan(requests: requests, destination: .trash, channel: .duplicates) { request in
+                originals[request.url]?.allSatisfy(\.isUnchanged) == true
+            },
             services: services
         )
     }
@@ -175,14 +180,11 @@ final class DuplicatesModel {
     }
 
     private func rebuild() {
-        for group in tree.roots {
-            for node in tree.children(of: group) where !tree.isLocked(node) {
-                marks[tree.key(of: node)] = tree.state(of: node) == .checked
-            }
-        }
+        remember()
+        treeMode = mode
         let entries = groups.compactMap { group -> SelectionEntry<DuplicateRow>? in
             guard let kept = group.first else { return nil }
-            guard mode == .photos || filter.accepts(pathExtension: kept.file.url.pathExtension) else { return nil }
+            guard mode == .photos || group.contains(where: { filter.accepts(pathExtension: $0.file.url.pathExtension) }) else { return nil }
             let children = group.map { item in
                 let key = item.file.url.path(percentEncoded: false)
                 let isKept = item.file == kept.file
@@ -191,7 +193,7 @@ final class DuplicatesModel {
                     payload: item.row,
                     url: item.file.url,
                     size: item.file.allocatedSize,
-                    isChecked: marks[key] ?? (mode == .copies && !isKept),
+                    isChecked: marks[mode]?[key] ?? (mode == .copies && !isKept),
                     isLocked: isKept
                 )
             }
@@ -203,6 +205,14 @@ final class DuplicatesModel {
         }
         tree = SelectionTree(entries)
         rowSelection = rowSelection.filter { tree.id(forKey: $0) != nil }
+    }
+
+    private func remember() {
+        for group in tree.roots {
+            for node in tree.children(of: group) where !tree.isLocked(node) {
+                marks[treeMode, default: [:]][tree.key(of: node)] = tree.state(of: node) == .checked
+            }
+        }
     }
 
     private func saveFolders() {

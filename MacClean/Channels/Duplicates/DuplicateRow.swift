@@ -24,7 +24,7 @@ enum DuplicateFilter: CaseIterable {
         case .all: true
         case .videos: kind == .video
         case .photos: kind == .image
-        case .installers: kind == .diskImage || ["pkg", "mpkg", "zip", "xip"].contains(pathExtension.lowercased())
+        case .installers: kind == .diskImage || ["pkg", "mpkg", "xip"].contains(pathExtension.lowercased())
         case .documents: kind == .document
         }
     }

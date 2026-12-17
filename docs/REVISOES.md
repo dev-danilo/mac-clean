@@ -529,3 +529,28 @@ Três revisões sobre `git diff main`: padrões, especificação e segurança. A
 | M19 | Painel fechado não guarda resumo nenhum ("Fechado, mantém só um resumo leve") | menor | Lido como: nada é amostrado com o painel fechado, o que atende a meta de CPU |
 | M20 | O fim de uma observação cancelada podia apagar os dados da nova | menor | A observação não apaga mais nada; o fechamento do painel apaga |
 | M21 | `services` passa por vários métodos do painel e é lido pelo controlador da janela | menor | Aberto |
+
+## Etapa 16 — Varredura agendada, limpeza automática e alertas
+
+Duas revisões sobre `git diff main`: padrões com especificação, e segurança. Nenhum achado bloqueante.
+
+Decisões:
+
+- A limpeza automática só manda para a Lixeira. Apagar de vez exige segurar o botão, e não há quem segure.
+- Entram só os caches de apps instalados e fechados e os caches de ferramentas de IA. Caches sem dono identificado e caches de desenvolvimento ficam, porque não dá para verificar se estão em uso.
+- A notificação abre o Início, que varre de novo. O resultado da varredura em segundo plano não é guardado, para não segurar memória.
+
+| # | Achado | Gravidade | O que foi feito |
+|---|---|---|---|
+| S1 | Cache sem dono identificado (brew, pip, Playwright) podia ir para a Lixeira | importante | Exige um app instalado como dono |
+| S2 | App aberto durante a medição perdia o cache | importante | Os apps abertos são conferidos de novo antes de remover |
+| S3 | As condições eram vistas só antes da medição, sem olhar a varredura do painel | importante | Conferidas de novo antes de remover |
+| S4 | A limpeza automática revarria os git worktrees | menor | Só os caches são listados |
+| S5 | Clicar na notificação revarria o Início com uma limpeza pendente | importante | Não revarre com operação em andamento |
+| S6 | Notificação de limpeza ignorava o mínimo | menor | Segue o mínimo; o relatório fica em Ajustes |
+| S7 | Limpeza sem nada removido apagava o relatório anterior | menor | Só salva com itens |
+| S8 | A varredura de um disco continuava durante a ejeção | menor | Cancelada ao ejetar |
+| S9 | A limpeza automática é invisível para a janela e o painel, que podem limpar ao mesmo tempo | menor | Aberto; cada item é conferido de novo na remoção |
+| S10 | Sair no meio da limpeza deixa itens na Lixeira sem relatório | menor | Aberto |
+| S11 | Sem rede, o alerta de atualizações do dia é perdido | menor | Aberto |
+| S12 | Não há conferência de arquivos abertos nos caches | menor | Aberto |

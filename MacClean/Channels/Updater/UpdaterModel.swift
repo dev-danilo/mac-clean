@@ -22,7 +22,8 @@ final class UpdaterModel {
     private(set) var errorMessage: String? {
         didSet { showsError = errorMessage != nil }
     }
-    private let ignored = IgnoredUpdatesStore(fileURL: AppServices.supportFolder.appending(path: "ignored-updates.json"))
+    private static let ignoredFile = AppServices.supportFolder.appending(path: "ignored-updates.json")
+    private let ignored = IgnoredUpdatesStore(fileURL: ignoredFile)
 
     var installable: [AppUpdate] {
         updates.filter { $0.package != nil && statuses[$0.id] != .installed && statuses[$0.id] != .installing }
@@ -41,8 +42,7 @@ final class UpdaterModel {
         guard !isChecking, !isBusy else { return }
         isChecking = true
         Task {
-            let found = await Self.found()
-            updates = found.filter { !ignored.isIgnored($0.newVersion, of: $0.bundleIdentifier) }
+            updates = await Self.available(ignoring: ignored)
             statuses = [:]
             isChecking = false
             hasChecked = true
@@ -106,6 +106,14 @@ final class UpdaterModel {
             running.bundleIdentifier == bundleIdentifier
                 || running.bundleURL?.standardizedFileURL.path(percentEncoded: false).hasPrefix(prefix) == true
         }
+    }
+
+    static func availableCount() async -> Int {
+        await available(ignoring: IgnoredUpdatesStore(fileURL: ignoredFile)).count
+    }
+
+    private static func available(ignoring ignored: IgnoredUpdatesStore) async -> [AppUpdate] {
+        await found().filter { !ignored.isIgnored($0.newVersion, of: $0.bundleIdentifier) }
     }
 
     @concurrent

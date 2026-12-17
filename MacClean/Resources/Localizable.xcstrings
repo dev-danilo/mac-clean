@@ -41,6 +41,22 @@
         }
       }
     },
+    "“%@” has %@ of junk." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” has %2$@ of junk."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” tem %@ de lixo."
+          }
+        }
+      }
+    },
     "“%@” is being used by %@. Close it to eject the disk." : {
       "localizations" : {
         "pt-BR" : {
@@ -137,6 +153,16 @@
         }
       }
     },
+    "%@ moved to the Trash. The space is freed when you empty it." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ foram para a Lixeira. O espaço é liberado quando você a esvaziar."
+          }
+        }
+      }
+    },
     "%@ of %@" : {
       "localizations" : {
         "en" : {
@@ -149,6 +175,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ de %2$@"
+          }
+        }
+      }
+    },
+    "%@ of junk found. Nothing was removed." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de lixo encontrados. Nada foi removido."
           }
         }
       }
@@ -541,6 +577,26 @@
         }
       }
     },
+    "After each scheduled scan, MacClean moves app caches that are not in use to the Trash, without asking. The space is freed when you empty the Trash." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de cada varredura agendada, o MacClean move para a Lixeira os caches de apps que não estão em uso, sem perguntar. O espaço é liberado quando você esvaziar a Lixeira."
+          }
+        }
+      }
+    },
+    "Afternoon" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarde"
+          }
+        }
+      }
+    },
     "Age" : {
       "localizations" : {
         "pt-BR" : {
@@ -577,6 +633,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ferramentas de IA"
+          }
+        }
+      }
+    },
+    "Alerts" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas"
           }
         }
       }
@@ -681,6 +747,26 @@
         }
       }
     },
+    "App updates available" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Há atualizações de apps"
+          }
+        }
+      }
+    },
+    "App updates, at most once a day" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizações de apps, no máximo uma vez por dia"
+          }
+        }
+      }
+    },
     "Appearance" : {
       "localizations" : {
         "pt-BR" : {
@@ -731,6 +817,16 @@
         }
       }
     },
+    "Apps with a new version: %lld" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps com versão nova: %lld"
+          }
+        }
+      }
+    },
     "Archives" : {
       "localizations" : {
         "pt-BR" : {
@@ -757,6 +853,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Áudio"
+          }
+        }
+      }
+    },
+    "Automatic cleanup" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpeza automática"
+          }
+        }
+      }
+    },
+    "Automatic cleanup finished" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpeza automática concluída"
           }
         }
       }
@@ -1241,6 +1357,26 @@
         }
       }
     },
+    "Day of the month" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dia do mês"
+          }
+        }
+      }
+    },
+    "Day of the week" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dia da semana"
+          }
+        }
+      }
+    },
     "Delete %lld items permanently?" : {
       "localizations" : {
         "en" : {
@@ -1451,6 +1587,16 @@
         }
       }
     },
+    "Disk with junk connected" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disco com lixo conectado"
+          }
+        }
+      }
+    },
     "Disks" : {
       "localizations" : {
         "pt-BR" : {
@@ -1547,6 +1693,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esvaziar a Lixeira"
+          }
+        }
+      }
+    },
+    "Evening" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noite"
           }
         }
       }
@@ -1737,6 +1893,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Libera o espaço purgável. Não dá para desfazer. O disco de backup não é tocado."
+          }
+        }
+      }
+    },
+    "Frequency" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência"
           }
         }
       }
@@ -2091,6 +2257,16 @@
         }
       }
     },
+    "Junk on a connected disk" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lixo num disco conectado"
+          }
+        }
+      }
+    },
     "Keep screen awake" : {
       "localizations" : {
         "pt-BR" : {
@@ -2427,6 +2603,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modo"
+          }
+        }
+      }
+    },
+    "Monthly" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensal"
+          }
+        }
+      }
+    },
+    "Morning" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manhã"
           }
         }
       }
@@ -2791,6 +2987,26 @@
         }
       }
     },
+    "Notifications are turned off for MacClean." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações do MacClean estão desligadas."
+          }
+        }
+      }
+    },
+    "Notify from" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificar a partir de"
+          }
+        }
+      }
+    },
     "of junk found" : {
       "localizations" : {
         "pt-BR" : {
@@ -2831,6 +3047,16 @@
         }
       }
     },
+    "Only app caches that are not in use. They go to the Trash, and the space is freed when you empty it." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só caches de apps que não estão em uso. Eles vão para a Lixeira, e o espaço é liberado quando você a esvaziar."
+          }
+        }
+      }
+    },
     "Only items in the Trash or on an external disk can be deleted permanently." : {
       "localizations" : {
         "pt-BR" : {
@@ -2861,6 +3087,16 @@
         }
       }
     },
+    "Open Full Disk Access Settings…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes de Acesso Total ao Disco…"
+          }
+        }
+      }
+    },
     "Open Login Items Settings" : {
       "localizations" : {
         "pt-BR" : {
@@ -2877,6 +3113,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir o MacClean"
+          }
+        }
+      }
+    },
+    "Open Notification Settings…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes de Notificações…"
           }
         }
       }
@@ -3311,6 +3557,16 @@
         }
       }
     },
+    "Removed on %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removido em %@"
+          }
+        }
+      }
+    },
     "Removing it here would leave its system extensions behind. Use the uninstaller from its developer." : {
       "localizations" : {
         "pt-BR" : {
@@ -3393,6 +3649,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Em execução agora"
+          }
+        }
+      }
+    },
+    "Runs while MacClean is open or in the menu bar, and waits while on battery or in Low Power Mode. Turn on Open at login in General." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roda com o MacClean aberto ou na barra de menus, e espera na bateria ou no Modo de Pouca Energia. Ligue Abrir ao iniciar a sessão em Geral."
           }
         }
       }
@@ -3489,6 +3755,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escaneia de novo e recria os itens de exemplo que faltam"
+          }
+        }
+      }
+    },
+    "Schedule" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agendamento"
+          }
+        }
+      }
+    },
+    "Scheduled scan" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varredura agendada"
           }
         }
       }
@@ -4203,6 +4489,16 @@
         }
       }
     },
+    "Time of day" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Período"
+          }
+        }
+      }
+    },
     "To the Trash" : {
       "localizations" : {
         "pt-BR" : {
@@ -4269,6 +4565,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ligar"
+          }
+        }
+      }
+    },
+    "Turn on automatic cleanup?" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligar a limpeza automática?"
           }
         }
       }
@@ -4513,12 +4819,32 @@
         }
       }
     },
+    "Weekly" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semanal"
+          }
+        }
+      }
+    },
     "White" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Branca"
+          }
+        }
+      }
+    },
+    "Without Full Disk Access, the scheduled scan finds less." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem Acesso Total ao Disco, a varredura agendada acha menos."
           }
         }
       }

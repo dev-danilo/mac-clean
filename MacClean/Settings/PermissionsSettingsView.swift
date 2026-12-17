@@ -32,6 +32,9 @@ struct PermissionsSettingsView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             Task { states = await Permissions.current() }
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+            Task { states = await Permissions.current() }
+        }
     }
 }
 

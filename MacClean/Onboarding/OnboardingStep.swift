@@ -37,7 +37,7 @@ enum OnboardingStep: Int, CaseIterable {
         case .trash: "Cleanups go to the Trash. Deleting for good always asks you to hold the button."
         case .protection: "A fixed guard covers system and personal folders. Press P to protect any other item."
         case .diskAccess: "Optional. Without it, macOS hides part of the Library and scans find less."
-        case .menuBar: "MacClean stays in the menu bar with system readings. Scheduled scans are off until you turn them on in Settings."
+        case .menuBar: "MacClean can stay in the menu bar with system readings. Scheduled scans are off until you turn them on in Settings."
         }
     }
 }

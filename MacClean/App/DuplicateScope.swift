@@ -3,6 +3,11 @@ import Observation
 
 @Observable
 final class DuplicateScope {
+    struct Selection: Equatable, Sendable {
+        let roots: [URL]
+        let includesDependencies: Bool
+    }
+
     private(set) var addedFolders: [URL]
     var includesDependencies: Bool {
         didSet { UserDefaults.standard.set(includesDependencies, forKey: PreferenceKey.duplicateDependencies) }
@@ -17,6 +22,10 @@ final class DuplicateScope {
     var roots: [URL] {
         ["Downloads", "Documents", "Desktop"].map { URL.homeDirectory.appending(path: $0, directoryHint: .isDirectory) }
             + addedFolders
+    }
+
+    var selection: Selection {
+        Selection(roots: roots, includesDependencies: includesDependencies)
     }
 
     func add(_ folder: URL) {

@@ -41,26 +41,30 @@ final class DuplicatesModel {
     }
     @ObservationIgnored var policy: RemovalPolicy?
     @ObservationIgnored var scope: DuplicateScope?
+    @ObservationIgnored private var scanned: DuplicateScope.Selection?
     @ObservationIgnored private var groups: [[GroupItem]] = []
     @ObservationIgnored private var scanTask: Task<Void, Never>?
     @ObservationIgnored private var marks: [DuplicateMode: [String: Bool]] = [:]
     @ObservationIgnored private var treeMode = DuplicateMode.copies
 
-    func scanIfNeeded() {
-        guard !hasScanned, scanTask == nil else { return }
+    func syncWithScope() {
+        guard session == nil, let scope else { return }
+        let isStarted = hasScanned || scanTask != nil
+        guard !isStarted || scanned != scope.selection else { return }
         scan()
     }
 
     func scan() {
-        guard let scope else { return }
+        guard let selection = scope?.selection else { return }
+        scanned = selection
         scanTask?.cancel()
         isScanning = true
         scanFailed = false
         groups = []
         rebuild()
         let mode = mode
-        let roots = scope.roots
-        let includesDependencies = scope.includesDependencies
+        let roots = selection.roots
+        let includesDependencies = selection.includesDependencies
         let policy = policy
         scanTask = Task {
             let found = await Self.groups(mode: mode, roots: roots, includesDependencies: includesDependencies, policy: policy)
@@ -70,15 +74,12 @@ final class DuplicatesModel {
             rebuild()
             isScanning = false
             hasScanned = true
-            ScanLog.record(.duplicates)
+            if found != nil {
+                ScanLog.record(.duplicates)
+            }
             scanTask = nil
             await MemoryRelief.trim()
         }
-    }
-
-    func scopeChanged() {
-        guard session == nil else { return }
-        scan()
     }
 
     func release() {

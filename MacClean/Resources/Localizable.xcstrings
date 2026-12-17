@@ -867,6 +867,16 @@
         }
       }
     },
+    "At login MacClean opens in the Dock, with no window." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No início da sessão o MacClean abre no Dock, sem janela."
+          }
+        }
+      }
+    },
     "At login only the menu bar icon appears." : {
       "localizations" : {
         "pt-BR" : {
@@ -1937,6 +1947,16 @@
         }
       }
     },
+    "Finder Automation is off, so App Store apps can't be removed." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Automação do Finder está desligada, então apps da App Store não podem ser removidos."
+          }
+        }
+      }
+    },
     "Fix…" : {
       "localizations" : {
         "pt-BR" : {
@@ -2077,6 +2097,16 @@
         }
       }
     },
+    "Full Disk Access is off, so scans find less." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Acesso Total ao Disco está desligado, então as varreduras acham menos."
+          }
+        }
+      }
+    },
     "Full Disk Access is on" : {
       "localizations" : {
         "pt-BR" : {
@@ -2213,6 +2243,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Segure por um segundo e meio para confirmar."
+          }
+        }
+      }
+    },
+    "Hold Space or Return" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segurar Espaço ou Return"
           }
         }
       }
@@ -2627,6 +2667,16 @@
         }
       }
     },
+    "MacClean can stay in the menu bar with system readings. Scheduled scans are off until you turn them on in Settings." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O MacClean pode ficar na barra de menus com as leituras do sistema. A varredura agendada fica desligada até você ligar em Ajustes."
+          }
+        }
+      }
+    },
     "MacClean Can't Read the Trash" : {
       "localizations" : {
         "pt-BR" : {
@@ -2663,16 +2713,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O MacClean precisa da sua senha para rodar a revisão."
-          }
-        }
-      }
-    },
-    "MacClean stays in the menu bar with system readings. Scheduled scans are off until you turn them on in Settings." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O MacClean fica na barra de menus com as leituras do sistema. A varredura agendada fica desligada até você ligar em Ajustes."
           }
         }
       }
@@ -3237,6 +3277,16 @@
         }
       }
     },
+    "Notifications are off for MacClean." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações do MacClean estão desligadas."
+          }
+        }
+      }
+    },
     "Notifications are turned off for MacClean." : {
       "localizations" : {
         "pt-BR" : {
@@ -3333,6 +3383,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir ao iniciar a sessão"
+          }
+        }
+      }
+    },
+    "Open at login is waiting for your approval." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir com o Mac está esperando sua aprovação."
           }
         }
       }

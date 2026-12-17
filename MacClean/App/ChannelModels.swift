@@ -44,6 +44,12 @@ final class ChannelModels {
             || !startup.busy.isEmpty || !disks.ejecting.isEmpty
     }
 
+    var isScanning: Bool {
+        home.isScanning || systemJunk.isScanning || leftovers.isScanning || uninstaller.isScanning
+            || trash.isScanning || largeFiles.isScanning || spaceLens.isScanning || duplicates.isScanning
+            || startup.isScanning || privacy.isScanning || updater.isChecking || disks.hasScanInProgress
+    }
+
     func rescan(after cleanup: QuickCleanup, services: AppServices) {
         switch cleanup {
         case .junk where systemJunk.hasScanned:

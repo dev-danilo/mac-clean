@@ -565,14 +565,21 @@ Decisões:
 
 ## Etapa 17 — Ajustes completos, Boas-vindas e Diagnóstico
 
-Revisão própria do diff, sem os subagentes da skill `code-review` nem `security-review`.
+Duas revisões sobre `git diff main`: padrões e especificação. Nenhum achado bloqueante. A etapa não remove, move nem pede senha, por isso não houve `security-review`.
 
 | # | Achado | Gravidade | O que foi feito |
 |---|---|---|---|
-| A1 | Ocultar o agente deixaria o app sem Dock e sem ícone | importante | Sem agente, o app continua no Dock |
-| A2 | Mudar as pastas pelos Ajustes podia varrer Cópias no meio de uma limpeza | importante | Não varre com limpeza em andamento |
-| A3 | Fechar as Boas-vindas abertas pelos Ajustes podia deixar o ícone no Dock | menor | As Boas-vindas não mudam a política de ativação |
-| A4 | Varreduras de Início, Discos e Atualizador apareciam como "never" no diagnóstico | menor | Registradas |
-| A5 | Item de Início sem registro aparecia como "Desconhecido" | menor | Aparece como não solicitado |
-| A6 | Remover proteção com uma limpeza aberta não refaz as varreduras | menor | Aberto |
-| A7 | A cena `Settings` do SwiftUI segura cerca de 14 MB depois de fechada | importante | Aberto para o ajuste de memória |
+| A1 | Ocultar o agente deixaria o app sem Dock e sem ícone, inclusive ao arrastar o ícone para fora | importante | Sem agente, o app continua no Dock; a reação mora na cena, e não na aba Geral |
+| A2 | Remover proteção durante uma varredura trocava os modelos com tarefas em andamento, e durante uma limpeza nunca refazia os resultados | importante | A recarga espera o app ficar parado |
+| A3 | Mudar as pastas durante uma limpeza, ou fora do canal no meio de uma varredura, deixava Cópias com resultados antigos | importante | Cópias compara o que varreu com o que está nos Ajustes |
+| A4 | Faltavam as medições da etapa | importante | Anotadas em `MEDICOES.md` |
+| A5 | Início, Discos, Atualizador e Revisão apareciam como "never"; varreduras com falha contavam como feitas | menor | Registradas só quando dão certo |
+| A6 | Item de Início sem registro aparecia como "Desconhecido" e não tinha correção no diagnóstico | menor | Aparece como não solicitado, e o aviso de aprovação tem "Corrigir" |
+| A7 | Avisos do diagnóstico mostravam a finalidade da permissão, e não o problema | menor | Texto do problema |
+| A8 | Totais e permissões só atualizavam ao ativar o app | menor | Atualizam também quando a janela vira a principal |
+| A9 | Textos errados com o agente oculto e "Space / Return" sem tradução | menor | Corrigidos |
+| A10 | `aeDesc` usado sem manter o descritor vivo | menor | `withExtendedLifetime` |
+| A11 | `ScanLog.record` espalhado pelos modelos, lista de pastas repetida nos Ajustes e no menu de Cópias, símbolos de atalho fixos em Sobre, dois tipos por arquivo | menor | Aberto |
+| A12 | Recarregar depois de remover proteção perde as marcações da lista | menor | Aberto |
+
+Anterior à etapa, para o ajuste de memória: a cena `Settings` do SwiftUI segura cerca de 14 MB depois de fechada.

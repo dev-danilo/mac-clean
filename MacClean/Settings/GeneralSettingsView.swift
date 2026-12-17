@@ -38,10 +38,6 @@ struct GeneralSettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .onChange(of: showsMenuBarAgent) { _, shows in
-            guard !shows else { return }
-            ActivationPolicy.showInDock()
-        }
         .fixedSize(horizontal: false, vertical: true)
     }
 }

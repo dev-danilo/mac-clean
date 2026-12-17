@@ -12,6 +12,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
     private(set) var isOpen = false
     private(set) var models: ChannelModels?
     @ObservationIgnored private var window: NSWindow?
+    @ObservationIgnored private var needsReload = false
 
     func show() {
         ActivationPolicy.showInDock()
@@ -33,7 +34,13 @@ final class MainWindowController: NSObject, NSWindowDelegate {
     }
 
     func reloadResults() {
-        guard let models, !models.isBusy else { return }
+        needsReload = models != nil
+        reloadIfIdle()
+    }
+
+    func reloadIfIdle() {
+        guard needsReload, let models, !models.isBusy, !models.isScanning else { return }
+        needsReload = false
         self.models = window == nil ? nil : ChannelModels()
     }
 
@@ -86,6 +93,9 @@ private struct MainContent: View {
         if let models = controller.models {
             RootView(models: models)
                 .id(ObjectIdentifier(models))
+                .onChange(of: models.isBusy || models.isScanning, initial: true) {
+                    controller.reloadIfIdle()
+                }
         }
     }
 }

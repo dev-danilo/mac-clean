@@ -43,6 +43,7 @@ final class PrivacyModel {
             await reload(policy: policy)
             isScanning = false
             hasScanned = true
+            ScanLog.record(.tuneUp)
         }
     }
 

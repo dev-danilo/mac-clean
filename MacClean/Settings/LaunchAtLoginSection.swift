@@ -4,6 +4,7 @@ import SwiftUI
 struct LaunchAtLoginSection: View {
     @State private var status = SMAppService.mainApp.status
     @State private var errorMessage: String?
+    @AppStorage(PreferenceKey.showsMenuBarAgent) private var showsMenuBarAgent = true
 
     var body: some View {
         Section {
@@ -18,7 +19,7 @@ struct LaunchAtLoginSection: View {
                 Text(verbatim: errorMessage)
                     .foregroundStyle(.red)
             } else {
-                Text("At login only the menu bar icon appears.")
+                Text(showsMenuBarAgent ? "At login only the menu bar icon appears." : "At login MacClean opens in the Dock, with no window.")
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in

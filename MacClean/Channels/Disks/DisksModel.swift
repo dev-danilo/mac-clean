@@ -43,6 +43,10 @@ final class DisksModel {
         states.values.reduce(0) { $0 &+ ($1.junk?.totalBytes ?? 0) }
     }
 
+    var hasScanInProgress: Bool {
+        states.values.contains { $0.junk == nil && !$0.failed }
+    }
+
     func isScanning(_ volume: DiskVolume) -> Bool {
         tasks[volume.id] != nil
     }
@@ -93,7 +97,9 @@ final class DisksModel {
             guard !Task.isCancelled else { return }
             states[volume.id] = DiskJunkState(junk: junk, failed: junk == nil)
             tasks[volume.id] = nil
-            ScanLog.record(.disks)
+            if junk != nil {
+                ScanLog.record(.disks)
+            }
             await MemoryRelief.trim()
         }
     }

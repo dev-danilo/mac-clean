@@ -26,7 +26,9 @@ struct AboutSettingsView: View {
                 shortcut("Scan Again", keys: "⌘R")
                 shortcut("Protect", keys: "P")
                 shortcut("Cancel or close", keys: "Esc")
-                shortcut("Confirm permanent deletion", keys: "Space / Return")
+                LabeledContent("Confirm permanent deletion") {
+                    Text("Hold Space or Return")
+                }
             }
         }
         .formStyle(.grouped)

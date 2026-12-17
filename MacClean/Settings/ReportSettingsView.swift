@@ -28,7 +28,7 @@ struct ReportSettingsView: View {
                             Permissions.openSettings(for: kind)
                         }
                     } label: {
-                        Label(kind.purpose, systemImage: "exclamationmark.triangle")
+                        Label(kind.problem, systemImage: "exclamationmark.triangle")
                     }
                 }
                 Button(copied ? "Copied" : "Copy Report", action: copy)
@@ -44,10 +44,13 @@ struct ReportSettingsView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             Task { await refresh() }
         }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+            Task { await refresh() }
+        }
     }
 
     private var warnings: [PermissionKind] {
-        [.fullDiskAccess, .finderAutomation, .notifications].filter { states[$0] == .denied }
+        PermissionKind.allCases.filter { states[$0] == .denied }
     }
 
     private func refresh() async {
@@ -71,5 +74,16 @@ struct ReportSettingsView: View {
         )
         NSPasteboard.general.clearContents()
         copied = NSPasteboard.general.setString(report.text, forType: .string)
+    }
+}
+
+private extension PermissionKind {
+    var problem: LocalizedStringKey {
+        switch self {
+        case .fullDiskAccess: "Full Disk Access is off, so scans find less."
+        case .finderAutomation: "Finder Automation is off, so App Store apps can't be removed."
+        case .notifications: "Notifications are off for MacClean."
+        case .loginItem: "Open at login is waiting for your approval."
+        }
     }
 }

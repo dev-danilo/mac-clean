@@ -519,7 +519,7 @@ Roteiro escrito antes do código.
 
 | # | Caso | Como | Resultado |
 |---|---|---|---|
-| E17-01 | Idioma, tema, cor e sons valem na hora e continuam depois de reabrir | manual | ✅ tema escuro persistiu depois de reabrir; idioma, cor e sons não repetidos nesta rodada (preferências já existentes) |
+| E17-01 | Idioma, tema, cor e sons valem na hora e continuam depois de reabrir | manual | ⚠️ parcial: idioma mudou na hora para pt-BR em todas as abas e o tema persistiu. Cor e sons não observados na interface |
 | E17-02 | Abrir com o Mac liga e desliga o item de início | você | ⏳ com você |
 | E17-03 | Ocultar o agente remove o ícone; o app fica no Dock mesmo sem janela; mostrar de novo devolve o ícone | manual | ✅ ícone some e volta na hora; sem janelas o app fica no Dock, reabre, e os comandos dos canais continuam no menu |
 | E17-04 | Permissões mostram o estado real de Acesso Total ao Disco, Automação do Finder, Notificações e Itens de Início, atualizam ao voltar ao app e não pedem nada sozinhas | manual + você | ✅ estados lidos sem pedido de permissão; Item de Início mostrava "Desconhecido" sem registro (corrigido). ⏳ com você: mudar uma permissão com a janela aberta |

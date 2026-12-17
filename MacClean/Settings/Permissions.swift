@@ -21,17 +21,17 @@ enum Permissions {
     }
 
     static func openSettings(for kind: PermissionKind) {
-        let address = switch kind {
-        case .fullDiskAccess: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"
-        case .finderAutomation: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation"
-        case .notifications: "x-apple.systempreferences:com.apple.Notifications-Settings.extension"
-        case .loginItem: ""
+        switch kind {
+        case .fullDiskAccess: open("x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")
+        case .finderAutomation: open("x-apple.systempreferences:com.apple.preference.security?Privacy_Automation")
+        case .notifications: open("x-apple.systempreferences:com.apple.Notifications-Settings.extension")
+        case .loginItem: SMAppService.openSystemSettingsLoginItems()
         }
-        if kind == .loginItem {
-            SMAppService.openSystemSettingsLoginItems()
-        } else if let url = URL(string: address) {
-            NSWorkspace.shared.open(url)
-        }
+    }
+
+    private static func open(_ address: String) {
+        guard let url = URL(string: address) else { return }
+        NSWorkspace.shared.open(url)
     }
 
     private static var loginItem: PermissionState {
@@ -46,8 +46,10 @@ enum Permissions {
     @concurrent
     private nonisolated static func finderAutomation() async -> PermissionState {
         let finder = NSAppleEventDescriptor(bundleIdentifier: "com.apple.finder")
-        guard let target = finder.aeDesc else { return .unknown }
-        return switch AEDeterminePermissionToAutomateTarget(target, typeWildCard, typeWildCard, false) {
+        let status = withExtendedLifetime(finder) {
+            finder.aeDesc.map { AEDeterminePermissionToAutomateTarget($0, typeWildCard, typeWildCard, false) }
+        }
+        return switch status {
         case noErr: .granted
         case OSStatus(errAEEventNotPermitted): .denied
         case OSStatus(errAEEventWouldRequireUserConsent): .notAsked

@@ -15,6 +15,13 @@ struct MacCleanApp: App {
             MenuBarIcon(model: appDelegate.menuBar)
         }
         .menuBarExtraStyle(.window)
+        .onChange(of: showsMenuBarAgent) { _, shows in
+            if !shows {
+                ActivationPolicy.showInDock()
+            } else if !appDelegate.mainWindow.isOpen, !NSApp.windows.contains(where: { $0.isVisible && $0.canBecomeMain }) {
+                ActivationPolicy.hideFromDockIfAgentShown()
+            }
+        }
         .commands {
             SidebarCommands()
             InspectorCommands()

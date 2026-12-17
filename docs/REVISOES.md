@@ -554,3 +554,9 @@ Decisões:
 | S10 | Sair no meio da limpeza deixa itens na Lixeira sem relatório | menor | Aberto |
 | S11 | Sem rede, o alerta de atualizações do dia é perdido | menor | Aberto |
 | S12 | Não há conferência de arquivos abertos nos caches | menor | Aberto |
+
+## Fase QA-D — Validação do segundo plano
+
+| # | Achado | Gravidade | O que foi feito |
+|---|---|---|---|
+| D1 | No teste de 1 hora, 21 minutos com cerca de 1,8% de CPU só na barra de menus | a confirmar | Aberto. Medir a CPU com o painel aberto por 60 s; se ficar perto de 0%, investigar o que a varredura agendada deixa rodando |

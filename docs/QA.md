@@ -491,3 +491,21 @@ Rodada em 2026-12-17 sobre o build Release. O roteiro foi escrito depois do cód
 | E16-12 | Disco com lixo conectado | você | ⏳ com você |
 | E16-13 | Aviso de Acesso Total ao Disco | você | ⏳ com você |
 | E16-14 | Build sem avisos, testes e traduções | script | ✅ |
+
+## Fase QA-D — Validação do segundo plano
+
+Rodada em 2026-12-17 sobre o build Release da main com as Etapas 15 e 16.
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| QAD-01 | Regressão: `scripts/test.sh` e build sem avisos | script | ✅ rodados no fim da Etapa 16; a main não mudou o código depois |
+| QAD-02 | Regressão na interface: todos os canais pelos atalhos, depois ⌘W | script | ✅ títulos corretos e nenhuma janela depois de fechar |
+| QAD-03 | Regressão dos casos que apagam, pedem senha ou dependem de hardware (Etapas 1 a 16) | você | ⏳ com você, não repetidos nesta fase |
+| QAD-04 | Barra de menus por 1 hora: CPU média < 1% | script | ⚠️ 0,64% na hora (3605 s), dentro da meta, mas com um trecho acima de 1% sem causa confirmada |
+| QAD-05 | Barra de menus por 1 hora: memória estável | script | ✅ 62 MB no início, pico de 65 MB, 60 MB no fim, 0 vazamentos. Continua acima da meta de 30 MB (E15-05) |
+| QAD-06 | Varredura agendada com o relógio adiantado (referência atrasada no app; relógio injetado nos testes) | auto + script | ✅ rodou cerca de 1 min depois de abrir |
+| QAD-07 | Varredura agendada na bateria e no Modo de Pouca Energia | auto + você | ✅ testes. ⏳ com você: no app, fora da tomada |
+| QAD-08 | Notificações com a permissão negada e concedida | você | ⏳ com você (E16-10 e E16-11) |
+| QAD-09 | Memória com a janela aberta depois de passar por todos os canais, meta de 80 MB | script | ❌ 103 MB, 0,0% de CPU, 0 vazamentos |
+
+Em QAD-04, a varredura agendada rodou por volta do minuto 1. Do minuto 5 ao 26 o processo gastou cerca de 1,8% de CPU, e do 27 ao 60, 0,0%; a memória caiu de 64 para 60 MB quando o gasto parou. A suspeita é o painel aberto, que lê o sistema a cada 2 s, mas ela não foi confirmada: a tela estava bloqueada na hora de conferir (ver D1 em REVISOES.md).

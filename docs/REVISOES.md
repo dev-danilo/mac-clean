@@ -372,7 +372,8 @@ Revisão por um subagente só de leitura, nos eixos de segurança, especificaç�
 | # | Gravidade | Achado | Decisão |
 |---|---|---|---|
 | D0 | bloqueante | Achado pelo teste com imagem real: um `._` já removido pelo macOS derrubava a limpeza inteira | Corrigido, com teste |
-| D1 | importante | Falha ao consultar um item o tratava como arquivo, e a remoção é recursiva | Corrigido. `lstat`; só "não existe" ou arquivo passam |
+| D1 | No teste de 1 hora, 21 minutos com cerca de 1,8% de CPU só na barra de menus | menor | Fechado: o painel aberto gasta 1,7%, por ler o sistema a cada 2 s; fechado, 0,0% |
+| D2 | O item do inspetor no menu Visualizar não acompanha o estado: mostra "Show Inspector" com o inspetor visível ou "Hide Inspector" com ele escondido. ⌃⌘I funciona | menor | Aberto |
 | D2 | importante | Outro disco montado no mesmo caminho podia ter o lixo apagado | Corrigido. A identidade do volume vai no tipo da exclusão e é conferida item a item |
 | D3 | importante | Aceitava a Lixeira de outros usuários e seguia um `.Trashes` que é link | Corrigido, com testes |
 | D4 | importante | Uma atualização durante a ejeção varria o disco de novo e o segurava | Corrigido |
@@ -559,4 +560,5 @@ Decisões:
 
 | # | Achado | Gravidade | O que foi feito |
 |---|---|---|---|
-| D1 | No teste de 1 hora, 21 minutos com cerca de 1,8% de CPU só na barra de menus | a confirmar | Aberto. Medir a CPU com o painel aberto por 60 s; se ficar perto de 0%, investigar o que a varredura agendada deixa rodando |
+| D1 | No teste de 1 hora, 21 minutos com cerca de 1,8% de CPU só na barra de menus | menor | Fechado: o painel aberto gasta 1,7%, por ler o sistema a cada 2 s; fechado, 0,0% |
+| D2 | O item do inspetor no menu Visualizar não acompanha o estado: mostra "Show Inspector" com o inspetor visível ou "Hide Inspector" com ele escondido. ⌃⌘I funciona | menor | Aberto |

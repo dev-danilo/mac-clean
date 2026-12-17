@@ -28,6 +28,18 @@ public struct JunkScanContext: Sendable {
         self.now = now
     }
 
+    func replacing(openApps: OpenApps) -> JunkScanContext {
+        JunkScanContext(
+            openApps: openApps,
+            installedApps: installedApps,
+            processes: processes,
+            tools: tools,
+            runner: runner,
+            isVisible: isVisible,
+            now: now
+        )
+    }
+
     @concurrent
     public static func current(
         home: URL,

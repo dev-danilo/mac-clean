@@ -3,10 +3,14 @@ import AppKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let mainWindow = MainWindowController()
     let menuBar = MenuBarModel()
+    private(set) lazy var background = BackgroundAgent(window: mainWindow, menuBar: menuBar)
 
     func applicationWillFinishLaunching(_ notification: Notification) {
+        UserDefaults.standard.register(defaults: ScheduleSettings.defaults)
         UserDefaults.standard.register(defaults: [PreferenceKey.soundsEnabled: true])
         AppTheme.stored.apply()
+        AlertCenter.shared.open = { [mainWindow] destination in mainWindow.show(destination) }
+        AlertCenter.shared.activate()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -15,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             mainWindow.show()
         }
+        background.start()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {

@@ -470,3 +470,24 @@ Parte 2: painel da barra de menus.
 Rodada em 2026-12-17 sobre o build Release, com a tela desbloqueada. Dois defeitos corrigidos: o painel continuava aberto depois de "Abrir o MacClean", e as leituras do sistema apareciam centralizadas.
 
 Nota de E15-05: a janela é solta ao fechar, mas o `malloc` retém as páginas usadas pela varredura do Início. O `heap` mostra 22 MB vivos e o `footprint`, 48 MB sujos em `Malloc Small`. Fica para o ajuste de memória antes da auditoria final.
+
+## Etapa 16 — Varredura agendada, limpeza automática e alertas
+
+Rodada em 2026-12-17 sobre o build Release. O roteiro foi escrito depois do código, fora da ordem do ciclo.
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| E16-01 | Semana: roda uma vez no período do dia escolhido | auto | ✅ |
+| E16-02 | Mês: dia limitado a 28 | auto | ✅ |
+| E16-03 | Mac desligado na hora marcada: uma só execução de recuperação | auto | ✅ |
+| E16-04 | Espera na bateria e no Modo de Pouca Energia | auto | ✅ |
+| E16-05 | Alerta de atualizações no máximo uma vez por dia | auto | ✅ |
+| E16-06 | Varredura, limpeza automática e os dois alertas começam desligados | script | ✅ nenhum tem valor padrão registrado |
+| E16-07 | No app, com a referência atrasada, a varredura roda cerca de 1 min depois de abrir | script | ✅ `scanReference` avançou |
+| E16-08 | Limpeza automática: só caches de apps, e nada de app aberto | auto | ✅ sobre uma pasta pessoal temporária |
+| E16-09 | Limpeza automática de ponta a ponta: aceite, itens na Lixeira e relatório em Ajustes | você | ⏳ com você. O diálogo de aceite aparece e Cancelar mantém desligada |
+| E16-10 | Notificação com permissão concedida: aparece e abre o canal certo | você | ⏳ com você |
+| E16-11 | Permissão negada: aviso em Ajustes e a varredura continua | você | ⏳ com você |
+| E16-12 | Disco com lixo conectado | você | ⏳ com você |
+| E16-13 | Aviso de Acesso Total ao Disco | você | ⏳ com você |
+| E16-14 | Build sem avisos, testes e traduções | script | ✅ |

@@ -9,6 +9,10 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 
     var id: Self { self }
 
+    static var stored: AppLanguage {
+        UserDefaults.standard.string(forKey: PreferenceKey.language).flatMap(AppLanguage.init) ?? .system
+    }
+
     var locale: Locale {
         switch self {
         case .system: .autoupdatingCurrent

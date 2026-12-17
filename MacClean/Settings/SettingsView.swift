@@ -6,6 +6,9 @@ struct SettingsView: View {
             Tab("General", systemImage: "gearshape") {
                 GeneralSettingsView()
             }
+            Tab("Schedule", systemImage: "calendar.badge.clock") {
+                ScheduleSettingsView()
+            }
             Tab("System", systemImage: "desktopcomputer") {
                 SystemSettingsView()
             }

@@ -26,6 +26,10 @@ final class HomeModel {
         lastScan != nil
     }
 
+    func waitForScan() async {
+        await scanTask?.value
+    }
+
     func scanIfNeeded(services: AppServices) {
         guard !hasScanned, scanTask == nil else { return }
         scan(services: services)

@@ -51,7 +51,7 @@ public struct SystemJunkScanner: Sendable {
         }
     }
 
-    private func items(from candidates: [JunkCandidate]) async -> [JunkItem] {
+    func items(from candidates: [JunkCandidate]) async -> [JunkItem] {
         let visible = candidates.filter { context.isVisible($0.url) }
         let measurements = await measurer.measure(visible.map(\.url))
         return visible.compactMap { candidate -> JunkItem? in

@@ -1,4 +1,5 @@
 import AppKit
+import CleanCore
 import Observation
 import SwiftUI
 
@@ -19,6 +20,16 @@ final class MainWindowController: NSObject, NSWindowDelegate {
         isOpen = true
         window.makeKeyAndOrderFront(nil)
         NSApp.activate()
+    }
+
+    func show(_ destination: SidebarDestination) {
+        let wasOpen = models != nil
+        show()
+        guard let models else { return }
+        models.selection = destination
+        if wasOpen, destination == .channel(.home), models.home.hasScanned, !models.isBusy {
+            models.home.scan(services: services)
+        }
     }
 
     func windowWillClose(_ notification: Notification) {

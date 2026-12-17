@@ -15,6 +15,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
     @ObservationIgnored private var needsReload = false
 
     func show() {
+        reloadIfIdle()
         ActivationPolicy.showInDock()
         let window = window ?? makeWindow()
         self.window = window
@@ -54,6 +55,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
             models.release(models.selection)
         } else {
             models = nil
+            needsReload = false
         }
         ActivationPolicy.hideFromDockIfAgentShown()
         Task { await MemoryRelief.trim() }

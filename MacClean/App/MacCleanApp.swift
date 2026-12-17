@@ -16,11 +16,8 @@ struct MacCleanApp: App {
         }
         .menuBarExtraStyle(.window)
         .onChange(of: showsMenuBarAgent) { _, shows in
-            if !shows {
-                ActivationPolicy.showInDock()
-            } else if !appDelegate.mainWindow.isOpen, !NSApp.windows.contains(where: { $0.isVisible && $0.canBecomeMain }) {
-                ActivationPolicy.hideFromDockIfAgentShown()
-            }
+            guard !shows else { return }
+            ActivationPolicy.showInDock()
         }
         .commands {
             SidebarCommands()

@@ -569,7 +569,7 @@ Duas revisões sobre `git diff main`: padrões e especificação. Nenhum achado 
 
 | # | Achado | Gravidade | O que foi feito |
 |---|---|---|---|
-| A1 | Ocultar o agente deixaria o app sem Dock e sem ícone, inclusive ao arrastar o ícone para fora | importante | Sem agente, o app continua no Dock; a reação mora na cena, e não na aba Geral |
+| A1 | Ocultar o agente deixaria o app sem Dock e sem ícone, inclusive ao arrastar o ícone para fora | importante | Sem agente, o app continua no Dock; a reação mora na cena, e não na aba Geral. O arraste do ícone para fora não foi testado |
 | A2 | Remover proteção durante uma varredura trocava os modelos com tarefas em andamento, e durante uma limpeza nunca refazia os resultados | importante | A recarga espera o app ficar parado |
 | A3 | Mudar as pastas durante uma limpeza, ou fora do canal no meio de uma varredura, deixava Cópias com resultados antigos | importante | Cópias compara o que varreu com o que está nos Ajustes |
 | A4 | Faltavam as medições da etapa | importante | Anotadas em `MEDICOES.md` |
@@ -581,5 +581,7 @@ Duas revisões sobre `git diff main`: padrões e especificação. Nenhum achado 
 | A10 | `aeDesc` usado sem manter o descritor vivo | menor | `withExtendedLifetime` |
 | A11 | `ScanLog.record` espalhado pelos modelos, lista de pastas repetida nos Ajustes e no menu de Cópias, símbolos de atalho fixos em Sobre, dois tipos por arquivo | menor | Aberto |
 | A12 | Recarregar depois de remover proteção perde as marcações da lista | menor | Aberto |
+| A13 | A recarga adiada podia sobreviver ao fechamento e deixar a janela vazia | importante | Descartada ao fechar e consumida antes de criar a janela. O caso com a varredura ainda em andamento não foi reproduzido |
+| A14 | Mostrar o agente de novo não tirava o app do Dock depois de fechar os Ajustes | menor | Reavaliado quando uma janela fecha |
 
 Anterior à etapa, para o ajuste de memória: a cena `Settings` do SwiftUI segura cerca de 14 MB depois de fechada.

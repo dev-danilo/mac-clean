@@ -22,6 +22,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             onboarding.showIfNeeded()
         }
         background.start()
+        NotificationCenter.default.addObserver(self, selector: #selector(windowClosed), name: NSWindow.willCloseNotification, object: nil)
+    }
+
+    @objc private func windowClosed(_ notification: Notification) {
+        let closing = notification.object as? NSWindow
+        Task {
+            let hasWindow = NSApp.windows.contains { $0 !== closing && $0.isVisible && $0.canBecomeMain }
+            guard !hasWindow, !mainWindow.isOpen else { return }
+            ActivationPolicy.hideFromDockIfAgentShown()
+        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {

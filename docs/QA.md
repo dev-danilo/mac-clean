@@ -447,7 +447,7 @@ Parte 1: janela principal do AppKit, solta ao fechar.
 |---|---|---|---|
 | E15-01 | A janela abre com o app, com barra de ferramentas, título, subtítulo e busca em todos os canais | manual | ✅ título, subtítulo, barra e busca conferidos pela interface |
 | E15-02 | Fechar a janela deixa só o ícone na barra de menus; reabrir pelo painel e pelo Dock volta ao mesmo canal e tamanho | manual | ✅ reabrir pelo painel e por `open` volta ao mesmo canal e tamanho (1100 × 700) |
-| E15-03 | ⌘0 a ⌘9, ⌥⌘0, ⌥⌘1, ⌃⌘S, o menu do inspetor e ⌘W funcionam | manual | ✅ ⌘0 a ⌘9, ⌥⌘0, ⌥⌘1, ⌃⌘S e ⌘W. ⏳ menu do inspetor com você |
+| E15-03 | ⌘0 a ⌘9, ⌥⌘0, ⌥⌘1, ⌃⌘S, o menu do inspetor e ⌘W funcionam | manual | ✅ ⌘0 a ⌘9, ⌥⌘0, ⌥⌘1, ⌃⌘S, ⌃⌘I e ⌘W. ⚠️ o nome do item do inspetor no menu não acompanha o estado (D2) |
 | E15-04 | Fechar a janela no meio de uma limpeza não perde a operação: reabrir mostra a folha | manual | ⏳ com você: exige uma limpeza real |
 | E15-05 | Memória só na barra de menus, ao abrir e depois de passar por canais; CPU parada e vazamentos | script | ❌ 62 MB só na barra de menus (meta < 30 MB), 0 vazamentos. Ver nota |
 | E15-06 | Build sem avisos, testes e traduções | script |✅ 14, 75, 6, 30 e 183 testes; Release sem avisos; traduções completas |
@@ -463,7 +463,7 @@ Parte 2: painel da barra de menus.
 | E15-11 | Liberar memória inativa pede a senha e informa o resultado | você |⏳ com você |
 | E15-12 | Total liberado com os marcos de 10, 50, 100 e 500 GB e 1 TB | auto + manual | ✅ testes e total no painel |
 | E15-13 | Manter a tela acordada por um tempo ou até desligar, com o ícone mudando | auto + manual | ✅ 15 minutos cria a asserção no `pmset`, o ícone muda e Desligar remove |
-| E15-14 | Limpar a tela: preta ou branca; Esc por 3 s sai; toque curto não sai | manual | ✅ tela preta: toque de 1 s não sai, Esc por 3,8 s sai. ⏳ tela branca |
+| E15-14 | Limpar a tela: preta ou branca; Esc por 3 s sai; toque curto não sai | manual | ✅ preta e branca: toque de 1 s não sai, Esc por 3,8 s sai |
 | E15-15 | Abrir com o Mac registra o app e, no início da sessão, só o ícone aparece | você |⏳ com você |
 | E15-16 | Painel fechado: CPU < 1% numa média de 60 s | script | ✅ 0,00% em 60 s |
 
@@ -486,9 +486,9 @@ Rodada em 2026-12-17 sobre o build Release. O roteiro foi escrito depois do cód
 | E16-07 | No app, com a referência atrasada, a varredura roda cerca de 1 min depois de abrir | script | ✅ `scanReference` avançou |
 | E16-08 | Limpeza automática: só caches de apps, e nada de app aberto | auto | ✅ sobre uma pasta pessoal temporária |
 | E16-09 | Limpeza automática de ponta a ponta: aceite, itens na Lixeira e relatório em Ajustes | você | ⏳ com você. O diálogo de aceite aparece e Cancelar mantém desligada |
-| E16-10 | Notificação com permissão concedida: aparece e abre o canal certo | você | ⏳ com você |
-| E16-11 | Permissão negada: aviso em Ajustes e a varredura continua | você | ⏳ com você |
-| E16-12 | Disco com lixo conectado | você | ⏳ com você |
+| E16-10 | Notificação com permissão concedida: aparece e abre o canal certo | você | ✅ apareceu e o clique abriu o Início (ver nota da cópia em /Applications) |
+| E16-11 | Permissão negada: aviso em Ajustes e a varredura continua | você | ✅ aviso em Ajustes e a varredura rodou sem notificar |
+| E16-12 | Disco com lixo conectado | você | ✅ com imagem de disco de teste. ⏳ com você: pendrive de verdade |
 | E16-13 | Aviso de Acesso Total ao Disco | você | ⏳ com você |
 | E16-14 | Build sem avisos, testes e traduções | script | ✅ |
 
@@ -501,11 +501,14 @@ Rodada em 2026-12-17 sobre o build Release da main com as Etapas 15 e 16.
 | QAD-01 | Regressão: `scripts/test.sh` e build sem avisos | script | ✅ rodados no fim da Etapa 16; a main não mudou o código depois |
 | QAD-02 | Regressão na interface: todos os canais pelos atalhos, depois ⌘W | script | ✅ títulos corretos e nenhuma janela depois de fechar |
 | QAD-03 | Regressão dos casos que apagam, pedem senha ou dependem de hardware (Etapas 1 a 16) | você | ⏳ com você, não repetidos nesta fase |
-| QAD-04 | Barra de menus por 1 hora: CPU média < 1% | script | ⚠️ 0,64% na hora (3605 s), dentro da meta, mas com um trecho acima de 1% sem causa confirmada |
+| QAD-04 | Barra de menus por 1 hora: CPU média < 1% | script | ✅ 0,64% na hora (3605 s); o trecho acima de 1% é compatível com o painel aberto (D1) |
 | QAD-05 | Barra de menus por 1 hora: memória estável | script | ✅ 62 MB no início, pico de 65 MB, 60 MB no fim, 0 vazamentos. Continua acima da meta de 30 MB (E15-05) |
 | QAD-06 | Varredura agendada com o relógio adiantado (referência atrasada no app; relógio injetado nos testes) | auto + script | ✅ rodou cerca de 1 min depois de abrir |
-| QAD-07 | Varredura agendada na bateria e no Modo de Pouca Energia | auto + você | ✅ testes. ⏳ com você: no app, fora da tomada |
-| QAD-08 | Notificações com a permissão negada e concedida | você | ⏳ com você (E16-10 e E16-11) |
+| QAD-07 | Varredura agendada na bateria e no Modo de Pouca Energia | auto + você | ✅ testes; na bateria a varredura esperou e rodou na tomada. ⏳ com você: Modo de Pouca Energia |
+| QAD-08 | Notificações com a permissão negada e concedida | você | ✅ concedida e negada (E16-10 e E16-11) |
 | QAD-09 | Memória com a janela aberta depois de passar por todos os canais, meta de 80 MB | script | ❌ 103 MB, 0,0% de CPU, 0 vazamentos |
 
-Em QAD-04, a varredura agendada rodou por volta do minuto 1. Do minuto 5 ao 26 o processo gastou cerca de 1,8% de CPU, e do 27 ao 60, 0,0%; a memória caiu de 64 para 60 MB quando o gasto parou. A suspeita é o painel aberto, que lê o sistema a cada 2 s, mas ela não foi confirmada: a tela estava bloqueada na hora de conferir (ver D1 em REVISOES.md).
+Em QAD-04, a varredura agendada rodou por volta do minuto 1. Do minuto 5 ao 26 o processo gastou cerca de 1,8% de CPU, e do 27 ao 60, 0,0%. Numa medida separada, com a tela desbloqueada, o painel aberto gastou 1,7% em 60 s e, fechado, 0,0% em 30 s.
+
+Há uma cópia antiga em `/Applications/MacClean.app` com o mesmo identificador do build de teste. Ao clicar na notificação, o macOS abriu também essa cópia.
+

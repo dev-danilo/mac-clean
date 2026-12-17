@@ -44,6 +44,7 @@ Metas da especificação (seção 2.1):
 | 2026-12-17 | Etapa 15 · painel aberto | 66 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
 | 2026-12-17 | QA-D · janela aberta depois de passar por todos os canais | 103 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
 | 2026-12-17 | QA-D · só na barra de menus por 1 hora (média de CPU do período, pico de 65 MB) | 60 MB | 0.64% | 0 leaks for 0 total leaked bytes. |
+| 2026-12-17 | QA-D · painel aberto, média de CPU em 60 s | 59 MB | 1.7% | não medido |
 
 Notas:
 

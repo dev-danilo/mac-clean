@@ -6,7 +6,7 @@ struct LeftoversChannelView: View {
 
     @Environment(AppServices.self) private var services
     @Environment(ChannelFindings.self) private var findings
-    @SceneStorage("inspectorShown") private var showsInspector = true
+    @AppStorage(PreferenceKey.inspectorShown) private var showsInspector = true
 
     var body: some View {
         CheckableTreeView(tree: $model.tree, selection: $model.rowSelection, onProtect: protect) { row in

@@ -6,7 +6,7 @@ struct UninstallerChannelView: View {
     @Bindable var model: UninstallerModel
 
     @Environment(AppServices.self) private var services
-    @SceneStorage("inspectorShown") private var showsInspector = true
+    @AppStorage(PreferenceKey.inspectorShown) private var showsInspector = true
 
     var body: some View {
         HStack(spacing: 0) {

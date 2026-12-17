@@ -27,6 +27,10 @@ final class TrashModel {
         scan()
     }
 
+    func waitForScan() async {
+        await scanTask?.value
+    }
+
     func release() {
         guard session == nil, !isScanning else { return }
         items = []

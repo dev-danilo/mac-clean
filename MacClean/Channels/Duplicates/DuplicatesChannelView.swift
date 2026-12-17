@@ -10,7 +10,7 @@ struct DuplicatesChannelView: View {
 
     @Environment(AppServices.self) private var services
     @Environment(ChannelFindings.self) private var findings
-    @SceneStorage("inspectorShown") private var showsInspector = true
+    @AppStorage(PreferenceKey.inspectorShown) private var showsInspector = true
     @State private var choosesFolder = false
     @State private var previewURL: URL?
 

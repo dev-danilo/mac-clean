@@ -26,6 +26,11 @@ final class TuneUpModel {
         }
     }
 
+    func forget(_ task: TuneUpTask) {
+        guard !isRunning else { return }
+        statuses[task] = nil
+    }
+
     func retry(_ task: TuneUpTask, services: AppServices) {
         if task == .snapshots {
             pending = [task]

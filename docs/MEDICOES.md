@@ -40,6 +40,8 @@ Metas da especificação (seção 2.1):
 | 2026-12-16 | Etapa 12 · Itens de Início com dois agentes de teste | 75 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
 | 2026-12-16 | Etapa 13 · Revisão do Mac, aba Privacidade | 65 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
 | 2026-12-16 | Etapa 14 · Atualizador com a lista real (pico de 184 MB) | 120 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
+| 2026-12-17 | Etapa 15 · só na barra de menus, janela fechada | 62 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
+| 2026-12-17 | Etapa 15 · painel aberto | 66 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
 
 Notas:
 

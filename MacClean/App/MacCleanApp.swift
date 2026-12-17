@@ -1,32 +1,37 @@
 import SwiftUI
+import SystemTools
 
 @main
 struct MacCleanApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var services = AppServices()
 
     var body: some Scene {
-        Window("MacClean", id: WindowID.main) {
-            RootView()
-                .environment(services)
+        MenuBarExtra {
+            MenuBarPanel(window: appDelegate.mainWindow, model: appDelegate.menuBar)
                 .appAppearance()
+        } label: {
+            MenuBarIcon(model: appDelegate.menuBar)
         }
-        .defaultSize(width: 980, height: 640)
+        .menuBarExtraStyle(.window)
         .commands {
             SidebarCommands()
             InspectorCommands()
-            ChannelCommands()
+            ChannelCommands(window: appDelegate.mainWindow)
         }
-
-        MenuBarExtra("MacClean", systemImage: "bubbles.and.sparkles") {
-            MenuBarPanel()
-                .appAppearance()
-        }
-        .menuBarExtraStyle(.window)
 
         Settings {
             SettingsView()
                 .appAppearance()
         }
+    }
+}
+
+private struct MenuBarIcon: View {
+    let model: MenuBarModel
+
+    var body: some View {
+        Image(systemName: model.keepAwake.isActive ? "cup.and.saucer.fill" : "bubbles.and.sparkles")
+            .accessibilityLabel(Text(verbatim: "MacClean"))
+            .accessibilityValue(model.keepAwake.isActive ? Text("Keep screen awake") : Text(verbatim: ""))
     }
 }

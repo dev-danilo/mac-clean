@@ -501,3 +501,31 @@ Decisões:
 | Q11 | O seletor de disco não lista todos os volumes do canal Discos (§11) | Corrigido |
 | Q12 | Repetições apontadas: visibilidade pela política, fila com limite, `lstat`, miniaturas, `zip` dos tipos de privacidade | Aberto, para o ajuste antes da auditoria |
 | Q13 | Dois testes do verificador de assinatura leem `/Applications` e `/System/Applications` | Aceito: só leitura, e não há outra assinatura real para comparar |
+
+## Etapa 15 — Agente na barra de menus
+
+Três revisões sobre `git diff main`: padrões, especificação e segurança. A segurança não achou desvio da guarda nem do botão de segurar.
+
+| # | Achado | Gravidade | O que foi feito |
+|---|---|---|---|
+| M1 | "Limpar lixo" com simulador marcado mostrava o botão "Esvaziar a Lixeira" | importante | O título vem da ação |
+| M2 | A lista de apps reordenava a cada 2 s e o "Encerrar" podia atingir outro app | importante | A ordem fica parada com o ponteiro sobre a lista |
+| M3 | Confirmação continuava aberta depois de fechar o painel | importante | Descartada ao fechar |
+| M4 | Os modelos da janela sobreviviam ao fechamento | importante | Descartados quando não há operação em andamento |
+| M5 | O aviso da memória inativa escondia os avisos seguintes | importante | Limpo quando outra ação começa |
+| M6 | Sem serviços de limpeza, o painel dizia que a Lixeira estava vazia | menor | Aviso próprio |
+| M7 | A janela ficava desatualizada depois de limpar pelo painel | menor | Lixo e Lixeira são varridos de novo |
+| M8 | Reinício do contador de rede aparecia como pico de 4 GB | menor | Diferença implausível é descartada |
+| M9 | A tela de limpeza dependia só do teclado para sair | menor | Segurar o clique por 3 s também sai |
+| M10 | Linhas do painel e ícone sem informação para o VoiceOver | menor | `LabeledContent` e valor de acessibilidade |
+| M11 | Marco alcançado não aparecia | menor | Aparece no painel |
+| M12 | Padrões vazios no `MonitorReading` | menor | Removidos |
+| M13 | Painel e janela podem pedir senha ou limpar ao mesmo tempo | menor | Aberto; cada item é conferido de novo na remoção |
+| M14 | ⌘0 a ⌘9 ativos com os Ajustes em foco | menor | Aberto |
+| M15 | O Início lê bateria e GPU sem mostrar | menor | Aberto |
+| M16 | Testes de `KeepAwake` esperam tempo real | menor | Aberto |
+| M17 | Só apps com ícone no Dock entram na lista de memória | menor | Mantido: "Encerrar" é o do Dock |
+| M18 | Seleção e inspetor salvos pela cena antiga não migram; "%lld cores" sem plural; núcleos lidos na view; sem `LSUIElement` o Dock pode piscar no login | menor | Aberto |
+| M19 | Painel fechado não guarda resumo nenhum ("Fechado, mantém só um resumo leve") | menor | Lido como: nada é amostrado com o painel fechado, o que atende a meta de CPU |
+| M20 | O fim de uma observação cancelada podia apagar os dados da nova | menor | A observação não apaga mais nada; o fechamento do painel apaga |
+| M21 | `services` passa por vários métodos do painel e é lido pelo controlador da janela | menor | Aberto |

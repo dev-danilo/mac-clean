@@ -6,6 +6,7 @@ public actor SystemMonitor {
     private var observers: [UUID: AsyncStream<MonitorSample>.Continuation] = [:]
     private var timer: Task<Void, Never>?
     private var previous: CPUTicks?
+    private var previousNetwork: (counters: NetworkCounters, time: ContinuousClock.Instant)?
 
     public init(reader: any MonitorReading = KernelReader(), interval: Duration = .seconds(2)) {
         self.reader = reader
@@ -30,10 +31,11 @@ public actor SystemMonitor {
         }
         if timer == nil {
             previous = reader.cpuTicks()
+            previousNetwork = reader.network().map { ($0, .now) }
             timer = Task { [weak self] in await self?.run() }
         }
         if let memory = reader.memory() {
-            continuation.yield(MonitorSample(cpu: nil, memory: memory))
+            continuation.yield(sample(cpu: nil, memory: memory, network: nil))
         }
         return stream
     }
@@ -44,6 +46,11 @@ public actor SystemMonitor {
         timer?.cancel()
         timer = nil
         previous = nil
+        previousNetwork = nil
+    }
+
+    public func processes() -> [ProcessMemory] {
+        reader.processes()
     }
 
     private func run() async {
@@ -61,9 +68,22 @@ public actor SystemMonitor {
         if let current {
             previous = current
         }
-        let sample = MonitorSample(cpu: usage, memory: memory)
-        for continuation in observers.values {
-            continuation.yield(sample)
+        var rate: NetworkRate?
+        if let counters = reader.network() {
+            let now = ContinuousClock.now
+            rate = previousNetwork.flatMap { counters.rate(since: $0.counters, over: now - $0.time) }
+            previousNetwork = (counters, now)
         }
+        let next = sample(cpu: usage, memory: memory, network: rate)
+        for continuation in observers.values {
+            continuation.yield(next)
+        }
+    }
+
+    private func sample(cpu: Double?, memory: MemoryUsage, network: NetworkRate?) -> MonitorSample {
+        MonitorSample(
+            cpu: cpu, memory: memory, network: network,
+            battery: reader.battery(), gpu: reader.gpuUsage(), thermal: reader.thermal()
+        )
     }
 }

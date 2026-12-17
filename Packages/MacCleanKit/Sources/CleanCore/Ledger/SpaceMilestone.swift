@@ -13,6 +13,14 @@ public enum SpaceMilestone: UInt64, CaseIterable, Comparable, Sendable {
         lhs.rawValue < rhs.rawValue
     }
 
+    public static func next(after total: UInt64) -> SpaceMilestone? {
+        allCases.first { total < $0.bytes }
+    }
+
+    public static func reached(by total: UInt64) -> SpaceMilestone? {
+        allCases.last { $0.bytes <= total }
+    }
+
     static func crossed(from previous: UInt64, to current: UInt64) -> [SpaceMilestone] {
         allCases.filter { previous < $0.bytes && $0.bytes <= current }
     }

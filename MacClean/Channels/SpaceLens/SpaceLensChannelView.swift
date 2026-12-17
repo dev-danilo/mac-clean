@@ -13,7 +13,7 @@ struct SpaceLensChannelView: View {
     @Bindable var model: SpaceLensModel
 
     @Environment(AppServices.self) private var services
-    @SceneStorage("inspectorShown") private var showsInspector = true
+    @AppStorage(PreferenceKey.inspectorShown) private var showsInspector = true
     @AppStorage("spaceLensMode") private var mode = SpaceLensMode.map
     @State private var choosesFolder = false
     @State private var fitsSideBySide = false

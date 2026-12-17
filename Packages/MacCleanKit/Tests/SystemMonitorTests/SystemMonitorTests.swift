@@ -24,6 +24,12 @@ private final class FakeReader: MonitorReading, @unchecked Sendable {
             return MemoryUsage(usedBytes: 8, totalBytes: 16)
         }
     }
+
+    func network() -> NetworkCounters? { nil }
+    func battery() -> BatteryStatus? { nil }
+    func gpuUsage() -> Double? { nil }
+    func thermal() -> ProcessInfo.ThermalState? { nil }
+    func processes() -> [ProcessMemory] { [] }
 }
 
 @Suite struct CPUTicksTests {

@@ -438,3 +438,35 @@ Rodada em 2026-12-16 sobre o build Release, só a parte que não depende de voc�
 | QAC-11 | Acessibilidade e idiomas nas telas do marco | você | ⏳ com você |
 
 A memória acima da meta precisa de uma etapa de ajuste antes da auditoria final.
+
+## Etapa 15 — Agente na barra de menus
+
+Parte 1: janela principal do AppKit, solta ao fechar.
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| E15-01 | A janela abre com o app, com barra de ferramentas, título, subtítulo e busca em todos os canais | manual | ✅ título, subtítulo, barra e busca conferidos pela interface |
+| E15-02 | Fechar a janela deixa só o ícone na barra de menus; reabrir pelo painel e pelo Dock volta ao mesmo canal e tamanho | manual | ✅ reabrir pelo painel e por `open` volta ao mesmo canal e tamanho (1100 × 700) |
+| E15-03 | ⌘0 a ⌘9, ⌥⌘0, ⌥⌘1, ⌃⌘S, o menu do inspetor e ⌘W funcionam | manual | ✅ ⌘0 a ⌘9, ⌥⌘0, ⌥⌘1, ⌃⌘S e ⌘W. ⏳ menu do inspetor com você |
+| E15-04 | Fechar a janela no meio de uma limpeza não perde a operação: reabrir mostra a folha | manual | ⏳ com você: exige uma limpeza real |
+| E15-05 | Memória só na barra de menus, ao abrir e depois de passar por canais; CPU parada e vazamentos | script | ❌ 62 MB só na barra de menus (meta < 30 MB), 0 vazamentos. Ver nota |
+| E15-06 | Build sem avisos, testes e traduções | script |✅ 14, 75, 6, 30 e 183 testes; Release sem avisos; traduções completas |
+
+Parte 2: painel da barra de menus.
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| E15-07 | Rede, bateria, GPU, estado térmico, núcleos e os 6 apps que mais usam memória são lidos; taxa de rede sobrevive à volta do contador; processos auxiliares contam para o app | auto + manual | ✅ testes e no app |
+| E15-08 | O painel atualiza a cada 2 s só enquanto está aberto | manual + script | ✅ valores mudam com o painel aberto; 0.0% de CPU fechado |
+| E15-09 | Encerrar pede ao app para fechar, como no Dock, e os botões ficam fixos com a lista rolando | manual | ✅ Encerrar fechou o TextEdit; botões fixos com a lista rolando |
+| E15-10 | Limpar lixo e Esvaziar Lixeira pedem a mesma confirmação da janela; nada é removido sem ela | manual | ✅ as duas confirmações aparecem; canceladas, nada foi removido |
+| E15-11 | Liberar memória inativa pede a senha e informa o resultado | você |⏳ com você |
+| E15-12 | Total liberado com os marcos de 10, 50, 100 e 500 GB e 1 TB | auto + manual | ✅ testes e total no painel |
+| E15-13 | Manter a tela acordada por um tempo ou até desligar, com o ícone mudando | auto + manual | ✅ 15 minutos cria a asserção no `pmset`, o ícone muda e Desligar remove |
+| E15-14 | Limpar a tela: preta ou branca; Esc por 3 s sai; toque curto não sai | manual | ✅ tela preta: toque de 1 s não sai, Esc por 3,8 s sai. ⏳ tela branca |
+| E15-15 | Abrir com o Mac registra o app e, no início da sessão, só o ícone aparece | você |⏳ com você |
+| E15-16 | Painel fechado: CPU < 1% numa média de 60 s | script | ✅ 0,00% em 60 s |
+
+Rodada em 2026-12-17 sobre o build Release, com a tela desbloqueada. Dois defeitos corrigidos: o painel continuava aberto depois de "Abrir o MacClean", e as leituras do sistema apareciam centralizadas.
+
+Nota de E15-05: a janela é solta ao fechar, mas o `malloc` retém as páginas usadas pela varredura do Início. O `heap` mostra 22 MB vivos e o `footprint`, 48 MB sujos em `Malloc Small`. Fica para o ajuste de memória antes da auditoria final.

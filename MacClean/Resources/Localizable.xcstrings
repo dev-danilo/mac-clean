@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "—" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "—"
+          }
+        }
+      }
+    },
     "._ and .DS_Store files (%lld)" : {
       "localizations" : {
         "pt-BR" : {
@@ -97,6 +107,16 @@
         }
       }
     },
+    "%@ free" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ livres"
+          }
+        }
+      }
+    },
     "%@ is already installed" : {
       "localizations" : {
         "pt-BR" : {
@@ -181,12 +201,32 @@
         }
       }
     },
+    "%@/s" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@/s"
+          }
+        }
+      }
+    },
     "%lld copies" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld cópias"
+          }
+        }
+      }
+    },
+    "%lld cores" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld núcleos"
           }
         }
       }
@@ -371,6 +411,36 @@
         }
       }
     },
+    "1 hour" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 hora"
+          }
+        }
+      }
+    },
+    "4 hours" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 horas"
+          }
+        }
+      }
+    },
+    "15 minutes" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 minutos"
+          }
+        }
+      }
+    },
     "A click on the main buttons and a sound when a cleanup finishes." : {
       "localizations" : {
         "pt-BR" : {
@@ -541,6 +611,16 @@
         }
       }
     },
+    "Allow in System Settings…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir nos Ajustes do Sistema…"
+          }
+        }
+      }
+    },
     "Another user's folder" : {
       "localizations" : {
         "pt-BR" : {
@@ -661,6 +741,16 @@
         }
       }
     },
+    "At login only the menu bar icon appears." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao iniciar a sessão, só o ícone da barra de menus aparece."
+          }
+        }
+      }
+    },
     "Audio" : {
       "localizations" : {
         "pt-BR" : {
@@ -701,12 +791,32 @@
         }
       }
     },
+    "Battery" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bateria"
+          }
+        }
+      }
+    },
     "Before" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Antes"
+          }
+        }
+      }
+    },
+    "Black" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preta"
           }
         }
       }
@@ -761,12 +871,32 @@
         }
       }
     },
+    "Canceled." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelado."
+          }
+        }
+      }
+    },
     "Cancelled" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancelada"
+          }
+        }
+      }
+    },
+    "Charging" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carregando"
           }
         }
       }
@@ -911,12 +1041,42 @@
         }
       }
     },
+    "Clean Junk" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar Lixo"
+          }
+        }
+      }
+    },
+    "Clean the screen" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar a tela"
+          }
+        }
+      }
+    },
     "Clean…" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limpar…"
+          }
+        }
+      }
+    },
+    "Cleaning is unavailable. Open MacClean for details." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A limpeza está indisponível. Abra o MacClean para ver o motivo."
           }
         }
       }
@@ -1057,6 +1217,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "CPU"
+          }
+        }
+      }
+    },
+    "Critical" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crítico"
           }
         }
       }
@@ -1311,6 +1481,16 @@
         }
       }
     },
+    "Download" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download"
+          }
+        }
+      }
+    },
     "Downloads" : {
       "localizations" : {
         "pt-BR" : {
@@ -1341,6 +1521,16 @@
         }
       }
     },
+    "Eating memory" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comendo memória"
+          }
+        }
+      }
+    },
     "Eject" : {
       "localizations" : {
         "pt-BR" : {
@@ -1357,6 +1547,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esvaziar a Lixeira"
+          }
+        }
+      }
+    },
+    "Every milestone reached." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os marcos alcançados."
           }
         }
       }
@@ -1397,6 +1597,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Falhou: %@"
+          }
+        }
+      }
+    },
+    "Fair" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderado"
           }
         }
       }
@@ -1501,6 +1711,26 @@
         }
       }
     },
+    "Free Inactive Memory" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liberar Memória Inativa"
+          }
+        }
+      }
+    },
+    "Freeing inactive memory…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liberando memória inativa…"
+          }
+        }
+      }
+    },
     "Frees purgeable space. Can't be undone. The backup disk is not touched." : {
       "localizations" : {
         "pt-BR" : {
@@ -1517,6 +1747,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Da App Store"
+          }
+        }
+      }
+    },
+    "Full Disk Access is needed to read the Trash." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É preciso Acesso Total ao Disco para ler a Lixeira."
           }
         }
       }
@@ -1571,6 +1811,16 @@
         }
       }
     },
+    "GPU" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU"
+          }
+        }
+      }
+    },
     "Graphite" : {
       "localizations" : {
         "pt-BR" : {
@@ -1617,6 +1867,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Histórico"
+          }
+        }
+      }
+    },
+    "Hold Esc for 3 seconds to exit." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segure Esc por 3 segundos para sair."
           }
         }
       }
@@ -1721,6 +1981,26 @@
         }
       }
     },
+    "Inactive memory could not be freed." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível liberar a memória inativa."
+          }
+        }
+      }
+    },
+    "Inactive memory freed." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memória inativa liberada."
+          }
+        }
+      }
+    },
     "Include Project Dependencies" : {
       "localizations" : {
         "pt-BR" : {
@@ -1807,6 +2087,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lixo"
+          }
+        }
+      }
+    },
+    "Keep screen awake" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manter a tela acordada"
           }
         }
       }
@@ -1971,17 +2261,6 @@
         }
       }
     },
-    "MacClean" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MacClean"
-          }
-        }
-      },
-      "shouldTranslate" : false
-    },
     "MacClean Can't Read the Trash" : {
       "localizations" : {
         "pt-BR" : {
@@ -2118,6 +2397,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dados do Mensagens"
+          }
+        }
+      }
+    },
+    "Milestone reached: %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marco alcançado: %@"
           }
         }
       }
@@ -2282,6 +2571,16 @@
         }
       }
     },
+    "Network" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rede"
+          }
+        }
+      }
+    },
     "Network disk" : {
       "localizations" : {
         "pt-BR" : {
@@ -2298,6 +2597,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disco de rede. Somente visualização."
+          }
+        }
+      }
+    },
+    "Next milestone: %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo marco: %@"
           }
         }
       }
@@ -2328,6 +2637,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum item de exemplo"
+          }
+        }
+      }
+    },
+    "No junk found." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum lixo encontrado."
           }
         }
       }
@@ -2388,6 +2707,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhuma Atualização"
+          }
+        }
+      }
+    },
+    "Normal" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
           }
         }
       }
@@ -2518,6 +2847,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir a App Store"
+          }
+        }
+      }
+    },
+    "Open at login" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ao iniciar a sessão"
           }
         }
       }
@@ -2782,12 +3121,32 @@
         }
       }
     },
+    "Quit" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar"
+          }
+        }
+      }
+    },
     "Quit “%@” to Uninstall It?" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encerrar “%@” para desinstalar?"
+          }
+        }
+      }
+    },
+    "Quit %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar %@"
           }
         }
       }
@@ -3184,6 +3543,16 @@
         }
       }
     },
+    "Serious" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sério"
+          }
+        }
+      }
+    },
     "Shared by apps of the same developer" : {
       "localizations" : {
         "pt-BR" : {
@@ -3280,6 +3649,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ordenar por"
+          }
+        }
+      }
+    },
+    "Space freed" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaço liberado"
           }
         }
       }
@@ -3654,12 +4033,32 @@
         }
       }
     },
+    "The Trash could not be read." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler a Lixeira."
+          }
+        }
+      }
+    },
     "The Trash Is Empty" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A Lixeira está vazia"
+          }
+        }
+      }
+    },
+    "The Trash is empty." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Lixeira está vazia."
           }
         }
       }
@@ -3680,6 +4079,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Já existe um arquivo com esse nome. Escaneie de novo."
+          }
+        }
+      }
+    },
+    "Thermal state" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado térmico"
           }
         }
       }
@@ -3844,6 +4253,26 @@
         }
       }
     },
+    "Turn Off" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desligar"
+          }
+        }
+      }
+    },
+    "Turn On" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligar"
+          }
+        }
+      }
+    },
     "Turning off is reversible: you can turn it on again later." : {
       "localizations" : {
         "pt-BR" : {
@@ -3934,6 +4363,26 @@
         }
       }
     },
+    "Until %@" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até %@"
+          }
+        }
+      }
+    },
+    "Until turned off" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até desligar"
+          }
+        }
+      }
+    },
     "Update" : {
       "localizations" : {
         "pt-BR" : {
@@ -3960,6 +4409,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atualizado"
+          }
+        }
+      }
+    },
+    "Upload" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upload"
           }
         }
       }
@@ -4050,6 +4509,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "WebKit"
+          }
+        }
+      }
+    },
+    "White" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branca"
           }
         }
       }

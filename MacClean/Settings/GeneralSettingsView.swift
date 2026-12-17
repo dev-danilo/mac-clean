@@ -7,6 +7,7 @@ struct GeneralSettingsView: View {
 
     var body: some View {
         Form {
+            LaunchAtLoginSection()
             Section {
                 Picker("Language", selection: $language) {
                     ForEach(AppLanguage.allCases) { language in

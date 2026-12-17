@@ -6,7 +6,7 @@ struct ExampleChannelView: View {
 
     @Environment(AppServices.self) private var services
     @Environment(ChannelFindings.self) private var findings
-    @SceneStorage("inspectorShown") private var showsInspector = true
+    @AppStorage(PreferenceKey.inspectorShown) private var showsInspector = true
     @State private var showsAddPath = false
 
     var body: some View {

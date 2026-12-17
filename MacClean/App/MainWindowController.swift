@@ -1,0 +1,65 @@
+import AppKit
+import Observation
+import SwiftUI
+
+@Observable
+final class MainWindowController: NSObject, NSWindowDelegate {
+    private static let frameName = "main"
+    private static let defaultSize = NSSize(width: 980, height: 640)
+
+    let services = AppServices()
+    private(set) var isOpen = false
+    private(set) var models: ChannelModels?
+    @ObservationIgnored private var window: NSWindow?
+
+    func show() {
+        ActivationPolicy.showInDock()
+        let window = window ?? makeWindow()
+        self.window = window
+        isOpen = true
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate()
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        window?.delegate = nil
+        window?.contentViewController = nil
+        window = nil
+        isOpen = false
+        if let models, models.isBusy {
+            models.spaceLens.scheduleRelease()
+            models.release(models.selection)
+        } else {
+            models = nil
+        }
+        ActivationPolicy.hideFromDock()
+        Task { await MemoryRelief.trim() }
+    }
+
+    private func makeWindow() -> NSWindow {
+        let models = models ?? ChannelModels()
+        self.models = models
+        let content = NSHostingController(
+            rootView: RootView(models: models)
+                .environment(services)
+                .appAppearance()
+        )
+        content.sceneBridgingOptions = [.toolbars, .title]
+        content.sizingOptions = [.minSize]
+        let window = NSWindow(
+            contentRect: NSRect(origin: .zero, size: Self.defaultSize),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+            backing: .buffered,
+            defer: false
+        )
+        window.isReleasedWhenClosed = false
+        window.toolbarStyle = .unified
+        window.contentViewController = content
+        window.setContentSize(Self.defaultSize)
+        window.center()
+        window.setFrameUsingName(Self.frameName)
+        window.setFrameAutosaveName(Self.frameName)
+        window.delegate = self
+        return window
+    }
+}

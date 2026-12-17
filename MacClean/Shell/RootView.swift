@@ -2,105 +2,52 @@ import CleanCore
 import SwiftUI
 
 struct RootView: View {
-    @SceneStorage("selectedChannel") private var selection = SidebarDestination.channel(.home)
-    @AppStorage(PreferenceKey.exampleChannelEnabled) private var exampleEnabled = false
-    @State private var findings = ChannelFindings()
-    @State private var example = ExampleChannelModel()
-    @State private var systemJunk: SystemJunkModel
-    @State private var leftovers: LeftoversModel
-    @State private var uninstaller = UninstallerModel()
-    @State private var home: HomeModel
-    @State private var trash = TrashModel()
-    @State private var largeFiles = LargeFilesModel()
-    @State private var spaceLens = SpaceLensModel()
-    @State private var disks = DisksModel()
-    @State private var duplicates = DuplicatesModel()
-    @State private var startup = StartupModel()
-    @State private var tuneUp = TuneUpModel()
-    @State private var privacy = PrivacyModel()
-    @State private var updater = UpdaterModel()
-    @State private var isCompactWindow = false
+    @Bindable var models: ChannelModels
 
-    init() {
-        let junk = SystemJunkModel()
-        let leftovers = LeftoversModel()
-        _systemJunk = State(initialValue: junk)
-        _leftovers = State(initialValue: leftovers)
-        _home = State(initialValue: HomeModel(junk: junk, leftovers: leftovers))
-    }
+    @AppStorage(PreferenceKey.exampleChannelEnabled) private var exampleEnabled = false
+    @State private var isCompactWindow = false
 
     var body: some View {
         NavigationSplitView {
-            SidebarView(selection: $selection, showsExample: exampleEnabled)
+            SidebarView(selection: $models.selection, showsExample: exampleEnabled)
         } detail: {
             switch visibleSelection {
             case .example:
-                ExampleChannelView(model: example)
+                ExampleChannelView(model: models.example)
             case .channel(.home):
-                HomeChannelView(model: home) { selection = .channel($0) }
+                HomeChannelView(model: models.home) { models.selection = .channel($0) }
             case .channel(.systemJunk):
-                SystemJunkChannelView(model: systemJunk)
+                SystemJunkChannelView(model: models.systemJunk)
             case .channel(.leftovers):
-                LeftoversChannelView(model: leftovers)
+                LeftoversChannelView(model: models.leftovers)
             case .channel(.trash):
-                TrashChannelView(model: trash)
+                TrashChannelView(model: models.trash)
             case .channel(.spaceLens):
-                SpaceLensChannelView(model: spaceLens)
+                SpaceLensChannelView(model: models.spaceLens)
             case .channel(.largeAndOld):
-                LargeFilesChannelView(model: largeFiles)
+                LargeFilesChannelView(model: models.largeFiles)
             case .channel(.uninstaller):
-                UninstallerChannelView(model: uninstaller)
+                UninstallerChannelView(model: models.uninstaller)
             case .channel(.duplicates):
-                DuplicatesChannelView(model: duplicates)
+                DuplicatesChannelView(model: models.duplicates)
             case .channel(.disks):
-                DisksChannelView(model: disks)
+                DisksChannelView(model: models.disks)
             case .channel(.loginItems):
-                StartupChannelView(model: startup) { selection = .channel(.leftovers) }
+                StartupChannelView(model: models.startup) { models.selection = .channel(.leftovers) }
             case .channel(.tuneUp):
-                TuneUpChannelView(tuneUp: tuneUp, privacy: privacy)
+                TuneUpChannelView(tuneUp: models.tuneUp, privacy: models.privacy)
             case .channel(.appUpdater):
-                UpdaterChannelView(model: updater)
+                UpdaterChannelView(model: models.updater)
             }
         }
         .frame(minWidth: 640, minHeight: 480)
         .onGeometryChange(for: Bool.self) { $0.size.width < WindowLayout.compactWidth } action: { isCompactWindow = $0 }
         .environment(\.isCompactWindow, isCompactWindow)
-        .environment(findings)
-        .focusedSceneValue(\.sidebarSelection, $selection)
-        .onChange(of: visibleSelection) { old, _ in release(old) }
-        .onAppear(perform: ActivationPolicy.showInDock)
-        .onDisappear {
-            spaceLens.scheduleRelease()
-            ActivationPolicy.hideFromDock()
-        }
-    }
-
-    private func release(_ destination: SidebarDestination) {
-        switch destination {
-        case .channel(.largeAndOld):
-            largeFiles.release()
-        case .channel(.spaceLens):
-            spaceLens.scheduleRelease()
-        case .channel(.trash):
-            trash.release()
-        case .channel(.uninstaller):
-            uninstaller.release()
-        case .channel(.disks):
-            disks.release()
-        case .channel(.duplicates):
-            duplicates.release()
-        case .channel(.loginItems):
-            startup.release()
-        case .channel(.tuneUp):
-            privacy.release()
-        case .channel(.appUpdater):
-            updater.release()
-        default:
-            break
-        }
+        .environment(models.findings)
+        .onChange(of: visibleSelection) { old, _ in models.release(old) }
     }
 
     private var visibleSelection: SidebarDestination {
-        selection == .example && !exampleEnabled ? .channel(.home) : selection
+        models.selection == .example && !exampleEnabled ? .channel(.home) : models.selection
     }
 }

@@ -79,6 +79,7 @@ final class LargeFilesModel {
             lastScan = (.now, .now - started)
             isScanning = false
             hasScanned = true
+            ScanLog.record(.largeAndOld)
             scanTask = nil
             await MemoryRelief.trim()
         }

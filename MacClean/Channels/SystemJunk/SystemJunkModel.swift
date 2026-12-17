@@ -70,6 +70,7 @@ final class SystemJunkModel {
             add(waiting)
             pending = []
             hasScanned = true
+            ScanLog.record(.systemJunk)
             lastScan = (.now, .now - started)
             scanTask = nil
             await MemoryRelief.trim()

@@ -46,6 +46,7 @@ final class HomeModel {
             async let leftoversDone: Void = leftovers.waitForScan()
             _ = await (junkDone, leftoversDone)
             lastScan = (.now, .now - started)
+            ScanLog.record(.home)
             isScanning = false
             scanTask = nil
         }

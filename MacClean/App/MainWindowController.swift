@@ -32,6 +32,11 @@ final class MainWindowController: NSObject, NSWindowDelegate {
         }
     }
 
+    func reloadResults() {
+        guard let models, !models.isBusy else { return }
+        self.models = window == nil ? nil : ChannelModels()
+    }
+
     func windowWillClose(_ notification: Notification) {
         window?.delegate = nil
         window?.contentViewController = nil
@@ -43,15 +48,14 @@ final class MainWindowController: NSObject, NSWindowDelegate {
         } else {
             models = nil
         }
-        ActivationPolicy.hideFromDock()
+        ActivationPolicy.hideFromDockIfAgentShown()
         Task { await MemoryRelief.trim() }
     }
 
     private func makeWindow() -> NSWindow {
-        let models = models ?? ChannelModels()
-        self.models = models
+        models = models ?? ChannelModels()
         let content = NSHostingController(
-            rootView: RootView(models: models)
+            rootView: MainContent(controller: self)
                 .environment(services)
                 .appAppearance()
         )
@@ -72,5 +76,16 @@ final class MainWindowController: NSObject, NSWindowDelegate {
         window.setFrameAutosaveName(Self.frameName)
         window.delegate = self
         return window
+    }
+}
+
+private struct MainContent: View {
+    let controller: MainWindowController
+
+    var body: some View {
+        if let models = controller.models {
+            RootView(models: models)
+                .id(ObjectIdentifier(models))
+        }
     }
 }

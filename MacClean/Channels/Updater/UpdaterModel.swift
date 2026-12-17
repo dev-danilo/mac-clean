@@ -46,6 +46,7 @@ final class UpdaterModel {
             statuses = [:]
             isChecking = false
             hasChecked = true
+            ScanLog.record(.appUpdater)
             await MemoryRelief.trim()
         }
     }

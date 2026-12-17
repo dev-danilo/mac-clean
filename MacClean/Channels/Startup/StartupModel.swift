@@ -32,6 +32,7 @@ final class StartupModel {
             await reload(policy: policy)
             isScanning = false
             hasScanned = true
+            ScanLog.record(.loginItems)
             scanTask = nil
         }
     }

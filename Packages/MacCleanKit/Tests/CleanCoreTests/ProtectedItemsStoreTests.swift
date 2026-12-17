@@ -55,6 +55,17 @@ struct ProtectedItemsStoreTests {
         #expect(try ProtectedItemsStore(fileURL: sandbox.protectedItemsFile).items.isEmpty)
     }
 
+    @Test("Protection of an item that no longer exists can still be removed")
+    func unprotectsMissingItem() throws {
+        let store = try ProtectedItemsStore(fileURL: sandbox.protectedItemsFile)
+        let item = sandbox.home("Downloads/gone.dmg")
+        try sandbox.makeFile(item)
+        try store.protect(item)
+        try FileManager.default.removeItem(at: item)
+        try store.unprotect(try #require(store.items.first))
+        #expect(store.items.isEmpty)
+    }
+
     @Test("A damaged file is reported instead of silently dropping the protections")
     func refusesDamagedFile() throws {
         try sandbox.makeFile(sandbox.protectedItemsFile)

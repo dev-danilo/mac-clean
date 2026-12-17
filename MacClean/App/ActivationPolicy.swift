@@ -5,7 +5,16 @@ enum ActivationPolicy {
         NSApp.setActivationPolicy(.regular)
     }
 
-    static func hideFromDock() {
+    static var showsMenuBarAgent: Bool {
+        UserDefaults.standard.bool(forKey: PreferenceKey.showsMenuBarAgent)
+    }
+
+    static func hideFromDockIfAgentShown() {
+        guard showsMenuBarAgent else { return }
+        hideFromDock()
+    }
+
+    private static func hideFromDock() {
         NSApp.setActivationPolicy(.accessory)
     }
 }

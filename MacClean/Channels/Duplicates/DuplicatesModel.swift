@@ -10,8 +10,6 @@ private struct GroupItem: Sendable {
 
 @Observable
 final class DuplicatesModel {
-    private static let foldersKey = "duplicateFolders"
-
     var tree = SelectionTree<DuplicateRow>([]) {
         didSet {
             selection = tree.selection
@@ -32,13 +30,6 @@ final class DuplicatesModel {
             rebuild()
         }
     }
-    var includesDependencies = false {
-        didSet {
-            guard includesDependencies != oldValue else { return }
-            scan()
-        }
-    }
-    private(set) var addedFolders: [URL]
     private(set) var selection = SelectionSummary.empty
     private(set) var foundBytes: UInt64 = 0
     private(set) var isScanning = false
@@ -49,20 +40,11 @@ final class DuplicatesModel {
         didSet { showsError = errorMessage != nil }
     }
     @ObservationIgnored var policy: RemovalPolicy?
+    @ObservationIgnored var scope: DuplicateScope?
     @ObservationIgnored private var groups: [[GroupItem]] = []
     @ObservationIgnored private var scanTask: Task<Void, Never>?
     @ObservationIgnored private var marks: [DuplicateMode: [String: Bool]] = [:]
     @ObservationIgnored private var treeMode = DuplicateMode.copies
-
-    init() {
-        addedFolders = (UserDefaults.standard.stringArray(forKey: Self.foldersKey) ?? [])
-            .map { URL(filePath: $0, directoryHint: .isDirectory) }
-    }
-
-    var roots: [URL] {
-        ["Downloads", "Documents", "Desktop"].map { URL.homeDirectory.appending(path: $0, directoryHint: .isDirectory) }
-            + addedFolders
-    }
 
     func scanIfNeeded() {
         guard !hasScanned, scanTask == nil else { return }
@@ -70,14 +52,15 @@ final class DuplicatesModel {
     }
 
     func scan() {
+        guard let scope else { return }
         scanTask?.cancel()
         isScanning = true
         scanFailed = false
         groups = []
         rebuild()
         let mode = mode
-        let roots = roots
-        let includesDependencies = includesDependencies
+        let roots = scope.roots
+        let includesDependencies = scope.includesDependencies
         let policy = policy
         scanTask = Task {
             let found = await Self.groups(mode: mode, roots: roots, includesDependencies: includesDependencies, policy: policy)
@@ -87,9 +70,15 @@ final class DuplicatesModel {
             rebuild()
             isScanning = false
             hasScanned = true
+            ScanLog.record(.duplicates)
             scanTask = nil
             await MemoryRelief.trim()
         }
+    }
+
+    func scopeChanged() {
+        guard session == nil else { return }
+        scan()
     }
 
     func release() {
@@ -98,19 +87,6 @@ final class DuplicatesModel {
         rebuild()
         hasScanned = false
         Task { await MemoryRelief.trim() }
-    }
-
-    func add(_ folder: URL) {
-        guard !roots.contains(where: { $0.standardizedFileURL == folder.standardizedFileURL }) else { return }
-        addedFolders.append(folder)
-        saveFolders()
-        scan()
-    }
-
-    func remove(_ folder: URL) {
-        addedFolders.removeAll { $0 == folder }
-        saveFolders()
-        scan()
     }
 
     func protect(_ keys: Set<String>, in store: ProtectedItemsStore?) {
@@ -193,10 +169,6 @@ final class DuplicatesModel {
                 marks[treeMode, default: [:]][tree.key(of: node)] = tree.state(of: node) == .checked
             }
         }
-    }
-
-    private func saveFolders() {
-        UserDefaults.standard.set(addedFolders.map { $0.path(percentEncoded: false) }, forKey: Self.foldersKey)
     }
 
     @concurrent

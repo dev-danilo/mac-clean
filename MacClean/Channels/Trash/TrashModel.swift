@@ -61,6 +61,7 @@ final class TrashModel {
             }
             isScanning = false
             hasScanned = true
+            ScanLog.record(.trash)
             scanTask = nil
             await MemoryRelief.trim()
         }

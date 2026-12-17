@@ -4,10 +4,16 @@ struct GeneralSettingsView: View {
     @AppStorage(PreferenceKey.language) private var language = AppLanguage.system
     @AppStorage(PreferenceKey.theme) private var theme = AppTheme.system
     @AppStorage(PreferenceKey.accent) private var accent = AccentChoice.system
+    @AppStorage(PreferenceKey.showsMenuBarAgent) private var showsMenuBarAgent = true
 
     var body: some View {
         Form {
             LaunchAtLoginSection()
+            Section {
+                Toggle("Show in the menu bar", isOn: $showsMenuBarAgent)
+            } footer: {
+                Text("Without it, MacClean stays in the Dock while it is running.")
+            }
             Section {
                 Picker("Language", selection: $language) {
                     ForEach(AppLanguage.allCases) { language in
@@ -32,6 +38,10 @@ struct GeneralSettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .onChange(of: showsMenuBarAgent) { _, shows in
+            guard !shows else { return }
+            ActivationPolicy.showInDock()
+        }
         .fixedSize(horizontal: false, vertical: true)
     }
 }

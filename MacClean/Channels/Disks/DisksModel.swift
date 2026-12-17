@@ -93,6 +93,7 @@ final class DisksModel {
             guard !Task.isCancelled else { return }
             states[volume.id] = DiskJunkState(junk: junk, failed: junk == nil)
             tasks[volume.id] = nil
+            ScanLog.record(.disks)
             await MemoryRelief.trim()
         }
     }

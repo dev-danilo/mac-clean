@@ -5,8 +5,10 @@ import SystemTools
 struct MacCleanApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
+    @AppStorage(PreferenceKey.showsMenuBarAgent) private var showsMenuBarAgent = true
+
     var body: some Scene {
-        MenuBarExtra {
+        MenuBarExtra(isInserted: $showsMenuBarAgent) {
             MenuBarPanel(window: appDelegate.mainWindow, model: appDelegate.menuBar)
                 .appAppearance()
         } label: {
@@ -20,7 +22,8 @@ struct MacCleanApp: App {
         }
 
         Settings {
-            SettingsView()
+            SettingsView(window: appDelegate.mainWindow, onboarding: appDelegate.onboarding)
+                .environment(appDelegate.mainWindow.services)
                 .appAppearance()
         }
     }

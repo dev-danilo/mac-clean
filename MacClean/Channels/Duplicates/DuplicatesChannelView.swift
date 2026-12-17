@@ -50,7 +50,7 @@ struct DuplicatesChannelView: View {
             }
             .fileImporter(isPresented: $choosesFolder, allowedContentTypes: [.folder]) { result in
                 if case .success(let folder) = result {
-                    model.add(folder)
+                    services.duplicateScope.add(folder)
                 }
             }
             .sheet(item: $model.session) { session in
@@ -67,8 +67,15 @@ struct DuplicatesChannelView: View {
             .onChange(of: model.foundBytes, initial: true) { _, total in
                 findings.set(total, for: .channel(.duplicates))
             }
+            .onChange(of: services.duplicateScope.roots) {
+                model.scopeChanged()
+            }
+            .onChange(of: services.duplicateScope.includesDependencies) {
+                model.scopeChanged()
+            }
             .onAppear {
                 model.policy = services.policy
+                model.scope = services.duplicateScope
                 model.scanIfNeeded()
             }
     }
@@ -175,16 +182,16 @@ struct DuplicatesChannelView: View {
                 Spacer()
                 Menu("Folders") {
                     Text("Downloads, Documents and Desktop")
-                    ForEach(model.addedFolders, id: \.self) { folder in
+                    ForEach(services.duplicateScope.addedFolders, id: \.self) { folder in
                         Button("Remove \(folder.lastPathComponent)", systemImage: "minus.circle") {
-                            model.remove(folder)
+                            services.duplicateScope.remove(folder)
                         }
                     }
                     Divider()
                     Button("Add Folder…", systemImage: "plus") {
                         choosesFolder = true
                     }
-                    Toggle("Include Project Dependencies", isOn: $model.includesDependencies)
+                    Toggle("Include Project Dependencies", isOn: Bindable(services.duplicateScope).includesDependencies)
                 }
                 .fixedSize()
             }

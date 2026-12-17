@@ -44,6 +44,7 @@ final class LeftoversModel {
             rowSelection = []
             isScanning = false
             hasScanned = true
+            ScanLog.record(.leftovers)
             scanTask = nil
             await MemoryRelief.trim()
         }

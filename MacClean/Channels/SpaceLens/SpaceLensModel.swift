@@ -108,6 +108,7 @@ final class SpaceLensModel {
                 tree = scanned
                 show(scanned.map(at: focus.current))
                 lastScan = (.now, .now - started)
+                ScanLog.record(.spaceLens)
             } else {
                 map = nil
                 layout = nil

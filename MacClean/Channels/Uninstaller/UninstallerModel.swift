@@ -72,6 +72,7 @@ final class UninstallerModel {
             }
             isScanning = false
             hasScanned = true
+            ScanLog.record(.uninstaller)
             scanTask = nil
             await MemoryRelief.trim()
         }

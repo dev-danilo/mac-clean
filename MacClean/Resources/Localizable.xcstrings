@@ -507,6 +507,26 @@
         }
       }
     },
+    "A fixed guard covers system and personal folders. Press P to protect any other item." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma guarda fixa cobre pastas do sistema e pessoais. Aperte P para proteger qualquer outro item."
+          }
+        }
+      }
+    },
+    "About" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre"
+          }
+        }
+      }
+    },
     "Accent color" : {
       "localizations" : {
         "pt-BR" : {
@@ -683,6 +703,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permitir nos Ajustes do Sistema…"
+          }
+        }
+      }
+    },
+    "Allowed" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido"
           }
         }
       }
@@ -887,6 +917,16 @@
         }
       }
     },
+    "Back" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar"
+          }
+        }
+      }
+    },
     "Backed up on %@" : {
       "localizations" : {
         "pt-BR" : {
@@ -983,6 +1023,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancelar"
+          }
+        }
+      }
+    },
+    "Cancel or close" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar ou fechar"
           }
         }
       }
@@ -1237,6 +1287,16 @@
         }
       }
     },
+    "Cleanups go to the Trash. Deleting for good always asks you to hold the button." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As limpezas vão para a Lixeira. Apagar de vez sempre exige segurar o botão."
+          }
+        }
+      }
+    },
     "Clone: removing it frees almost no space." : {
       "localizations" : {
         "pt-BR" : {
@@ -1287,12 +1347,32 @@
         }
       }
     },
+    "Confirm permanent deletion" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmar exclusão permanente"
+          }
+        }
+      }
+    },
     "Containers" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Containers"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
           }
         }
       }
@@ -1307,12 +1387,32 @@
         }
       }
     },
+    "Copied" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiado"
+          }
+        }
+      }
+    },
     "Copied to the Applications folder" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiado para a pasta Aplicativos"
+          }
+        }
+      }
+    },
+    "Copy Report" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar relatório"
           }
         }
       }
@@ -1543,6 +1643,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Backups de dispositivos"
+          }
+        }
+      }
+    },
+    "Diagnostics" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnóstico"
           }
         }
       }
@@ -1807,6 +1917,36 @@
         }
       }
     },
+    "Find junk, large files and leftovers, and decide what goes." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontre lixo, arquivos grandes e restos, e decida o que sai."
+          }
+        }
+      }
+    },
+    "Finder Automation" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automação do Finder"
+          }
+        }
+      }
+    },
+    "Fix…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrigir…"
+          }
+        }
+      }
+    },
     "Flush the DNS cache" : {
       "localizations" : {
         "pt-BR" : {
@@ -1917,12 +2057,32 @@
         }
       }
     },
+    "Full Disk Access" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acesso Total ao Disco"
+          }
+        }
+      }
+    },
     "Full Disk Access is needed to read the Trash." : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "É preciso Acesso Total ao Disco para ler a Lixeira."
+          }
+        }
+      }
+    },
+    "Full Disk Access is on" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acesso Total ao Disco ativado"
           }
         }
       }
@@ -2137,6 +2297,16 @@
         }
       }
     },
+    "In the menu bar" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na barra de menus"
+          }
+        }
+      }
+    },
     "in use" : {
       "localizations" : {
         "pt-BR" : {
@@ -2287,6 +2457,16 @@
         }
       }
     },
+    "Keyboard shortcuts" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atalhos de teclado"
+          }
+        }
+      }
+    },
     "Keychains" : {
       "localizations" : {
         "pt-BR" : {
@@ -2387,6 +2567,16 @@
         }
       }
     },
+    "Login Item" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Item de Início"
+          }
+        }
+      }
+    },
     "Login Items" : {
       "localizations" : {
         "pt-BR" : {
@@ -2473,6 +2663,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O MacClean precisa da sua senha para rodar a revisão."
+          }
+        }
+      }
+    },
+    "MacClean stays in the menu bar with system readings. Scheduled scans are off until you turn them on in Settings." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O MacClean fica na barra de menus com as leituras do sistema. A varredura agendada fica desligada até você ligar em Ajustes."
           }
         }
       }
@@ -2867,6 +3067,16 @@
         }
       }
     },
+    "No protected items" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum item protegido"
+          }
+        }
+      }
+    },
     "No Similar Photos Found" : {
       "localizations" : {
         "pt-BR" : {
@@ -2917,6 +3127,16 @@
         }
       }
     },
+    "Not allowed" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não permitido"
+          }
+        }
+      }
+    },
     "Not confirmed" : {
       "localizations" : {
         "pt-BR" : {
@@ -2957,12 +3177,32 @@
         }
       }
     },
+    "Not requested yet" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não solicitado"
+          }
+        }
+      }
+    },
     "Nothing comes checked. Bookmarks and passwords are never touched." : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada vem marcado. Favoritos e senhas nunca são tocados."
+          }
+        }
+      }
+    },
+    "Nothing is moved or deleted until you press the action button." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada é movido ou apagado até você apertar o botão de ação."
           }
         }
       }
@@ -2983,6 +3223,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada foi removido"
+          }
+        }
+      }
+    },
+    "Notifications" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificações"
           }
         }
       }
@@ -3137,6 +3387,16 @@
         }
       }
     },
+    "Open Settings…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes…"
+          }
+        }
+      }
+    },
     "Open Uninstaller" : {
       "localizations" : {
         "pt-BR" : {
@@ -3163,6 +3423,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Discos"
+          }
+        }
+      }
+    },
+    "Opens MacClean when you log in." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o MacClean quando você inicia a sessão."
+          }
+        }
+      }
+    },
+    "Optional. Without it, macOS hides part of the Library and scans find less." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Sem ele, o macOS esconde parte da Biblioteca e as varreduras acham menos."
           }
         }
       }
@@ -3233,6 +3513,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caminho"
+          }
+        }
+      }
+    },
+    "Permissions" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permissões"
+          }
+        }
+      }
+    },
+    "Permissions and last scans. No file names." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permissões e últimas varreduras. Sem nomes de arquivo."
           }
         }
       }
@@ -3343,6 +3643,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Protegido por você"
+          }
+        }
+      }
+    },
+    "Protected items" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Itens protegidos"
+          }
+        }
+      }
+    },
+    "Protected items never show up in scans. Press P on an item to protect it." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Itens protegidos nunca aparecem nas varreduras. Aperte P em um item para protegê-lo."
           }
         }
       }
@@ -3557,6 +3877,26 @@
         }
       }
     },
+    "Remove Folder" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover pasta"
+          }
+        }
+      }
+    },
+    "Remove Protection" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover proteção"
+          }
+        }
+      }
+    },
     "Removed on %@" : {
       "localizations" : {
         "pt-BR" : {
@@ -3567,12 +3907,32 @@
         }
       }
     },
+    "Removes App Store apps through the Finder." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove apps da App Store pelo Finder."
+          }
+        }
+      }
+    },
     "Removing it here would leave its system extensions behind. Use the uninstaller from its developer." : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remover por aqui deixaria as extensões de sistema para trás. Use o desinstalador do desenvolvedor."
+          }
+        }
+      }
+    },
+    "Report" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relatório"
           }
         }
       }
@@ -3609,6 +3969,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revisar"
+          }
+        }
+      }
+    },
+    "Review Welcome Tour" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisar boas-vindas"
           }
         }
       }
@@ -3739,6 +4109,16 @@
         }
       }
     },
+    "Scanning only reads" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escanear só lê"
+          }
+        }
+      }
+    },
     "Scanning…" : {
       "localizations" : {
         "pt-BR" : {
@@ -3775,6 +4155,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Varredura agendada"
+          }
+        }
+      }
+    },
+    "Scheduled scans and alerts." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varredura agendada e alertas."
           }
         }
       }
@@ -3839,6 +4229,16 @@
         }
       }
     },
+    "Settings" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes"
+          }
+        }
+      }
+    },
     "Shared by apps of the same developer" : {
       "localizations" : {
         "pt-BR" : {
@@ -3855,6 +4255,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar no Finder"
+          }
+        }
+      }
+    },
+    "Show in the menu bar" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar na barra de menus"
           }
         }
       }
@@ -3929,6 +4339,16 @@
         }
       }
     },
+    "Some things are never touched" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algumas coisas nunca são tocadas"
+          }
+        }
+      }
+    },
     "Sort by" : {
       "localizations" : {
         "pt-BR" : {
@@ -3979,6 +4399,16 @@
         }
       }
     },
+    "Start" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar"
+          }
+        }
+      }
+    },
     "Startup disk. Its junk is handled by the other channels." : {
       "localizations" : {
         "pt-BR" : {
@@ -3995,6 +4425,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fica"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld of %2$lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passo %lld de %lld"
           }
         }
       }
@@ -4349,6 +4795,16 @@
         }
       }
     },
+    "The Trash is the default" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Lixeira é o padrão"
+          }
+        }
+      }
+    },
     "The window changes language right away. Menus follow after the next launch." : {
       "localizations" : {
         "pt-BR" : {
@@ -4505,6 +4961,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para a Lixeira"
+          }
+        }
+      }
+    },
+    "Total" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total"
           }
         }
       }
@@ -4669,6 +5135,16 @@
         }
       }
     },
+    "Unknown" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desconhecido"
+          }
+        }
+      }
+    },
     "Until %@" : {
       "localizations" : {
         "pt-BR" : {
@@ -4769,6 +5245,16 @@
         }
       }
     },
+    "Version" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versão"
+          }
+        }
+      }
+    },
     "Version %@" : {
       "localizations" : {
         "pt-BR" : {
@@ -4829,6 +5315,26 @@
         }
       }
     },
+    "Welcome to MacClean" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boas-vindas ao MacClean"
+          }
+        }
+      }
+    },
+    "Where to look for duplicates" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onde procurar duplicados"
+          }
+        }
+      }
+    },
     "White" : {
       "localizations" : {
         "pt-BR" : {
@@ -4845,6 +5351,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem Acesso Total ao Disco, a varredura agendada acha menos."
+          }
+        }
+      }
+    },
+    "Without it, MacClean stays in the Dock while it is running." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem isso, o MacClean fica no Dock enquanto está aberto."
+          }
+        }
+      }
+    },
+    "Without it, macOS hides part of the Library and scans find less." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem isso, o macOS esconde parte da Biblioteca e as varreduras acham menos."
           }
         }
       }

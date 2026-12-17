@@ -12,6 +12,7 @@ final class AppServices {
     let policy: RemovalPolicy?
     let protectedItems: ProtectedItemsStore?
     let startupError: String?
+    let duplicateScope = DuplicateScope()
     nonisolated static let userTrash = (try? FileManager.default.url(for: .trashDirectory, in: .userDomainMask, appropriateFor: nil, create: false))
         ?? URL.homeDirectory.appending(path: ".Trash", directoryHint: .isDirectory)
 

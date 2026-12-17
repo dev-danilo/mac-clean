@@ -38,7 +38,7 @@ enum Permissions {
         switch SMAppService.mainApp.status {
         case .enabled: .granted
         case .requiresApproval: .denied
-        case .notRegistered: .notAsked
+        case .notRegistered, .notFound: .notAsked
         default: .unknown
         }
     }

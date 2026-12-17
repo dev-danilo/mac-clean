@@ -519,17 +519,19 @@ Roteiro escrito antes do código.
 
 | # | Caso | Como | Resultado |
 |---|---|---|---|
-| E17-01 | Idioma, tema, cor e sons valem na hora e continuam depois de reabrir | manual | |
-| E17-02 | Abrir com o Mac liga e desliga o item de início | você | |
-| E17-03 | Ocultar o agente remove o ícone; o app fica no Dock mesmo sem janela; mostrar de novo devolve o ícone | manual | |
-| E17-04 | Permissões mostram o estado real de Acesso Total ao Disco, Automação do Finder, Notificações e Itens de Início, atualizam ao voltar ao app e não pedem nada sozinhas | manual + você | |
-| E17-05 | Itens protegidos: a lista mostra os itens, remover a proteção vale na hora e o item volta na varredura seguinte, mesmo que o arquivo não exista mais | auto + manual | |
-| E17-06 | Onde procurar: adicionar e remover pasta e a chave de dependências persistem e Cópias varre de novo | manual | |
-| E17-07 | Espaço liberado mostra o total por canal | manual | |
-| E17-08 | O diagnóstico copiável não tem caminhos nem nomes de arquivo | auto + manual | |
-| E17-09 | Sobre mostra a versão, os atalhos e abre as Boas-vindas | manual | |
-| E17-10 | Boas-vindas aparecem na primeira abertura, em 6 passos, e não voltam | manual | |
-| E17-11 | Boas-vindas não aparecem quando o app abre no início da sessão | você | |
-| E17-12 | O passo do Acesso Total ao Disco detecta a concessão com a janela aberta | você | |
-| E17-13 | Build sem avisos, testes e traduções | script | |
-| E17-14 | Memória só na barra de menus depois de abrir e fechar Ajustes e Boas-vindas não passa de 65 MB (medida anterior: 62 MB) | script | |
+| E17-01 | Idioma, tema, cor e sons valem na hora e continuam depois de reabrir | manual | ✅ tema escuro persistiu depois de reabrir; idioma, cor e sons não repetidos nesta rodada (preferências já existentes) |
+| E17-02 | Abrir com o Mac liga e desliga o item de início | você | ⏳ com você |
+| E17-03 | Ocultar o agente remove o ícone; o app fica no Dock mesmo sem janela; mostrar de novo devolve o ícone | manual | ✅ ícone some e volta na hora; sem janelas o app fica no Dock, reabre, e os comandos dos canais continuam no menu |
+| E17-04 | Permissões mostram o estado real de Acesso Total ao Disco, Automação do Finder, Notificações e Itens de Início, atualizam ao voltar ao app e não pedem nada sozinhas | manual + você | ✅ estados lidos sem pedido de permissão; Item de Início mostrava "Desconhecido" sem registro (corrigido). ⏳ com você: mudar uma permissão com a janela aberta |
+| E17-05 | Itens protegidos: a lista mostra os itens, remover a proteção vale na hora e o item volta na varredura seguinte, mesmo que o arquivo não exista mais | auto + manual | ✅ testes; no app, a proteção de um arquivo inexistente foi removida pela lista. ⏳ com você: o item voltar na varredura seguinte |
+| E17-06 | Onde procurar: adicionar e remover pasta e a chave de dependências persistem e Cópias varre de novo | manual | ✅ chave de dependências persiste. ⏳ com você: adicionar pasta pelo seletor e ver Cópias varrer de novo |
+| E17-07 | Espaço liberado mostra o total por canal | manual | ✅ |
+| E17-08 | O diagnóstico copiável não tem caminhos nem nomes de arquivo | auto + manual | ✅ testes e texto copiado sem caminhos |
+| E17-09 | Sobre mostra a versão, os atalhos e abre as Boas-vindas | manual | ✅ versão, atalhos e botão das Boas-vindas |
+| E17-10 | Boas-vindas aparecem na primeira abertura, em 6 passos, e não voltam | manual | ✅ apareceram na primeira abertura, 6 passos, e não voltaram |
+| E17-11 | Boas-vindas não aparecem quando o app abre no início da sessão | você | ⏳ com você |
+| E17-12 | O passo do Acesso Total ao Disco detecta a concessão com a janela aberta | você | ✅ passo mostra a permissão já concedida. ⏳ com você: conceder com a janela aberta |
+| E17-13 | Build sem avisos, testes e traduções | script | ✅ 14, 78, 6, 30 e 191 testes; Release sem avisos; traduções completas |
+| E17-14 | Memória só na barra de menus depois de abrir e fechar Ajustes e Boas-vindas não passa de 65 MB (medida anterior: 62 MB) | script | ❌ 89 MB depois de passar pelos Ajustes (base 74 MB). Não é regressão desta etapa: o build da main mede 75 MB de base e 88 MB depois dos Ajustes. Vai para o ajuste de memória |
+
+Rodada em 2026-12-17 sobre o build Release.

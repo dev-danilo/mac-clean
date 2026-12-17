@@ -562,3 +562,17 @@ Decisões:
 |---|---|---|---|
 | D1 | No teste de 1 hora, 21 minutos com cerca de 1,8% de CPU só na barra de menus | menor | Fechado: o painel aberto gasta 1,7%, por ler o sistema a cada 2 s; fechado, 0,0% |
 | D2 | O item do inspetor no menu Visualizar não acompanha o estado: mostra "Show Inspector" com o inspetor visível ou "Hide Inspector" com ele escondido. ⌃⌘I funciona | menor | Aberto |
+
+## Etapa 17 — Ajustes completos, Boas-vindas e Diagnóstico
+
+Revisão própria do diff, sem os subagentes da skill `code-review` nem `security-review`.
+
+| # | Achado | Gravidade | O que foi feito |
+|---|---|---|---|
+| A1 | Ocultar o agente deixaria o app sem Dock e sem ícone | importante | Sem agente, o app continua no Dock |
+| A2 | Mudar as pastas pelos Ajustes podia varrer Cópias no meio de uma limpeza | importante | Não varre com limpeza em andamento |
+| A3 | Fechar as Boas-vindas abertas pelos Ajustes podia deixar o ícone no Dock | menor | As Boas-vindas não mudam a política de ativação |
+| A4 | Varreduras de Início, Discos e Atualizador apareciam como "never" no diagnóstico | menor | Registradas |
+| A5 | Item de Início sem registro aparecia como "Desconhecido" | menor | Aparece como não solicitado |
+| A6 | Remover proteção com uma limpeza aberta não refaz as varreduras | menor | Aberto |
+| A7 | A cena `Settings` do SwiftUI segura cerca de 14 MB depois de fechada | importante | Aberto para o ajuste de memória |

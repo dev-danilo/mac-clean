@@ -74,6 +74,7 @@ private struct ScreenCleanerHint: View {
     let onLongPress: () -> Void
 
     @State private var isShown = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Text(hint)
@@ -85,7 +86,7 @@ private struct ScreenCleanerHint: View {
             .onLongPressGesture(minimumDuration: 3, perform: onLongPress)
             .task {
                 try? await Task.sleep(for: .seconds(4))
-                withAnimation(.easeOut) {
+                withAnimation(reduceMotion ? nil : .easeOut) {
                     isShown = false
                 }
             }

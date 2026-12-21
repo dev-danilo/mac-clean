@@ -45,6 +45,8 @@ Metas da especificação (seção 2.1):
 | 2026-12-17 | QA-D · janela aberta depois de passar por todos os canais | 103 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
 | 2026-12-17 | QA-D · só na barra de menus por 1 hora (média de CPU do período, pico de 65 MB) | 60 MB | 0.64% | 0 leaks for 0 total leaked bytes. |
 | 2026-12-17 | QA-D · painel aberto, média de CPU em 60 s | 59 MB | 1.7% | não medido |
+| 2026-12-21 | QA-E · Release, só na barra de menus, janela fechada logo após a abertura | 53 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
+| 2026-12-21 | QA-E · Release, janela aberta no Início, parado | 57 MB | 0.0% | 0 leaks for 0 total leaked bytes. |
 
 Notas:
 
@@ -94,3 +96,4 @@ O gargalo é o kernel: o `sample` mostra os threads parados em `getattrlistbulk`
 - Retenção por canal (2026-12-15, Release, Início 72 MB antes de visitar canais): visitar Grandes e Desinstalador subia o app a 91 e 92 MB e a memória não voltava. Agora Grandes, Lixeira e Desinstalador soltam os resultados ao sair do canal (`release()`, chamado pelo `RootView`) e as varreduras chamam `malloc_zone_pressure_relief` ao terminar (`MemoryRelief`). Resultado: Grandes 86 MB, Desinstalador 77 MB, e de volta ao Início 76 MB depois de Grandes e Desinstalador. Lixo do Sistema e Restos não soltam, porque o Início usa os resultados deles: Restos 87 MB e Início 86 MB depois de passar por eles. O restante é o grafo de views do SwiftUI (o heap vivo fica em cerca de 43 MB), e só cai com a janela em AppKit (decisão da Etapa 15).
 
 - Etapa 9 (Release, 2026-12-16): Início 70 MB antes de abrir o Space Lens; no canal, 97 a 104 MB com 210 mil itens (pico de 234 MB no processo); 98 MB 90 s depois de sair. CPU parada 0,0%, 0 vazamentos. A árvore é liberada; o que sobra é memória que o malloc guarda (heap vivo de 42 MB). Primeira varredura da pasta pessoal no app: 13,7 s; a segunda, 0,6 s. `walker-bench tree` com `--partial`: `/System/Volumes/Data` (571 mil itens) em 2,0 s e 39,6 MB; `/` em todos os volumes (4,95 milhões) em 29,8 s e 224,6 MB, ou cerca de 47 bytes por item, o mesmo de antes.
+- Fase QA-E (2026-12-21): metas fechadas contra o Release. Só na barra de menus 53 MB, contra < 30 MB: não cumprida. Janela aberta no Início 57 MB, contra < 80 MB: cumprida; depois de passar por todos os canais continua 103 MB (QA-D): não cumprida. CPU 0,0% e 0 vazamentos nos dois estados. Instruments (Allocations, Leaks, Time Profiler) no Space Lens, em Cópias e na barra de menus fica com você. Varredura de ~7 s na pasta pessoal e Space Lens de ~12 s: não remedidos nesta rodada (medidas anteriores em `docs/QA.md`).

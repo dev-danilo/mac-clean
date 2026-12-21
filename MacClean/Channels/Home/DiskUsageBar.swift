@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DiskUsageBar: View {
     let usage: DiskUsage
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -11,7 +12,7 @@ struct DiskUsageBar: View {
                     segment(usage.displayedJunk, width: proxy.size.width, style: AnyShapeStyle(.tint))
                     segment(usage.freeBytes, width: proxy.size.width, style: AnyShapeStyle(.quaternary))
                 }
-                .animation(.smooth, value: usage)
+                .animation(reduceMotion ? nil : .smooth, value: usage)
             }
             .frame(height: 12)
             HStack(spacing: 16) {

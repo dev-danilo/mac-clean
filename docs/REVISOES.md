@@ -585,3 +585,17 @@ Duas revisões sobre `git diff main`: padrões e especificação. Nenhum achado 
 | A14 | Mostrar o agente de novo não tirava o app do Dock depois de fechar os Ajustes | menor | Reavaliado quando uma janela fecha |
 
 Anterior à etapa, para o ajuste de memória: a cena `Settings` do SwiftUI segura cerca de 14 MB depois de fechada.
+
+
+## Etapa 18 — Auditoria final e Fase QA-E
+
+Revisão de 2026-12-21 dos caminhos de remoção (tabela em `docs/QA.md`, E18-02) e da acessibilidade de movimento. A revisão de código do projeto inteiro com `code-review` e `simplify` não rodou nesta rodada.
+
+| # | Gravidade | Achado | O que foi feito |
+|---|---|---|---|
+| F1 | menor | `releasesWhenTheTimeEnds` falhava com a suíte inteira rodando em paralelo: esperava 200 ms por um prazo de 20 ms | Corrigido: espera até 5 s, em passos de 20 ms |
+| F2 | menor | `DiskUsageBar` e a dica do `ScreenCleaner` animavam com Reduzir Movimento ligado | Corrigido: sem animação quando a opção está ligada |
+| F3 | importante | Memória só na barra de menus: 53 MB, meta 30 MB (E18-05) | Aberto: medições anteriores apontam a cena `Settings` (cerca de 14 MB) e o `malloc` que retém páginas da varredura do Início; a causa não foi isolada nesta rodada. A decisão da seção 12, item 4, é sua |
+| F4 | importante | Memória com a janela aberta depois de passar por todos os canais: 103 MB, meta 80 MB (QAD-09) | Aberto: o `malloc` guarda páginas liberadas das varreduras; precisa de decisão entre ajustar ou subir a meta |
+
+Nenhum caminho de remoção sem guarda foi encontrado.

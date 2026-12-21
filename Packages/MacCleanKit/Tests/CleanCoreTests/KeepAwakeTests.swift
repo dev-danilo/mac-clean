@@ -39,7 +39,10 @@ private final class FakeBlocker: SleepBlocking {
         let awake = KeepAwake(blocker: blocker)
         awake.start(for: .milliseconds(20))
         #expect(awake.endsAt != nil)
-        try await Task.sleep(for: .milliseconds(200))
+        let deadline = ContinuousClock.now + .seconds(5)
+        while awake.isActive && ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
         #expect(!awake.isActive)
         #expect(blocker.held.isEmpty)
     }

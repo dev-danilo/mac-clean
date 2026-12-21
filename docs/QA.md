@@ -535,3 +535,40 @@ Roteiro escrito antes do código.
 | E17-14 | Memória só na barra de menus depois de abrir e fechar Ajustes e Boas-vindas não passa de 65 MB (medida anterior: 62 MB) | script | ❌ 89 MB depois de passar pelos Ajustes (base 74 MB). Não é regressão desta etapa: o build da main mede 75 MB de base e 88 MB depois dos Ajustes. Vai para o ajuste de memória |
 
 Rodada em 2026-12-17 sobre o build Release.
+
+
+## Etapa 18 — Auditoria final e Fase QA-E
+
+Rodada em 2026-12-21 sobre o build Release.
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| E18-01 | `scripts/test.sh` inteiro e build Release sem avisos | script | ✅ 191 testes em 24 suítes, 30 em 3 e as demais passam; 0 avisos. `releasesWhenTheTimeEnds` falhava sob carga (espera fixa de 200 ms para um prazo de 20 ms); passou a esperar até 5 s |
+| E18-02 | Todo caminho que remove ou move passa pelo `RemovalPolicy` e pelo `PathGuard` | revisão | ✅ ver tabela abaixo |
+| E18-03 | Traduções pt-BR e en completas, sem chave obsoleta | script | ✅ 517 chaves, nenhuma sem tradução em pt-BR, nenhuma obsoleta (`scripts/sync-strings.sh` não alterou o catálogo) |
+| E18-04 | Reduzir Movimento | revisão | ✅ as duas animações decorativas (`DiskUsageBar`, dica do `ScreenCleaner`) respeitam a opção; a barra do botão de segurar é função, e não decoração |
+| E18-05 | Memória só na barra de menus, meta < 30 MB | script | ❌ 53 MB, 0,0% de CPU, 0 vazamentos. Meta não cumprida; ver `docs/MEDICOES.md` |
+| E18-06 | Memória com a janela aberta no Início, meta < 80 MB | script | ✅ 57 MB. Depois de passar por todos os canais continua 103 MB (QAD-09) |
+| E18-07 | Space Lens, Cópias e barra de menus no Instruments (Allocations, Leaks, Time Profiler) | você | ⏳ com você: o Instruments pede a interface gráfica. `leaks` na linha de comando deu 0 |
+| E18-08 | VoiceOver em todos os canais, uso completo pelo teclado, Aumentar Contraste e transparência reduzida | você | ⏳ com você |
+| E18-09 | Revisão completa dos textos em pt-BR e en na interface | você | ⏳ com você |
+| E18-10 | Pendentes das fases anteriores (QA-A a QA-D) marcados com ⏳ | você | ⏳ com você |
+| E18-11 | `scripts/install.sh` instala a versão final em `/Applications` | script | ver resultado no fim da rodada |
+
+### Caminhos de remoção (E18-02)
+
+| Caminho | Entrada | Guarda | Teste |
+|---|---|---|---|
+| Lixeira | `TrashService.outcome` | `policy.verdict` antes de `trashItem` | `TrashServiceTests` |
+| Apagar de vez e esvaziar a Lixeira | `PermanentDeleteService.delete` | `policy.verdict` duas vezes (lote e item) mais regra de elegibilidade | `PermanentDeleteServiceTests` |
+| Comandos com senha | `PrivilegedRunner.plan` | `policy.verdict` na origem e no destino; `isPlist` para itens de início | `PrivilegedRunnerTests` |
+| Itens de início (usuário) | `StartupService.disable`, `enable`, `moveToTrash` | `allowed(target)` e `policy.verdict` no destino | `StartupServiceTests` |
+| Privacidade | `PrivacyCleaner.allowed` | lista de nomes protegidos e `policy.verdict`; `FirefoxHistory.erase` só recebe o local aprovado | `PrivacyCleanerTests` |
+| Atualizador | `UpdateInstaller.allowed` | `policy.verdict` no app instalado; o resto mexe só na pasta temporária própria | `UpdateInstallerTests` |
+| Worktrees do git | `WorktreeRemover.remove` | `policy.verdict`, não ser link simbólico, `commonDirectory` igual ao varrido e sem configuração arriscada, antes do `git worktree remove` | `WorktreeRemoverTests` |
+| Simuladores | `SimulatorCleaner.delete` | `policy.verdict` e identificador de dispositivo que ainda aparece como indisponível, antes do `simctl delete` | `SimulatorTests` |
+| Snapshots locais e ajustes | `TuneUpCommand.privileged` | comando fixo, sem caminho vindo de varredura; `tmutil deletelocalsnapshots /` pede o botão de segurar | `TuneUpRunnerTests` |
+| Finder | `FinderTrash` | `policy.verdict` por item e recusa de link simbólico, antes do AppleScript | `FinderTrashTests` |
+| Dock e download | `DockTiles`, `UpdateDownloading` | sem alvo vindo de varredura ou do usuário: só arquivos temporários do próprio app | n/a |
+
+`scripts/test.sh` continua barrando qualquer API de remoção fora de `CleanCore` (e do `ToolRunner`).

@@ -5,6 +5,7 @@ struct ScreenTools: View {
     let model: MenuBarModel
 
     @Environment(\.locale) private var locale
+    @State private var choosesDuration = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -20,14 +21,20 @@ struct ScreenTools: View {
                         model.keepAwake.stop()
                     }
                 } else {
-                    Menu("Turn On") {
-                        Button("15 minutes") { model.keepAwake.start(for: .seconds(15 * 60)) }
-                        Button("1 hour") { model.keepAwake.start(for: .seconds(60 * 60)) }
-                        Button("4 hours") { model.keepAwake.start(for: .seconds(4 * 60 * 60)) }
-                        Button("Until turned off") { model.keepAwake.start(for: nil) }
+                    Button("Turn On") {
+                        choosesDuration.toggle()
                     }
-                    .fixedSize()
                 }
+            }
+            if choosesDuration && !model.keepAwake.isActive {
+                HStack {
+                    Spacer()
+                    Button("15 minutes") { keepAwake(for: .seconds(15 * 60)) }
+                    Button("1 hour") { keepAwake(for: .seconds(60 * 60)) }
+                    Button("4 hours") { keepAwake(for: .seconds(4 * 60 * 60)) }
+                    Button("Until turned off") { keepAwake(for: nil) }
+                }
+                .controlSize(.small)
             }
             HStack {
                 Label("Clean the screen", systemImage: "display")
@@ -36,6 +43,11 @@ struct ScreenTools: View {
                 Button("White") { showCleaner(.white) }
             }
         }
+    }
+
+    private func keepAwake(for duration: Duration?) {
+        choosesDuration = false
+        model.keepAwake.start(for: duration)
     }
 
     private func showCleaner(_ color: NSColor) {

@@ -1,6 +1,126 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "App Background Activity" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atividade de apps em segundo plano"
+          }
+        }
+      }
+    },
+    "No background activity found." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma atividade em segundo plano encontrada."
+          }
+        }
+      }
+    },
+    "Show Background Activity…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar atividade em segundo plano…"
+          }
+        }
+      }
+    },
+    "Blocked" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueado"
+          }
+        }
+      }
+    },
+    "MacClean needs your password to read background activity." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O MacClean precisa da sua senha para ler a atividade em segundo plano."
+          }
+        }
+      }
+    },
+    "Open at Login" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ao iniciar sessão"
+          }
+        }
+      }
+    },
+    "Background Items" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Itens em segundo plano"
+          }
+        }
+      }
+    },
+    "Show Apps That Open at Login" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar apps que abrem ao iniciar sessão"
+          }
+        }
+      }
+    },
+    "Stop opening this app at login?" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixar de abrir este app ao iniciar sessão?"
+          }
+        }
+      }
+    },
+    "Remove…" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover…"
+          }
+        }
+      }
+    },
+    "“%@” stays installed. You can add it again in System Settings." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” continua instalado. Você pode adicionar de novo nos Ajustes do Sistema."
+          }
+        }
+      }
+    },
+    "Allow MacClean to control System Events in System Settings, under Privacy & Security, Automation." : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita que o MacClean controle o System Events nos Ajustes do Sistema, em Privacidade e Segurança, Automação."
+          }
+        }
+      }
+    },
     "—" : {
       "localizations" : {
         "pt-BR" : {
@@ -2257,12 +2377,12 @@
         }
       }
     },
-    "Hold the button until the bar fills up." : {
+    "Hold until the bar fills." : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Segure o botão até a barra encher."
+            "value" : "Segure até a barra encher."
           }
         }
       }
@@ -2623,16 +2743,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Itens de Início"
-          }
-        }
-      }
-    },
-    "Login items added by apps appear in System Settings." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os itens de início adicionados pelos apps aparecem nos Ajustes do Sistema."
           }
         }
       }
@@ -3123,16 +3233,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhuma foto parecida encontrada"
-          }
-        }
-      }
-    },
-    "No Startup Items" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nenhum Item de Início"
           }
         }
       }
@@ -3783,6 +3883,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encerrar e ejetar"
+          }
+        }
+      }
+    },
+    "Quit and Update" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar e atualizar"
           }
         }
       }

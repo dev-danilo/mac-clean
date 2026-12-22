@@ -65,10 +65,11 @@ struct CleanupConfirmationView: View {
                     }
                 }
             }
-            HStack {
+            HStack(alignment: .firstTextBaseline) {
                 Spacer()
                 Button("Cancel", role: .cancel, action: onCancel)
                     .keyboardShortcut(.cancelAction)
+                    .controlSize(.large)
                 confirmButton
             }
         }
@@ -103,6 +104,7 @@ struct CleanupConfirmationView: View {
                 Text(actionTitle)
             }
             .buttonStyle(.glassProminent)
+            .controlSize(.large)
             .keyboardShortcut(.defaultAction)
         }
     }

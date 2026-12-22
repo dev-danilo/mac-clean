@@ -11,6 +11,8 @@ struct UpdaterChannelView: View {
         List(model.updates) { update in
             UpdateRow(update: update, status: model.statuses[update.id]) {
                 model.update(update, services: services)
+            } onQuitAndUpdate: {
+                model.quitAndUpdate(update, services: services)
             }
             .contextMenu {
                 Button("Ignore This Version") {

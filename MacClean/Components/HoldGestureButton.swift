@@ -12,56 +12,49 @@ struct HoldGestureButton: View {
     @FocusState private var isFocused: Bool
 
     var body: some View {
-        VStack {
-            Text(title)
-                .bold()
-                .foregroundStyle(.white)
-                .padding(.vertical, 8)
-                .frame(minWidth: 220)
-                .background {
-                    ZStack(alignment: .leading) {
-                        Rectangle().fill(.red.opacity(0.5))
-                        Rectangle().fill(.red).scaleEffect(x: fill, anchor: .leading)
-                    }
-                    .clipShape(.capsule)
+        Text(showsHint ? LocalizedStringResource("Hold until the bar fills.") : title)
+            .bold()
+            .foregroundStyle(.white)
+            .padding(.vertical, 8)
+            .frame(minWidth: 220)
+            .background {
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(.red.opacity(0.5))
+                    Rectangle().fill(.red).scaleEffect(x: fill, anchor: .leading)
                 }
-                .contentShape(.capsule)
-                .gesture(
-                    DragGesture(minimumDistance: 0)
-                        .onChanged { _ in press() }
-                        .onEnded { _ in release() }
-                )
-                .focusable()
-                .focused($isFocused)
-                .onAppear { isFocused = true }
-                .onKeyPress(keys: [.space, .return], phases: [.down, .repeat, .up]) { key in
-                    key.phase == .up ? release() : press()
-                    return .handled
-                }
-                .onKeyPress(.escape) {
-                    guard hold.isHolding else { return .ignored }
-                    cancel()
-                    return .handled
-                }
-                .accessibilityElement()
-                .accessibilityLabel(Text(title))
-                .accessibilityAddTraits(.isButton)
-                .accessibilityHint(Text("Hold for one and a half seconds to confirm."))
-                .accessibilityAction { onAccessibilityPress() }
-            Text("Hold the button until the bar fills up.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .opacity(showsHint ? 1 : 0)
-                .accessibilityHidden(!showsHint)
-        }
-        .task(id: hold.pressedAt) {
-            await completeWhenHeld()
-        }
-        .task(id: showsHint) {
-            guard showsHint else { return }
-            try? await Task.sleep(for: .seconds(3))
-            showsHint = false
-        }
+                .clipShape(.capsule)
+            }
+            .contentShape(.capsule)
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in press() }
+                    .onEnded { _ in release() }
+            )
+            .focusable()
+            .focused($isFocused)
+            .onAppear { isFocused = true }
+            .onKeyPress(keys: [.space, .return], phases: [.down, .repeat, .up]) { key in
+                key.phase == .up ? release() : press()
+                return .handled
+            }
+            .onKeyPress(.escape) {
+                guard hold.isHolding else { return .ignored }
+                cancel()
+                return .handled
+            }
+            .accessibilityElement()
+            .accessibilityLabel(Text(title))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint(Text("Hold for one and a half seconds to confirm."))
+            .accessibilityAction { onAccessibilityPress() }
+            .task(id: hold.pressedAt) {
+                await completeWhenHeld()
+            }
+            .task(id: showsHint) {
+                guard showsHint else { return }
+                try? await Task.sleep(for: .seconds(3))
+                showsHint = false
+            }
     }
 
     private func press() {

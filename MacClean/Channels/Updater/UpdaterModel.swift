@@ -22,6 +22,7 @@ final class UpdaterModel {
     private(set) var errorMessage: String? {
         didSet { showsError = errorMessage != nil }
     }
+    private static let quitTimeout = Duration.seconds(10)
     private static let ignoredFile = AppServices.supportFolder.appending(path: "ignored-updates.json")
     private let ignored = IgnoredUpdatesStore(fileURL: ignoredFile)
 
@@ -63,6 +64,27 @@ final class UpdaterModel {
         Task { await install(update, policy: policy) }
     }
 
+    func quitAndUpdate(_ update: AppUpdate, services: AppServices) {
+        guard !isUpdatingAll, statuses[update.id] != .installing, let policy = services.policy else { return }
+        statuses[update.id] = .installing
+        Task {
+            let running = Self.running(update.bundleIdentifier, at: update.app)
+            running.forEach { $0.terminate() }
+            let deadline = ContinuousClock.now + Self.quitTimeout
+            while running.contains(where: { !$0.isTerminated }), ContinuousClock.now < deadline {
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+            guard running.allSatisfy(\.isTerminated) else {
+                statuses[update.id] = .failed(.appIsOpen)
+                return
+            }
+            await install(update, policy: policy)
+            if !running.isEmpty {
+                _ = try? await NSWorkspace.shared.openApplication(at: update.app, configuration: NSWorkspace.OpenConfiguration())
+            }
+        }
+    }
+
     func updateAll(services: AppServices) {
         guard !isBusy, let policy = services.policy else { return }
         isUpdatingAll = true
@@ -91,7 +113,7 @@ final class UpdaterModel {
         let app = update.app
         do throws(UpdateError) {
             try await UpdateInstaller(policy: policy).install(package, over: update.app) {
-                await Self.isOpen(identifier, at: app)
+                await !Self.running(identifier, at: app).isEmpty
             }
             statuses[update.id] = .installed
             SoundEffect.completion.play()
@@ -100,10 +122,10 @@ final class UpdaterModel {
         }
     }
 
-    private static func isOpen(_ bundleIdentifier: String, at app: URL) -> Bool {
+    private static func running(_ bundleIdentifier: String, at app: URL) -> [NSRunningApplication] {
         let folder = app.standardizedFileURL.path(percentEncoded: false)
         let prefix = folder.hasSuffix("/") ? folder : folder + "/"
-        return NSWorkspace.shared.runningApplications.contains { running in
+        return NSWorkspace.shared.runningApplications.filter { running in
             running.bundleIdentifier == bundleIdentifier
                 || running.bundleURL?.standardizedFileURL.path(percentEncoded: false).hasPrefix(prefix) == true
         }

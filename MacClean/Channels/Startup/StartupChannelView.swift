@@ -1,4 +1,5 @@
 import AppKit
+import CleanCore
 import Scanners
 import SwiftUI
 import SystemTools
@@ -14,13 +15,51 @@ struct StartupChannelView: View {
     private static let loginItemsSettings = URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension")
 
     var body: some View {
-        List(model.entries, selection: $selection) { entry in
-            StartupRow(
-                entry: entry,
-                isBusy: model.busy.contains(entry.id),
-                onToggle: { model.set(entry, enabled: $0, services: services) },
-                onOpenLeftovers: onOpenLeftovers
-            )
+        List(selection: $selection) {
+            Section("Open at Login") {
+                if model.showsLoginItems {
+                    ForEach(model.loginItems) { item in
+                        LoginItemRow(item: item) {
+                            model.pendingRemoval = item
+                        }
+                    }
+                } else {
+                    Button("Show Apps That Open at Login") {
+                        model.showLoginItems()
+                    }
+                }
+            }
+            Section("App Background Activity") {
+                if let items = model.backgroundItems {
+                    ForEach(items) { item in
+                        BackgroundItemRow(item: item)
+                    }
+                    if items.isEmpty {
+                        Text("No background activity found.")
+                            .foregroundStyle(.secondary)
+                    }
+                } else if model.isReadingBackgroundItems {
+                    ProgressView()
+                        .controlSize(.small)
+                } else {
+                    Button("Show Background Activity…") {
+                        model.readBackgroundItems()
+                    }
+                }
+            }
+            if !model.entries.isEmpty {
+                Section("Background Items") {
+                    ForEach(model.entries) { entry in
+                        StartupRow(
+                            entry: entry,
+                            isBusy: model.busy.contains(entry.id),
+                            onToggle: { model.set(entry, enabled: $0, services: services) },
+                            onOpenLeftovers: onOpenLeftovers
+                        )
+                        .tag(entry.id)
+                    }
+                }
+            }
         }
         .contextMenu(forSelectionType: URL.self) { keys in
             if let entry = model.entries.first(where: { keys.contains($0.id) }) {
@@ -62,12 +101,6 @@ struct StartupChannelView: View {
         .overlay {
             if model.isScanning && model.entries.isEmpty {
                 ProgressView("Scanning…")
-            } else if model.hasScanned && model.entries.isEmpty {
-                ContentUnavailableView {
-                    Label("No Startup Items", systemImage: "power")
-                } description: {
-                    Text("Login items added by apps appear in System Settings.")
-                }
             }
         }
         .windowTitle("Login Items", subtitle: model.isScanning ? "Scanning…" : nil)
@@ -87,12 +120,29 @@ struct StartupChannelView: View {
         } message: { entry in
             Text(verbatim: entry.name)
         }
+        .confirmationDialog("Stop opening this app at login?", isPresented: asksToRemove, presenting: model.pendingRemoval) { item in
+            Button("Remove", role: .destructive) {
+                model.remove(item)
+            }
+        } message: { item in
+            Text("“\(item.name)” stays installed. You can add it again in System Settings.")
+        }
         .alert("The Item Could Not Be Changed", isPresented: $model.showsError) {
         } message: {
             Text(verbatim: model.errorMessage ?? "")
         }
         .onAppear {
             model.scanIfNeeded(services: services)
+        }
+    }
+
+    private var asksToRemove: Binding<Bool> {
+        Binding {
+            model.pendingRemoval != nil
+        } set: { shown in
+            if !shown {
+                model.pendingRemoval = nil
+            }
         }
     }
 

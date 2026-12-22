@@ -7,6 +7,7 @@ struct UpdateRow: View {
     let update: AppUpdate
     let status: UpdateStatus?
     let onUpdate: () -> Void
+    let onQuitAndUpdate: () -> Void
 
     @Environment(\.openURL) private var openURL
     @State private var showsSummary = false
@@ -67,14 +68,18 @@ struct UpdateRow: View {
         case .installed:
             Label("Updated", systemImage: "checkmark.circle.fill")
                 .foregroundStyle(.green)
-        case .failed:
+        case .failed(let error):
             if let page = update.page {
                 Button("Open Website") {
                     openURL(page)
                 }
             }
             if update.package != nil {
-                Button("Try Again", action: onUpdate)
+                if error == .appIsOpen {
+                    Button("Quit and Update", action: onQuitAndUpdate)
+                } else {
+                    Button("Try Again", action: onUpdate)
+                }
             }
         case nil:
             if update.package != nil {

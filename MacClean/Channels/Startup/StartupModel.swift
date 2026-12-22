@@ -8,6 +8,11 @@ import SystemTools
 final class StartupModel {
     private(set) var entries: [StartupEntry] = []
     private(set) var busy: Set<URL> = []
+    private(set) var loginItems: [LoginItem] = []
+    private(set) var showsLoginItems = UserDefaults.standard.bool(forKey: showsLoginItemsKey)
+    var pendingRemoval: LoginItem?
+    private(set) var backgroundItems: [BackgroundItem]?
+    private(set) var isReadingBackgroundItems = false
     private(set) var isScanning = false
     private(set) var hasScanned = false
     var pendingTrash: StartupEntry?
@@ -15,6 +20,7 @@ final class StartupModel {
     private(set) var errorMessage: String? {
         didSet { showsError = errorMessage != nil }
     }
+    private static let showsLoginItemsKey = "showsLoginItems"
     @ObservationIgnored private var scanTask: Task<Void, Never>?
     @ObservationIgnored private var generation = 0
     private let locations = StartupLocations.standard(supportFolder: AppServices.supportFolder)
@@ -30,6 +36,9 @@ final class StartupModel {
         let policy = services.policy
         scanTask = Task {
             await reload(policy: policy)
+            if showsLoginItems {
+                await reloadLoginItems()
+            }
             isScanning = false
             hasScanned = true
             ScanLog.record(.loginItems)
@@ -40,6 +49,8 @@ final class StartupModel {
     func release() {
         guard busy.isEmpty, scanTask == nil else { return }
         entries = []
+        loginItems = []
+        backgroundItems = nil
         hasScanned = false
     }
 
@@ -57,6 +68,61 @@ final class StartupModel {
     func moveToTrash(_ entry: StartupEntry, services: AppServices) {
         perform(entry, services: services) { service, target throws(StartupError) in
             try await service.moveToTrash(target, prompt: String(localized: "MacClean needs your password to change a system startup item."))
+        }
+    }
+
+    func showLoginItems() {
+        Task { await reloadLoginItems() }
+    }
+
+    func readBackgroundItems() {
+        guard !isReadingBackgroundItems else { return }
+        isReadingBackgroundItems = true
+        Task {
+            do throws(AppleScriptError) {
+                backgroundItems = try await BackgroundItemsService().items(
+                    prompt: String(localized: "MacClean needs your password to read background activity.")
+                )
+            } catch {
+                errorMessage = Self.message(for: error)
+            }
+            isReadingBackgroundItems = false
+        }
+    }
+
+    func remove(_ item: LoginItem) {
+        Task {
+            do throws(AppleScriptError) {
+                try await LoginItemsService().remove(item)
+            } catch {
+                errorMessage = Self.message(for: error)
+            }
+            await reloadLoginItems()
+        }
+    }
+
+    private func reloadLoginItems() async {
+        do throws(AppleScriptError) {
+            loginItems = try await LoginItemsService().items()
+            setShowsLoginItems(true)
+        } catch {
+            loginItems = []
+            setShowsLoginItems(false)
+            errorMessage = Self.message(for: error)
+        }
+    }
+
+    private func setShowsLoginItems(_ shows: Bool) {
+        showsLoginItems = shows
+        UserDefaults.standard.set(shows, forKey: Self.showsLoginItemsKey)
+    }
+
+    private static func message(for error: AppleScriptError) -> String? {
+        switch error {
+        case .cancelled: nil
+        case .failed(let message) where message.contains("-1743"):
+            String(localized: "Allow MacClean to control System Events in System Settings, under Privacy & Security, Automation.")
+        case .failed(let message): message
         }
     }
 

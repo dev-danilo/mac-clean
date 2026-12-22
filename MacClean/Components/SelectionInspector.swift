@@ -32,6 +32,7 @@ struct SelectionInspector: View {
                     Text(bytes: foundBytes)
                 }
                 .gaugeStyle(.linearCapacity)
+                .allowsHitTesting(false)
                 LabeledContent("Destination") {
                     Text(destination.title)
                 }

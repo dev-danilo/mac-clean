@@ -26,6 +26,7 @@ struct DiskCard: View {
                 Text("Disk usage")
             }
             .gaugeStyle(.linearCapacity)
+            .allowsHitTesting(false)
             .labelsHidden()
             Text("\(Text(bytes: volume.availableBytes)) available of \(Text(bytes: volume.totalBytes))")
                 .font(.callout)

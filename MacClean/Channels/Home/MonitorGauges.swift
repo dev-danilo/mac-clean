@@ -29,6 +29,7 @@ struct MonitorGauges: View {
                 EmptyView()
             }
             .gaugeStyle(.linearCapacity)
+            .allowsHitTesting(false)
             (detail ?? Text(verbatim: "—"))
                 .font(.callout)
                 .foregroundStyle(.secondary)

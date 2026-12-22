@@ -20,6 +20,7 @@ struct DiskMeterView: View {
                     EmptyView()
                 }
                 .gaugeStyle(.linearCapacity)
+                .allowsHitTesting(false)
                 Text("\(Text(bytes: volume?.availableBytes ?? 0)) available of \(Text(bytes: volume?.totalBytes ?? 0))")
                     .font(.callout)
                     .foregroundStyle(.secondary)

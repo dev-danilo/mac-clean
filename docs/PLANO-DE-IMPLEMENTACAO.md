@@ -1,6 +1,6 @@
 # Plano de implementação
 
-Este plano implementa a especificação de `docs/FUNCIONALIDADES.md`. São 18 etapas em 5 marcos. Cada etapa termina com o app compilando, os testes passando e um commit.
+Este plano implementa a especificação de `docs/FUNCIONALIDADES.md`. São 23 etapas em 7 marcos. Cada etapa termina com o app compilando, os testes passando e um commit.
 
 ## Ambiente encontrado (12/12/2026)
 
@@ -554,6 +554,153 @@ Esta etapa é a fase de QA do Marco E e inclui a regressão de todos os roteiros
 
 ---
 
+## Marco F — Temporários de ferramentas de IA
+
+Levantamento de 22/12/2026 no seu Mac. As etapas vão do menor para o maior risco, e cada uma pode ser entregue sozinha, com o ciclo de sempre.
+
+O scanner das versões antigas do Claude Code, que não via as versões guardadas em `versions/bundles`, foi corrigido antes deste marco.
+
+### Etapa 19 — Caches do Electron · P
+
+**Depende de:** Etapa 5.
+
+**Tarefas:**
+- Acrescentar às listas de `JunkLocations.aiAppCaches`:
+  - VS Code: `GPUCache`, `CachedProfilesData`, `DawnWebGPUCache` e `DawnGraphiteCache` (cerca de 10 MB);
+  - Claude: `GPUCache`, `DawnWebGPUCache` e `DawnGraphiteCache`;
+  - Cursor: `Cache`, `Code Cache`, `GPUCache`, `CachedProfilesData`, `DawnWebGPUCache` e `DawnGraphiteCache`.
+- Vale a regra que já existe: marcado, e desmarcado com o app dono aberto.
+- `aiAppCaches` também alimenta a limpeza automática, então as pastas novas entram nela.
+- Fora: `User`, `WebStorage`, `agent-host` e `agentSessionData`, que guardam dados.
+
+**Testes:** cada pasta nova com o app fechado e aberto; as pastas de dados nunca aparecem.
+
+**Pronto quando:** as pastas aparecem em Ferramentas de IA e o app dono abre normalmente depois da limpeza.
+
+### Etapa 20 — Logs de ferramentas de IA · P
+
+**Depende de:** Etapa 19.
+
+**Tarefas:**
+- Oferecer `~/.copilot/logs`, `~/.claude/debug`, `~/.npm/_logs` e `~/Library/Application Support/Code/logs` (cerca de 7 MB), na categoria Logs.
+- Só entram arquivos e pastas parados há mais de 24 h, porque um processo aberto ainda escreve no log dele.
+- `Code/logs` aparece desmarcado com o VS Code aberto.
+- Cada pasta de origem vira uma linha só, para não encher a lista com arquivos de poucos KB. Se o `JunkItem` não aceitar várias URLs, oferecer item por item e registrar a decisão.
+
+**Testes:** log recente fica de fora, log antigo entra, app aberto desmarca.
+
+**Pronto quando:** nenhum log em uso é oferecido.
+
+### Etapa 21 — Restos de sessões do Claude Code · M
+
+**Depende de:** Etapa 20.
+
+**Tarefas:**
+- Criar um leitor das sessões vivas: `~/.claude/sessions/*.json` traz `pid`, `sessionId` e `startedAt`. A sessão está viva se o `pid` existe e é um processo do Claude Code.
+- Se algum arquivo não puder ser lido ou tiver formato desconhecido, nada é oferecido.
+- `~/.claude/session-env/<sessionId>`: oferecer só quando a sessão não está viva e a pasta está parada há mais de 24 h.
+- `~/.claude/shell-snapshots`: o nome não traz a sessão. Oferecer só o que é mais antigo que o início da sessão viva mais antiga e está parado há mais de 24 h.
+- O ganho é menor que 1 MB. O valor da etapa é o leitor de sessões, que a Etapa 22 usa.
+- Muitas pastas de `session-env` são vazias, e o scanner esconde itens de tamanho zero: elas continuam lá.
+
+**Nunca tocados:** `projects` (conversas e memória), `file-history`, `plans`, `history.jsonl`, `plugins`, `skills`, `backups` e os ajustes.
+
+**Testes:** sessão viva, encerrada, `pid` reaproveitado por outro programa, JSON inválido e pasta `sessions` ausente.
+
+**Pronto quando:** com uma sessão aberta, nada dela é oferecido.
+
+### Etapa 22 — Temporários do Claude Code em `/private/tmp` · M
+
+**Depende de:** Etapas 2 e 21.
+
+É a etapa de maior ganho (206 MB) e a única que mexe na guarda: hoje o `PathGuard` recusa tudo em `/private/tmp`.
+
+**Tarefas:**
+- Abrir na guarda uma exceção só para o conteúdo de `/private/tmp/claude-<uid>`, com o uid do usuário atual. A própria pasta, o resto de `/private/tmp` e as pastas de outros usuários continuam recusados.
+- Exigir que a pasta seja do usuário atual e não seja link simbólico, porque qualquer usuário pode criar nomes em `/private/tmp`.
+- Oferecer:
+  - `claude-<uid>/<projeto>/<sessionId>`, quando a sessão não está viva;
+  - `claude-<uid>/s/<número>`, cujo nome não traz a sessão: só quando o conteúdo mais recente é anterior ao início da sessão viva mais antiga.
+- Nos dois casos: conteúdo parado há mais de 24 h, contando o arquivo mais recente da árvore, e nenhum processo rodando dentro.
+- Conferir de novo essas condições logo antes de remover.
+- A remoção vai para a Lixeira. Confirmar se `trashItem` funciona a partir de `/private/tmp`.
+- Fora da limpeza automática.
+
+**Testes:** guarda com links, `..`, maiúsculas, `/tmp` no lugar de `/private/tmp`, uid de outro usuário e a pasta raiz; sessão viva, conteúdo recente e processo dentro da pasta.
+
+**Revisão:** passa pela skill `security-review`.
+
+**Pronto quando:** só sessões encerradas são oferecidas e os testes da guarda das etapas anteriores continuam passando.
+
+### Fora do marco
+
+- **Codex, Gemini CLI e Windsurf:** esperam uma instalação para conferir os caminhos.
+- **`~/.claude/file-history` e transcrições em `~/.claude/projects`:** são dados do usuário, e a especificação manda não tocar em conversas nem em memória.
+- **Modelos baixados** (Ollama, LM Studio, Hugging Face): a especificação proíbe.
+
+---
+
+## Marco G — Apresentação
+
+### Etapa 23 — README do repositório · M
+
+**Depende de:** Etapa 18. Pode andar em paralelo com o Marco F, porque o README só cita o que já está entregue e ganha as novidades depois.
+
+O alvo é até 200 linhas, sem propaganda e sem número que não foi medido.
+
+**Decisões suas antes de escrever:**
+1. **Licença.** O repositório não tem nenhuma, e sem ela ninguém pode usar, copiar ou modificar o código legalmente. Recomendo MIT, com o arquivo `LICENSE`.
+2. **Visibilidade.** O repositório é privado e a especificação diz que o app é de uso pessoal e não será distribuído. Se ele for ficar público:
+   - atualizar o "Uso pessoal" e a seção 10 de `docs/FUNCIONALIDADES.md`;
+   - revisar os documentos em `docs/` e o histórico do git atrás de dados pessoais, caminhos e textos copiados de terceiros;
+3. **Nome.** A especificação trata "MacClean" como provisório. Confirmar se já existe outro produto com esse nome antes de publicar.
+4. **Distribuição.** Hoje só se instala compilando. Um download pronto exigiria Developer ID e notarização, que estão fora do escopo.
+
+**Estrutura do README:**
+1. **Topo:** ícone, nome, frase de uma linha, selos (macOS 27, Apple silicon, Swift 6, versão e licença) e links para Recursos, Instalação, Segurança e português.
+2. **Imagem principal:** a janela no Início, em claro e escuro.
+3. **O que oferece:**
+   - Limpeza: Lixo do Sistema, Space Lens, Grandes e Antigos, Lixeira, Duplicados e fotos parecidas;
+   - Aplicativos: Desinstalador, Restos de apps, Atualizador e Itens de Início;
+   - Sistema: Revisão do Mac, Privacidade e Discos;
+   - Barra de menus: monitor, ações rápidas, varredura agendada e alertas.
+4. **Segurança e privacidade:**
+   - varrer só lê;
+   - a Lixeira é o padrão, com a lista das exceções;
+   - apagar de vez exige segurar o botão;
+   - a guarda protege Chaves, Mail, Mensagens, Fotos, iCloud e o sistema;
+   - sem conta e sem telemetria, e a rede só é usada pelo Atualizador.
+5. **Requisitos e compatibilidade:** tabela com macOS 27 ou mais novo, Apple silicon, Xcode 27 para compilar e idiomas (inglês e português do Brasil). Dizer com clareza que não roda em macOS 26 ou anterior, em Mac com Intel, no Windows nem no Linux.
+6. **Instalação:** clonar, `scripts/setup-signing.sh`, `scripts/install.sh`, primeira abertura, como atualizar e como desinstalar. O `install.sh` substitui o app que já está em `/Applications`, e o texto avisa.
+7. **Permissões:** tabela com Acesso Total ao Disco, Automação (Finder e System Events), Notificações, Itens de Início e senha de administrador: para que serve cada uma e o que deixa de funcionar sem ela.
+8. **Condições de uso:**
+   - fornecido como está, sem garantia, conforme a licença;
+   - conferir a seleção antes de limpar e manter um backup;
+   - quem usa responde pelo que remove;
+   - sem vínculo com a Apple nem com os apps citados, cujas marcas são dos donos.
+9. **Limitações conhecidas:** itens de segundo plano são só leitura e dependem de um formato não documentado do macOS; as metas de memória ainda não cumpridas (`docs/MEDICOES.md`).
+10. **Desenvolvimento:** estrutura do projeto, `scripts/build.sh`, `scripts/test.sh`, links para `docs/` e como contribuir.
+11. **Licença.**
+
+**Tarefas:**
+- Exportar o ícone de `MacClean/Resources/AppIcon.icon` para PNG de 512 px em `docs/assets/`, em claro e escuro, porque o GitHub não mostra o formato `.icon`.
+- Fazer as capturas em inglês, em claro e escuro: Início, Lixo do Sistema, Space Lens, Desinstalador e barra de menus. Usar dados de demonstração ou conferir uma a uma: nome de usuário, nomes de arquivos e lista de apps não podem aparecer.
+- Escrever o README em inglês e a versão em português com as mesmas seções.
+- Criar o `LICENSE` conforme a decisão 1.
+- Preencher a descrição e os tópicos do repositório no GitHub, depois do seu ok.
+
+**QA:**
+- Cada afirmação confere com o código ou com `docs/`, e nada do Marco F aparece antes de estar entregue.
+- Os comandos de instalação rodam do zero num clone novo.
+- Links, âncoras e imagens funcionam no GitHub, em claro e escuro, e as imagens têm texto alternativo.
+- As duas línguas dizem a mesma coisa.
+- Nenhum dado pessoal nas imagens nem no texto.
+- Imagens com até 500 KB cada.
+
+**Pronto quando:** quem nunca viu o projeto entende em um minuto o que ele faz, se roda no Mac dele e como instalar.
+
+---
+
 ## Ordem e paralelismo
 
 | Etapa | Depende de | Tamanho |
@@ -580,6 +727,11 @@ Esta etapa é a fase de QA do Marco E e inclui a regressão de todos os roteiros
 | QA-D Validação do segundo plano | 15, 16, QA-C | M |
 | 17 Ajustes, Boas-vindas e Diagnóstico | todas | M |
 | 18 Auditoria final e QA-E | todas | M |
+| 19 Caches do Electron | 5 | P |
+| 20 Logs de ferramentas de IA | 19 | P |
+| 21 Restos de sessões do Claude Code | 20 | M |
+| 22 Temporários do Claude Code | 2, 21 | M |
+| 23 README do repositório | 18 | M |
 
 - As Etapas 2 e 3 podem andar em paralelo.
 - Depois da Etapa 4, as Etapas 8, 9, 10, 11 e 13 são independentes entre si.

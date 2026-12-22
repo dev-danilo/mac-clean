@@ -566,7 +566,7 @@ O scanner das versões antigas do Claude Code, que não via as versões guardada
 
 **Tarefas:**
 - Acrescentar às listas de `JunkLocations.aiAppCaches`:
-  - VS Code: `GPUCache`, `CachedProfilesData`, `DawnWebGPUCache` e `DawnGraphiteCache` (cerca de 10 MB);
+  - VS Code: `Code Cache`, `GPUCache`, `CachedProfilesData`, `DawnWebGPUCache` e `DawnGraphiteCache` (cerca de 10 MB);
   - Claude: `GPUCache`, `DawnWebGPUCache` e `DawnGraphiteCache`;
   - Cursor: `Cache`, `Code Cache`, `GPUCache`, `CachedProfilesData`, `DawnWebGPUCache` e `DawnGraphiteCache`.
 - Vale a regra que já existe: marcado, e desmarcado com o app dono aberto.

@@ -69,7 +69,7 @@ public struct JunkLocations: Sendable {
                 bundleIdentifier: "com.todesktop.230313mzl4w4u92", name: "Cursor"
             ),
             AIAppCaches(
-                folder: applicationSupport.appending(path: "Code"), caches: ["CachedData", "CachedExtensionVSIXs", "CachedProfilesData", "Cache"] + graphics,
+                folder: applicationSupport.appending(path: "Code"), caches: ["CachedData", "CachedExtensionVSIXs", "CachedProfilesData", "Cache", "Code Cache"] + graphics,
                 bundleIdentifier: "com.microsoft.VSCode", name: "Visual Studio Code"
             )
         ]

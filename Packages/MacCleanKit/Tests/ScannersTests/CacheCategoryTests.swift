@@ -128,7 +128,7 @@ struct CacheCategoryTests {
     @Test("Electron caches of AI apps follow their app, and the folders with data are never offered", arguments: [
         ("Claude", "com.anthropic.claudefordesktop", ["GPUCache", "DawnWebGPUCache", "DawnGraphiteCache"]),
         ("Cursor", "com.todesktop.230313mzl4w4u92", ["Cache", "Code Cache", "GPUCache", "CachedProfilesData", "DawnWebGPUCache", "DawnGraphiteCache"]),
-        ("Code", "com.microsoft.VSCode", ["GPUCache", "CachedProfilesData", "DawnWebGPUCache", "DawnGraphiteCache"])
+        ("Code", "com.microsoft.VSCode", ["Code Cache", "GPUCache", "CachedProfilesData", "DawnWebGPUCache", "DawnGraphiteCache"])
     ])
     func electronCaches(folder: String, bundleIdentifier: String, caches: [String]) async throws {
         for name in caches + ["User", "WebStorage", "agent-host", "agentSessionData"] {

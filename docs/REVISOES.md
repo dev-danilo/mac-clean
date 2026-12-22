@@ -607,4 +607,4 @@ Revisão manual do diff em 2026-12-22, nos eixos padrões e especificação. A s
 | # | Gravidade | Achado | O que foi feito |
 |---|---|---|---|
 | G1 | menor | A lista mostra só o nome da pasta: com mais de um app, há linhas `Cache` ou `GPUCache` iguais, diferenciadas apenas quando o app está aberto. Já acontecia com `Cache` | Aberto |
-| G2 | menor | O VS Code tem `Code Cache` em disco, e o plano não a inclui | Aberto: decisão do usuário |
+| G2 | menor | O VS Code tem `Code Cache` em disco, e o plano não a inclui | Corrigido: incluída a pedido do usuário |

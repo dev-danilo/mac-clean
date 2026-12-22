@@ -142,6 +142,36 @@ struct CacheCategoryTests {
         #expect(result.item(named: "2.1.337")?.detail == .versionInUse)
     }
 
+    @Test("Versions kept in bundles are found through their links, without the current one or the updater's markers")
+    func bundledVersions() async throws {
+        let versions = ".local/share/claude/versions"
+        try sandbox.file("\(versions)/2.1.300")
+        let running = try sandbox.file("\(versions)/bundles/2.1.353@bb/claude.app/Contents/MacOS/claude")
+        for bundle in ["2.1.352@aa", "2.1.355@cc", "2.1.355@dd", ".unlinked-2.1.355@cc"] {
+            try sandbox.file("\(versions)/bundles/\(bundle)/claude.app/Contents/MacOS/claude")
+        }
+        let folder = sandbox.home.appending(path: versions)
+        for (version, bundle) in [("2.1.352", "2.1.352@aa"), ("2.1.353", "2.1.353@bb"), ("2.1.355", "2.1.355@dd")] {
+            try FileManager.default.createSymbolicLink(
+                atPath: folder.appending(path: version).path(percentEncoded: false),
+                withDestinationPath: "bundles/\(bundle)/claude.app/Contents/MacOS/claude"
+            )
+        }
+        let launchers = sandbox.home.appending(path: ".local/bin")
+        try FileManager.default.createDirectory(at: launchers, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(
+            at: launchers.appending(path: "claude"), withDestinationURL: folder.appending(path: "2.1.355")
+        )
+
+        let processes = ProcessSnapshot(entries: [ProcessSnapshot.Entry(executable: running.path(percentEncoded: false), workingDirectory: nil)])
+        let result = await sandbox.scan(.oldAIVersions, in: try sandbox.context(processes: processes))
+
+        #expect(result.names == ["2.1.300", "2.1.352@aa", "2.1.353@bb", "2.1.355@cc"])
+        #expect(result.item(named: "2.1.352@aa")?.isChecked == true)
+        #expect(result.item(named: "2.1.353@bb")?.isChecked == false)
+        #expect(result.item(named: "2.1.353@bb")?.detail == .versionInUse)
+    }
+
     @Test("Items that can't be read completely are hidden, because the guard would refuse them")
     func unreadableItems() async throws {
         try sandbox.file("Library/Caches/com.example.open/a")

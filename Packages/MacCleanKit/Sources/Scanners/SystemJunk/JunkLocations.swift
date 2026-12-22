@@ -4,6 +4,8 @@ public struct JunkLocations: Sendable {
     struct VersionedTool: Sendable {
         let versions: URL
         let launcher: URL
+
+        var bundles: URL { versions.appending(path: "bundles", directoryHint: .isDirectory) }
     }
 
     struct AIAppCaches: Sendable {

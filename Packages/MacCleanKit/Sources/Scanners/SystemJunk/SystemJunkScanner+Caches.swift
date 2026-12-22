@@ -44,8 +44,9 @@ extension SystemJunkScanner {
     func oldAIVersions() -> [JunkCandidate] {
         locations.versionedTools.flatMap { tool -> [JunkCandidate] in
             guard let current = Self.currentVersion(of: tool) else { return [] }
-            return FolderListing.items(in: tool.versions)
-                .filter { !$0.isSymbolicLink && $0.nameKey != current && $0.name != ".DS_Store" }
+            let direct = FolderListing.items(in: tool.versions).filter { $0.nameKey != tool.bundles.lastPathComponent }
+            return (direct + FolderListing.folders(in: tool.bundles))
+                .filter { !$0.isSymbolicLink && !$0.name.hasPrefix(".") && !Self.holds(current, in: $0.url) }
                 .map { item in
                     let inUse = context.processes.hasExecutable(inside: item.url)
                     return JunkCandidate(url: item.url, isChecked: !inUse, detail: inUse ? .versionInUse : nil)
@@ -55,10 +56,13 @@ extension SystemJunkScanner {
 
     private static func currentVersion(of tool: JunkLocations.VersionedTool) -> String? {
         guard let launcher = realPath(tool.launcher), let versions = realPath(tool.versions) else { return nil }
-        let prefix = versions.lowercased() + "/"
         let target = launcher.lowercased()
-        guard target.hasPrefix(prefix) else { return nil }
-        return target.dropFirst(prefix.count).split(separator: "/").first.map(String.init)
+        return target.hasPrefix(versions.lowercased() + "/") ? target : nil
+    }
+
+    private static func holds(_ current: String, in item: URL) -> Bool {
+        guard let path = realPath(item)?.lowercased() else { return true }
+        return current == path || current.hasPrefix(path + "/")
     }
 
     static func realPath(_ url: URL) -> String? {

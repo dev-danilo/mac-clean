@@ -125,6 +125,26 @@ struct CacheCategoryTests {
         #expect(whileOpen.items.filter { $0.isChecked }.count == 4)
     }
 
+    @Test("Electron caches of AI apps follow their app, and the folders with data are never offered", arguments: [
+        ("Claude", "com.anthropic.claudefordesktop", ["GPUCache", "DawnWebGPUCache", "DawnGraphiteCache"]),
+        ("Cursor", "com.todesktop.230313mzl4w4u92", ["Cache", "Code Cache", "GPUCache", "CachedProfilesData", "DawnWebGPUCache", "DawnGraphiteCache"]),
+        ("Code", "com.microsoft.VSCode", ["GPUCache", "CachedProfilesData", "DawnWebGPUCache", "DawnGraphiteCache"])
+    ])
+    func electronCaches(folder: String, bundleIdentifier: String, caches: [String]) async throws {
+        for name in caches + ["User", "WebStorage", "agent-host", "agentSessionData"] {
+            try sandbox.file("Library/Application Support/\(folder)/\(name)/a")
+        }
+
+        let closed = await sandbox.scan(.aiTools, in: try sandbox.context())
+        #expect(closed.names.sorted() == caches.sorted())
+        #expect(closed.items.allSatisfy { $0.isChecked })
+
+        let open = OpenApps([RunningApp(bundleIdentifier: bundleIdentifier, name: folder, bundleURL: nil)])
+        let whileOpen = await sandbox.scan(.aiTools, in: try sandbox.context(openApps: open))
+        #expect(whileOpen.names.sorted() == caches.sorted())
+        #expect(whileOpen.items.allSatisfy { !$0.isChecked && $0.detail == .ownerIsOpen(folder) })
+    }
+
     @Test("Old CLI versions are checked, the current one is kept and one that is running comes unchecked")
     func oldVersions() async throws {
         let current = try sandbox.file(".local/share/claude/versions/2.1.346", size: 40_000)

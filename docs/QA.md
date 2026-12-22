@@ -572,3 +572,15 @@ Rodada em 2026-12-21 sobre o build Release.
 | Dock e download | `DockTiles`, `UpdateDownloading` | sem alvo vindo de varredura ou do usuário: só arquivos temporários do próprio app | n/a |
 
 `scripts/test.sh` continua barrando qualquer API de remoção fora de `CleanCore` (e do `ToolRunner`).
+
+## Etapa 19 — Caches do Electron
+
+Roteiro escrito em 2026-12-22, antes do código.
+
+| # | Caso | Como | Resultado |
+|---|---|---|---|
+| E19-01 | `GPUCache`, `DawnWebGPUCache` e `DawnGraphiteCache` do Claude, do Cursor e do VS Code, `Cache` e `Code Cache` do Cursor e `CachedProfilesData` do Cursor e do VS Code aparecem marcados com o app fechado | auto | ✅ `electronCaches` |
+| E19-02 | Com o app dono aberto, as mesmas pastas vêm desmarcadas, com o motivo | auto | ✅ `electronCaches` |
+| E19-03 | `User`, `WebStorage`, `agent-host` e `agentSessionData` nunca aparecem | auto | ✅ `electronCaches` |
+| E19-04 | Nos dados reais, as pastas novas aparecem em Ferramentas de IA, só leitura | script (`walker-bench junk ~`) | ✅ só o VS Code está instalado: 7 itens em `aiTools`, todos desmarcados com ele aberto. Claude e Cursor não têm pasta neste Mac e ficam cobertos só pelos testes |
+| E19-05 | Depois de limpar as pastas novas com o app dono fechado, ele abre normalmente | manual | pendente com você |

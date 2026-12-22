@@ -599,3 +599,12 @@ Revisão de 2026-12-21 dos caminhos de remoção (tabela em `docs/QA.md`, E18-02
 | F4 | importante | Memória com a janela aberta depois de passar por todos os canais: 103 MB, meta 80 MB (QAD-09) | Aberto: o `malloc` guarda páginas liberadas das varreduras; precisa de decisão entre ajustar ou subir a meta |
 
 Nenhum caminho de remoção sem guarda foi encontrado.
+
+## Etapa 19 — Caches do Electron
+
+Revisão manual do diff em 2026-12-22, nos eixos padrões e especificação. A skill `code-review` não rodou. A etapa não muda como algo é removido, por isso não houve `security-review`.
+
+| # | Gravidade | Achado | O que foi feito |
+|---|---|---|---|
+| G1 | menor | A lista mostra só o nome da pasta: com mais de um app, há linhas `Cache` ou `GPUCache` iguais, diferenciadas apenas quando o app está aberto. Já acontecia com `Cache` | Aberto |
+| G2 | menor | O VS Code tem `Code Cache` em disco, e o plano não a inclui | Aberto: decisão do usuário |

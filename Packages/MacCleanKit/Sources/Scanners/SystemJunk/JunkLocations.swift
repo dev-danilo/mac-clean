@@ -58,17 +58,18 @@ public struct JunkLocations: Sendable {
     }
 
     var aiAppCaches: [AIAppCaches] {
-        [
+        let graphics = ["GPUCache", "DawnWebGPUCache", "DawnGraphiteCache"]
+        return [
             AIAppCaches(
-                folder: applicationSupport.appending(path: "Claude"), caches: ["Cache", "Code Cache"],
+                folder: applicationSupport.appending(path: "Claude"), caches: ["Cache", "Code Cache"] + graphics,
                 bundleIdentifier: "com.anthropic.claudefordesktop", name: "Claude"
             ),
             AIAppCaches(
-                folder: applicationSupport.appending(path: "Cursor"), caches: ["CachedData"],
+                folder: applicationSupport.appending(path: "Cursor"), caches: ["CachedData", "CachedProfilesData", "Cache", "Code Cache"] + graphics,
                 bundleIdentifier: "com.todesktop.230313mzl4w4u92", name: "Cursor"
             ),
             AIAppCaches(
-                folder: applicationSupport.appending(path: "Code"), caches: ["CachedData", "CachedExtensionVSIXs", "Cache"],
+                folder: applicationSupport.appending(path: "Code"), caches: ["CachedData", "CachedExtensionVSIXs", "CachedProfilesData", "Cache"] + graphics,
                 bundleIdentifier: "com.microsoft.VSCode", name: "Visual Studio Code"
             )
         ]

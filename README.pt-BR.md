@@ -14,13 +14,13 @@ Um limpador nativo para macOS: acha lixo, restos e arquivos grandes, e você rev
 [Recursos](#recursos) · [Instalação](#instalação) · [Segurança](#segurança-e-privacidade) · [English](README.md)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/home-dark.png">
-  <img src="docs/assets/home-light.png" alt="Canal Início com o lixo encontrado, o uso do disco e as categorias marcadas" width="800">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/home-pt-dark.png">
+  <img src="docs/assets/home-pt-light.png" alt="Canal Início com o lixo encontrado, o uso do disco e as categorias marcadas" width="800">
 </picture>
 
 </div>
 
-As capturas usam dados de demonstração e mostram o app em inglês.
+As capturas usam dados de demonstração.
 
 ## Recursos
 
@@ -33,13 +33,13 @@ As capturas usam dados de demonstração e mostram o app em inglês.
 - **Duplicados:** arquivos idênticos e fotos parecidas; uma cópia sempre fica.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/system-junk-dark.png">
-  <img src="docs/assets/system-junk-light.png" alt="Canal Lixo do Sistema com caches de apps e logs" width="700">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/system-junk-pt-dark.png">
+  <img src="docs/assets/system-junk-pt-light.png" alt="Canal Lixo do Sistema com caches de apps e logs" width="700">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/space-lens-dark.png">
-  <img src="docs/assets/space-lens-light.png" alt="Canal Space Lens com o mapa em anéis do tamanho das pastas" width="700">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/space-lens-pt-dark.png">
+  <img src="docs/assets/space-lens-pt-light.png" alt="Canal Space Lens com o mapa em anéis do tamanho das pastas" width="700">
 </picture>
 
 ### Aplicativos
@@ -50,8 +50,8 @@ As capturas usam dados de demonstração e mostram o app em inglês.
 - **Itens de Início:** desliga e religa agentes e daemons.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/uninstaller-dark.png">
-  <img src="docs/assets/uninstaller-light.png" alt="Canal Desinstalador filtrado para apps de demonstração" width="700">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/uninstaller-pt-dark.png">
+  <img src="docs/assets/uninstaller-pt-light.png" alt="Canal Desinstalador filtrado para apps de demonstração" width="700">
 </picture>
 
 ### Sistema
@@ -64,8 +64,8 @@ As capturas usam dados de demonstração e mostram o app em inglês.
 Monitor do sistema, apps que mais usam memória, limpeza rápida, manter a tela acordada, limpeza de tela, varredura agendada e alertas. Varredura agendada, limpeza automática e alertas vêm desligados.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/menu-bar-dark.png">
-  <img src="docs/assets/menu-bar-light.png" alt="Painel da barra de menus com CPU, memória, disco, rede e bateria" width="360">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/menu-bar-pt-dark.png">
+  <img src="docs/assets/menu-bar-pt-light.png" alt="Painel da barra de menus com CPU, memória, disco, rede e bateria" width="360">
 </picture>
 
 ## Requisitos

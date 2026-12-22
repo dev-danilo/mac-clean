@@ -27,7 +27,8 @@ struct SidebarView: View {
             }
         }
         .listStyle(.sidebar)
-        .safeAreaInset(edge: .bottom) {
+        .scrollEdgeEffectStyle(.hard, for: .bottom)
+        .safeAreaBar(edge: .bottom) {
             DiskMeterView(refreshID: findings.revision) {
                 selection = .channel(.disks)
             }

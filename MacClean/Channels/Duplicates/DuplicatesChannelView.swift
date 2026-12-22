@@ -180,6 +180,14 @@ struct DuplicatesChannelView: View {
                     .fixedSize()
                 }
                 Spacer()
+                Button("Check All") {
+                    model.tree.setAll(true)
+                }
+                .disabled(model.tree.nodeCount == 0)
+                Button("Uncheck All") {
+                    model.tree.setAll(false)
+                }
+                .disabled(model.selection.count == 0)
                 Menu("Folders") {
                     Text("Downloads, Documents and Desktop")
                     ForEach(services.duplicateScope.addedFolders, id: \.self) { folder in

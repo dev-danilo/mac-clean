@@ -1197,6 +1197,16 @@
         }
       }
     },
+    "Check All" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar Tudo"
+          }
+        }
+      }
+    },
     "Check" : {
       "localizations" : {
         "pt-BR" : {
@@ -5251,6 +5261,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os simuladores indisponíveis são apagados pelo Xcode e não vão para a Lixeira."
+          }
+        }
+      }
+    },
+    "Uncheck All" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desmarcar Tudo"
           }
         }
       }

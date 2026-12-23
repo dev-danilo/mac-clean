@@ -652,7 +652,7 @@ O alvo é até 200 linhas, sem propaganda e sem número que não foi medido.
 1. **Licença.** O repositório não tem nenhuma, e sem ela ninguém pode usar, copiar ou modificar o código legalmente. Recomendo MIT, com o arquivo `LICENSE`.
 2. **Visibilidade.** O repositório é privado e a especificação diz que o app é de uso pessoal e não será distribuído. Se ele for ficar público:
    - atualizar o "Uso pessoal" e a seção 10 de `docs/FUNCIONALIDADES.md`;
-   - revisar os documentos em `docs/` e o histórico do git atrás de dados pessoais, caminhos e textos copiados de terceiros;
+   - revisar os documentos em `docs/` e o histórico do git atrás de dados pessoais, caminhos e textos copiados de terceiros.
 3. **Nome.** A especificação trata "MacClean" como provisório. Confirmar se já existe outro produto com esse nome antes de publicar.
 4. **Distribuição.** Hoje só se instala compilando. Um download pronto exigiria Developer ID e notarização, que estão fora do escopo.
 

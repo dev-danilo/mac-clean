@@ -77,7 +77,7 @@ A Apple não publica limites para esses componentes, só a [faixa de temperatura
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/menu-bar-pt-dark.png">
-  <img src="docs/assets/menu-bar-pt-light.png" alt="Painel da barra de menus com CPU, memória, disco, rede e bateria" width="360">
+  <img src="docs/assets/menu-bar-pt-light.png" alt="Painel da barra de menus com CPU, memória, disco, rede, bateria e temperatura" width="360">
 </picture>
 
 ## Requisitos

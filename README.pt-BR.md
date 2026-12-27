@@ -32,15 +32,19 @@ As capturas usam dados de demonstração.
 - **Lixeira:** veja o que ocupa espaço e esvazie.
 - **Duplicados:** arquivos idênticos e fotos parecidas; uma cópia sempre fica.
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/system-junk-pt-dark.png">
   <img src="docs/assets/system-junk-pt-light.png" alt="Canal Lixo do Sistema com caches de apps e logs" width="700">
 </picture>
+</p>
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/space-lens-pt-dark.png">
   <img src="docs/assets/space-lens-pt-light.png" alt="Canal Space Lens com o mapa em anéis do tamanho das pastas" width="700">
 </picture>
+</p>
 
 ### Aplicativos
 
@@ -49,10 +53,12 @@ As capturas usam dados de demonstração.
 - **Atualizador:** consulta feeds Sparkle, App Store, casks do Homebrew e versões de apps Electron.
 - **Itens de Início:** desliga e religa agentes e daemons.
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/uninstaller-pt-dark.png">
   <img src="docs/assets/uninstaller-pt-light.png" alt="Canal Desinstalador filtrado para apps de demonstração" width="700">
 </picture>
+</p>
 
 ### Sistema
 
@@ -75,10 +81,12 @@ O painel mostra a temperatura atual de cada componente, na unidade da sua regiã
 
 A Apple não publica limites para esses componentes, só a [faixa de temperatura ambiente de 10 a 35 °C](https://support.apple.com/102336) para MacBooks. Os limites acima são estimativas deste projeto, e uma carga pesada pode levar o chip além do limite sem que haja defeito.
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/menu-bar-pt-dark.png">
   <img src="docs/assets/menu-bar-pt-light.png" alt="Painel da barra de menus com CPU, memória, disco, rede, bateria e temperatura" width="360">
 </picture>
+</p>
 
 ## Requisitos
 

@@ -32,15 +32,19 @@ Screenshots use demo data.
 - **Trash:** see what takes space and empty it.
 - **Duplicates:** identical files and similar photos; one copy always stays.
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/system-junk-dark.png">
   <img src="docs/assets/system-junk-light.png" alt="System Junk channel listing app caches and logs" width="700">
 </picture>
+</p>
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/space-lens-dark.png">
   <img src="docs/assets/space-lens-light.png" alt="Space Lens channel with a ring map of folder sizes" width="700">
 </picture>
+</p>
 
 ### Applications
 
@@ -49,10 +53,12 @@ Screenshots use demo data.
 - **App Updater:** checks Sparkle feeds, the App Store, Homebrew casks and Electron releases.
 - **Login Items:** turn launch agents and daemons off and back on.
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/uninstaller-dark.png">
   <img src="docs/assets/uninstaller-light.png" alt="Uninstaller channel filtered to demo apps" width="700">
 </picture>
+</p>
 
 ### System
 
@@ -75,10 +81,12 @@ The panel shows the current temperature of each component, in your region's unit
 
 Apple publishes no limits for these components, only an [ambient range of 10 to 35 °C](https://support.apple.com/102336) for Mac laptops. The limits above are this project's estimates, and a heavy workload can push the chip past its limit without any fault.
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/menu-bar-dark.png">
   <img src="docs/assets/menu-bar-light.png" alt="Menu bar panel with CPU, memory, disk, network, battery and temperature readings" width="360">
 </picture>
+</p>
 
 ## Requirements
 

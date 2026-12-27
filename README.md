@@ -61,7 +61,19 @@ Screenshots use demo data.
 
 ### Menu bar
 
-System monitor, apps using the most memory, quick cleanup, keep screen awake, screen cleaning, scheduled scan and alerts. Scheduled scan, automatic cleanup and alerts are off by default.
+System monitor with component temperatures, apps using the most memory, quick cleanup, keep screen awake, screen cleaning, scheduled scan and alerts. Scheduled scan, automatic cleanup and alerts are off by default.
+
+#### Temperatures
+
+The panel shows the current temperature of each component, in your region's unit, and marks it as **Expected** or **Above expected**. It uses the hottest sensor of each one and hides a row with no reading.
+
+| Component | Expected up to |
+|---|---|
+| Chip (CPU and GPU) | 95 °C |
+| SSD | 70 °C |
+| Battery | 40 °C |
+
+Apple publishes no limits for these components, only an [ambient range of 10 to 35 °C](https://support.apple.com/102336) for Mac laptops. The limits above are this project's estimates, and a heavy workload can push the chip past its limit without any fault.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/menu-bar-dark.png">
@@ -130,6 +142,7 @@ The software is provided as is, without warranty, under the [MIT license](LICENS
 ## Known limitations
 
 - Background items are read only and depend on an undocumented macOS format.
+- Temperatures come from a private macOS API, so a macOS update can make the rows disappear.
 - Notes, Contacts, Calendar and Safari data are not on the guard's fixed list.
 - Memory targets are not met yet in the menu bar alone, or after visiting every channel ([measurements](docs/MEDICOES.md), in Portuguese).
 

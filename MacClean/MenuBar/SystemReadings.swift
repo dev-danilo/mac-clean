@@ -53,12 +53,9 @@ struct SystemReadings: View {
             row("GPU", systemImage: "cube") {
                 percent(model.sample?.gpu)
             }
-            row("Thermal state", systemImage: "thermometer.medium") {
-                Text(thermalTitle)
-            }
-            temperature("Chip temperature", systemImage: "cpu", model.sample?.temperatures.chip)
-            temperature("SSD temperature", systemImage: "internaldrive", model.sample?.temperatures.storage)
-            temperature("Battery temperature", systemImage: "battery.100percent", model.sample?.temperatures.battery)
+            temperature("Chip temperature", systemImage: "cpu", .chip, model.sample?.temperatures.chip)
+            temperature("SSD temperature", systemImage: "internaldrive", .storage, model.sample?.temperatures.storage)
+            temperature("Battery temperature", systemImage: "battery.100percent", .battery, model.sample?.temperatures.battery)
         }
         .monospacedDigit()
     }
@@ -73,13 +70,23 @@ struct SystemReadings: View {
     }
 
     @ViewBuilder
-    private func temperature(_ title: LocalizedStringKey, systemImage: String, _ celsius: Double?) -> some View {
+    private func temperature(
+        _ title: LocalizedStringKey, systemImage: String, _ component: TemperatureComponent, _ celsius: Double?
+    ) -> some View {
         if let celsius {
+            let isExpected = component.isExpected(celsius)
             row(title, systemImage: systemImage) {
-                Text(
-                    Measurement(value: celsius, unit: UnitTemperature.celsius),
-                    format: .measurement(width: .abbreviated, numberFormatStyle: .number.precision(.fractionLength(0)))
-                )
+                HStack {
+                    Text(
+                        Measurement(value: celsius, unit: UnitTemperature.celsius),
+                        format: .measurement(width: .abbreviated, numberFormatStyle: .number.precision(.fractionLength(0)))
+                    )
+                    Label(
+                        isExpected ? "Expected" : "Above expected",
+                        systemImage: isExpected ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"
+                    )
+                    .foregroundStyle(isExpected ? .green : .orange)
+                }
             }
         }
     }
@@ -97,15 +104,5 @@ struct SystemReadings: View {
                 .accessibilityLabel(label)
         }
         .labelStyle(.titleAndIcon)
-    }
-
-    private var thermalTitle: LocalizedStringKey {
-        switch model.sample?.thermal {
-        case .nominal: "Normal"
-        case .fair: "Fair"
-        case .serious: "Serious"
-        case .critical: "Critical"
-        default: "—"
-        }
     }
 }

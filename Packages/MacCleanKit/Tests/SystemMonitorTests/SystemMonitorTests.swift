@@ -28,7 +28,6 @@ private final class FakeReader: MonitorReading, @unchecked Sendable {
     func network() -> NetworkCounters? { nil }
     func battery() -> BatteryStatus? { nil }
     func gpuUsage() -> Double? { nil }
-    func thermal() -> ProcessInfo.ThermalState? { nil }
     func temperatures() -> ComponentTemperatures { ComponentTemperatures() }
     func processes() -> [ProcessMemory] { [] }
 }

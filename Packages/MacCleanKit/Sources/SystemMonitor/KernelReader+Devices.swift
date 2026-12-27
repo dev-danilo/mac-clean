@@ -57,10 +57,6 @@ extension KernelReader {
         return highest
     }
 
-    public func thermal() -> ProcessInfo.ThermalState? {
-        ProcessInfo.processInfo.thermalState
-    }
-
     public func temperatures() -> ComponentTemperatures {
         ComponentTemperatures(readings: TemperatureSensors.shared.readings())
     }

@@ -13,6 +13,12 @@ import Testing
         #expect(temperatures == ComponentTemperatures(chip: 55, storage: 30, battery: 25))
     }
 
+    @Test(arguments: [TemperatureComponent.chip, .storage, .battery])
+    func isExpectedUpToTheLimit(component: TemperatureComponent) {
+        #expect(component.isExpected(component.expectedLimit))
+        #expect(!component.isExpected(component.expectedLimit + 1))
+    }
+
     @Test func dropsImpossibleValues() {
         let temperatures = ComponentTemperatures(readings: [
             SensorReading(name: "PMU tdie1", celsius: -9201),

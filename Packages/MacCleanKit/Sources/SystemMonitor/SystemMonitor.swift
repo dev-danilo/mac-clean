@@ -83,8 +83,7 @@ public actor SystemMonitor {
     private func sample(cpu: Double?, memory: MemoryUsage, network: NetworkRate?) -> MonitorSample {
         MonitorSample(
             cpu: cpu, memory: memory, network: network,
-            battery: reader.battery(), gpu: reader.gpuUsage(), thermal: reader.thermal(),
-            temperatures: reader.temperatures()
+            battery: reader.battery(), gpu: reader.gpuUsage(), temperatures: reader.temperatures()
         )
     }
 }

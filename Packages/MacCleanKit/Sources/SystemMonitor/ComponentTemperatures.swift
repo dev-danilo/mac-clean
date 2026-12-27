@@ -10,6 +10,24 @@ public struct SensorReading: Equatable, Sendable {
     }
 }
 
+public enum TemperatureComponent: Sendable {
+    case chip
+    case storage
+    case battery
+
+    public var expectedLimit: Double {
+        switch self {
+        case .chip: 95
+        case .storage: 70
+        case .battery: 40
+        }
+    }
+
+    public func isExpected(_ celsius: Double) -> Bool {
+        celsius <= expectedLimit
+    }
+}
+
 public struct ComponentTemperatures: Equatable, Sendable {
     public let chip: Double?
     public let storage: Double?

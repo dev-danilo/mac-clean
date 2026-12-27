@@ -61,7 +61,19 @@ As capturas usam dados de demonstração.
 
 ### Barra de menus
 
-Monitor do sistema, apps que mais usam memória, limpeza rápida, manter a tela acordada, limpeza de tela, varredura agendada e alertas. Varredura agendada, limpeza automática e alertas vêm desligados.
+Monitor do sistema com a temperatura dos componentes, apps que mais usam memória, limpeza rápida, manter a tela acordada, limpeza de tela, varredura agendada e alertas. Varredura agendada, limpeza automática e alertas vêm desligados.
+
+#### Temperaturas
+
+O painel mostra a temperatura atual de cada componente, na unidade da sua região, e marca como **Dentro do esperado** ou **Acima do esperado**. Vale o sensor mais quente de cada um, e a linha some quando não há leitura.
+
+| Componente | Esperado até |
+|---|---|
+| Chip (CPU e GPU) | 95 °C |
+| SSD | 70 °C |
+| Bateria | 40 °C |
+
+A Apple não publica limites para esses componentes, só a [faixa de temperatura ambiente de 10 a 35 °C](https://support.apple.com/102336) para MacBooks. Os limites acima são estimativas deste projeto, e uma carga pesada pode levar o chip além do limite sem que haja defeito.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/menu-bar-pt-dark.png">
@@ -130,6 +142,7 @@ O software é fornecido como está, sem garantia, conforme a [licença MIT](LICE
 ## Limitações conhecidas
 
 - Os itens de segundo plano são só leitura e dependem de um formato não documentado do macOS.
+- As temperaturas vêm de uma API privada do macOS, então uma atualização do sistema pode fazer as linhas sumirem.
 - Dados de Notas, Contatos, Calendário e Safari não estão na lista fixa da guarda.
 - As metas de memória ainda não são cumpridas só na barra de menus nem depois de passar por todos os canais ([medições](docs/MEDICOES.md)).
 

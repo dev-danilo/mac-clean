@@ -93,7 +93,20 @@ Não roda em macOS 26 ou anterior, em Mac com Intel, no Windows nem no Linux.
 
 ## Instalação
 
-Não há download pronto. O app é compilado a partir do código.
+### Download
+
+1. Baixe o `.dmg` em [Releases](https://github.com/dev-danilo/mac-clean/releases/latest).
+2. Abra o arquivo e arraste o MacClean para Aplicativos.
+3. Abra o MacClean. O macOS avisa que o app não foi aberto (**"MacClean" Not Opened**), porque ele não é notarizado pela Apple. Feche o aviso sem mover o app para o Lixo.
+4. Abra Ajustes do Sistema > Privacidade e Segurança, role até Segurança e clique em **Abrir Mesmo Assim**. Confirme com a sua senha. Isso só é preciso uma vez a cada versão baixada.
+
+Se você confia no build, este comando no Terminal resolve o mesmo ao remover a marca de quarentena, o que pula a verificação do Gatekeeper para este app:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/MacClean.app
+```
+
+### Compilar a partir do código
 
 ```sh
 git clone https://github.com/dev-danilo/mac-clean.git

@@ -93,7 +93,20 @@ It does not run on macOS 26 or earlier, on Intel Macs, on Windows or on Linux.
 
 ## Install
 
-There is no ready-made download. You build it from source.
+### Download
+
+1. Download the `.dmg` from [Releases](https://github.com/dev-danilo/mac-clean/releases/latest).
+2. Open it and drag MacClean to Applications.
+3. Open MacClean. macOS says **"MacClean" Not Opened**, because the app is not notarized by Apple. Click **Done**, not Move to Trash.
+4. Open System Settings > Privacy & Security, scroll to Security and click **Open Anyway**. Confirm with your password. This is needed only once per downloaded version.
+
+If you trust the build, this Terminal command does the same by removing the quarantine flag, which skips the Gatekeeper check for this app:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/MacClean.app
+```
+
+### Build from source
 
 ```sh
 git clone https://github.com/dev-danilo/mac-clean.git

@@ -77,7 +77,7 @@ Apple publishes no limits for these components, only an [ambient range of 10 to 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/menu-bar-dark.png">
-  <img src="docs/assets/menu-bar-light.png" alt="Menu bar panel with CPU, memory, disk, network and battery readings" width="360">
+  <img src="docs/assets/menu-bar-light.png" alt="Menu bar panel with CPU, memory, disk, network, battery and temperature readings" width="360">
 </picture>
 
 ## Requirements

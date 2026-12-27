@@ -61,6 +61,10 @@ extension KernelReader {
         ProcessInfo.processInfo.thermalState
     }
 
+    public func temperatures() -> ComponentTemperatures {
+        ComponentTemperatures(readings: TemperatureSensors.shared.readings())
+    }
+
     public func processes() -> [ProcessMemory] {
         let capacity = Int(proc_listallpids(nil, 0))
         guard capacity > 0 else { return [] }

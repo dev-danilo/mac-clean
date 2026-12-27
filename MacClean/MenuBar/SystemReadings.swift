@@ -56,6 +56,9 @@ struct SystemReadings: View {
             row("Thermal state", systemImage: "thermometer.medium") {
                 Text(thermalTitle)
             }
+            temperature("Chip temperature", systemImage: "cpu", model.sample?.temperatures.chip)
+            temperature("SSD temperature", systemImage: "internaldrive", model.sample?.temperatures.storage)
+            temperature("Battery temperature", systemImage: "battery.100percent", model.sample?.temperatures.battery)
         }
         .monospacedDigit()
     }
@@ -67,6 +70,18 @@ struct SystemReadings: View {
             value()
         }
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func temperature(_ title: LocalizedStringKey, systemImage: String, _ celsius: Double?) -> some View {
+        if let celsius {
+            row(title, systemImage: systemImage) {
+                Text(
+                    Measurement(value: celsius, unit: UnitTemperature.celsius),
+                    format: .measurement(width: .abbreviated, numberFormatStyle: .number.precision(.fractionLength(0)))
+                )
+            }
+        }
     }
 
     private func percent(_ fraction: Double?) -> Text {

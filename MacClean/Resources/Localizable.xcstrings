@@ -11,6 +11,26 @@
         }
       }
     },
+    "Battery temperature" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura da bateria"
+          }
+        }
+      }
+    },
+    "Chip temperature" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura do chip"
+          }
+        }
+      }
+    },
     "No background activity found." : {
       "localizations" : {
         "pt-BR" : {
@@ -77,6 +97,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar apps que abrem ao iniciar sessão"
+          }
+        }
+      }
+    },
+    "SSD temperature" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura do SSD"
           }
         }
       }

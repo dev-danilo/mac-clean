@@ -53,9 +53,15 @@ struct SystemReadings: View {
             row("GPU", systemImage: "cube") {
                 percent(model.sample?.gpu)
             }
-            temperature("Chip temperature", systemImage: "cpu", .chip, model.sample?.temperatures.chip)
-            temperature("SSD temperature", systemImage: "internaldrive", .storage, model.sample?.temperatures.storage)
-            temperature("Battery temperature", systemImage: "battery.100percent", .battery, model.sample?.temperatures.battery)
+            if let temperatures = model.sample?.temperatures, temperatures != ComponentTemperatures() {
+                Label("Temperature", systemImage: "thermometer.medium")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 6)
+                    .accessibilityAddTraits(.isHeader)
+                temperature("Chip", systemImage: "cpu", .chip, temperatures.chip)
+                temperature("SSD", systemImage: "internaldrive", .storage, temperatures.storage)
+                temperature("Battery", systemImage: "battery.100percent", .battery, temperatures.battery)
+            }
         }
         .monospacedDigit()
     }

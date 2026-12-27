@@ -21,22 +21,12 @@
         }
       }
     },
-    "Battery temperature" : {
+    "Chip" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Temperatura da bateria"
-          }
-        }
-      }
-    },
-    "Chip temperature" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temperatura do chip"
+            "value" : "Chip"
           }
         }
       }
@@ -121,12 +111,12 @@
         }
       }
     },
-    "SSD temperature" : {
+    "SSD" : {
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Temperatura do SSD"
+            "value" : "SSD"
           }
         }
       }
@@ -147,6 +137,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remover…"
+          }
+        }
+      }
+    },
+    "Temperature" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura"
           }
         }
       }

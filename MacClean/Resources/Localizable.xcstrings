@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Above expected" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acima do esperado"
+          }
+        }
+      }
+    },
     "App Background Activity" : {
       "localizations" : {
         "pt-BR" : {
@@ -27,6 +37,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temperatura do chip"
+          }
+        }
+      }
+    },
+    "Expected" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dentro do esperado"
           }
         }
       }
@@ -1607,16 +1627,6 @@
         }
       }
     },
-    "Critical" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crítico"
-          }
-        }
-      }
-    },
     "Dark" : {
       "localizations" : {
         "pt-BR" : {
@@ -2033,16 +2043,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Falhou: %@"
-          }
-        }
-      }
-    },
-    "Fair" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moderado"
           }
         }
       }
@@ -3297,16 +3297,6 @@
         }
       }
     },
-    "Normal" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Normal"
-          }
-        }
-      }
-    },
     "Not allowed" : {
       "localizations" : {
         "pt-BR" : {
@@ -4429,16 +4419,6 @@
         }
       }
     },
-    "Serious" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sério"
-          }
-        }
-      }
-    },
     "Settings" : {
       "localizations" : {
         "pt-BR" : {
@@ -5031,16 +5011,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Já existe um arquivo com esse nome. Escaneie de novo."
-          }
-        }
-      }
-    },
-    "Thermal state" : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estado térmico"
           }
         }
       }

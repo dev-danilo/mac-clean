@@ -161,55 +161,87 @@ struct DuplicatesChannelView: View {
 
     private var options: some View {
         VStack(alignment: .leading) {
-            HStack {
-                Picker("Mode", selection: $model.mode) {
-                    Text("Identical Files").tag(DuplicateMode.copies)
-                    Text("Similar Photos").tag(DuplicateMode.photos)
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    modePicker
+                    typePicker
+                    Spacer()
+                    actions
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-                if model.mode == .copies {
-                    Picker("Type", selection: $model.filter) {
-                        Text("All Types").tag(DuplicateFilter.all)
-                        Text("Videos").tag(DuplicateFilter.videos)
-                        Text("Photos").tag(DuplicateFilter.photos)
-                        Text("Installers").tag(DuplicateFilter.installers)
-                        Text("Documents").tag(DuplicateFilter.documents)
+                VStack(alignment: .leading) {
+                    HStack {
+                        modePicker
+                        typePicker
                     }
-                    .fixedSize()
+                    actions
                 }
-                Spacer()
-                Button("Check All") {
-                    model.tree.setAll(true)
+                VStack(alignment: .leading) {
+                    modePicker
+                    typePicker
+                    actions
                 }
-                .disabled(model.tree.nodeCount == 0)
-                Button("Uncheck All") {
-                    model.tree.setAll(false)
-                }
-                .disabled(model.selection.count == 0)
-                Menu("Folders") {
-                    Text("Downloads, Documents and Desktop")
-                    ForEach(services.duplicateScope.addedFolders, id: \.self) { folder in
-                        Button("Remove \(folder.lastPathComponent)", systemImage: "minus.circle") {
-                            services.duplicateScope.remove(folder)
-                        }
-                    }
-                    Divider()
-                    Button("Add Folder…", systemImage: "plus") {
-                        choosesFolder = true
-                    }
-                    Toggle("Include Project Dependencies", isOn: Bindable(services.duplicateScope).includesDependencies)
-                }
-                .fixedSize()
             }
             Text(model.mode == .copies ? "One copy always stays. The others come checked." : "One photo of each group always stays. Check the ones to remove.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal)
         .padding(.vertical, 8)
         .background(.bar)
+    }
+
+    private var modePicker: some View {
+        Picker("Mode", selection: $model.mode) {
+            Text("Identical Files").tag(DuplicateMode.copies)
+            Text("Similar Photos").tag(DuplicateMode.photos)
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .fixedSize()
+    }
+
+    @ViewBuilder
+    private var typePicker: some View {
+        if model.mode == .copies {
+            Picker("Type", selection: $model.filter) {
+                Text("All Types").tag(DuplicateFilter.all)
+                Text("Videos").tag(DuplicateFilter.videos)
+                Text("Photos").tag(DuplicateFilter.photos)
+                Text("Installers").tag(DuplicateFilter.installers)
+                Text("Documents").tag(DuplicateFilter.documents)
+            }
+            .fixedSize()
+        }
+    }
+
+    private var actions: some View {
+        HStack {
+            Button("Check All") {
+                model.tree.setAll(true)
+            }
+            .disabled(model.tree.nodeCount == 0)
+            .fixedSize()
+            Button("Uncheck All") {
+                model.tree.setAll(false)
+            }
+            .disabled(model.selection.count == 0)
+            .fixedSize()
+            Menu("Folders") {
+                Text("Downloads, Documents and Desktop")
+                ForEach(services.duplicateScope.addedFolders, id: \.self) { folder in
+                    Button("Remove \(folder.lastPathComponent)", systemImage: "minus.circle") {
+                        services.duplicateScope.remove(folder)
+                    }
+                }
+                Divider()
+                Button("Add Folder…", systemImage: "plus") {
+                    choosesFolder = true
+                }
+                Toggle("Include Project Dependencies", isOn: Bindable(services.duplicateScope).includesDependencies)
+            }
+            .fixedSize()
+        }
     }
 
     private func protect(_ keys: Set<String>) {
